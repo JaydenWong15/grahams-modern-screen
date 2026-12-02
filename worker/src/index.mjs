@@ -43,7 +43,7 @@ async function alphaVantage(env, symbol) {
   const r = await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${env.ALPHA_VANTAGE_KEY}`);
   if (!r.ok) throw new Error(`Price service returned HTTP ${r.status}`);
   const j = await r.json(), q = j['Global Quote'];
-  if (!q || !q['05. price']) throw new Error(j.Note || j.Information ? 'Price service limit reached for today.' : `No price found for ${symbol}.`);
+  if (!q || !q['05. price']) { const msg = String(j.Note || j.Information || j['Error Message'] || '').replaceAll(env.ALPHA_VANTAGE_KEY, '***'); throw new Error(!msg ? `No price found for ${symbol}.` : /per day|rate limit|requests/i.test(msg) ? 'Price service limit reached for today (Alpha Vantage free tier: 25 a day).' : 'Price service said: ' + msg.slice(0, 160)); }
   return {
     symbol, close: +q['05. price'], date: q['07. latest trading day'], prev_close: +q['08. previous close'] || null,
     change: +q['09. change'] || 0, change_pct: parseFloat(q['10. change percent']) || 0,
