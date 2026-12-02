@@ -1,0 +1,315 @@
+{
+ "generated": "2026-12-02T13:29:45.213Z",
+ "n_large_fy2024": 1518,
+ "P22_cr_ge2_pct": 29.6,
+ "P23_median_cr": {
+  "2010": 1.743,
+  "2024": 1.467
+ },
+ "P24_P27_sectors": {
+  "Manuf": {
+   "n": 194,
+   "median_cr": 1.881,
+   "median_adj_cr": 2.064,
+   "q3_adj_cr": 2.842,
+   "adj_minus_unadj": 0.183
+  },
+  "Hlth": {
+   "n": 133,
+   "median_cr": 1.808,
+   "median_adj_cr": 1.859,
+   "q3_adj_cr": 3.013,
+   "adj_minus_unadj": 0.051
+  },
+  "BusEq": {
+   "n": 255,
+   "median_cr": 1.748,
+   "median_adj_cr": 2.616,
+   "q3_adj_cr": 4.198,
+   "adj_minus_unadj": 0.868
+  },
+  "Chems": {
+   "n": 58,
+   "median_cr": 1.691,
+   "median_adj_cr": 1.715,
+   "q3_adj_cr": 2.351,
+   "adj_minus_unadj": 0.024
+  },
+  "Other": {
+   "n": 272,
+   "median_cr": 1.224,
+   "median_adj_cr": 1.382,
+   "q3_adj_cr": 2.036,
+   "adj_minus_unadj": 0.158
+  },
+  "Utils": {
+   "n": 92,
+   "median_cr": 0.797,
+   "median_adj_cr": 0.833,
+   "q3_adj_cr": 1.107,
+   "adj_minus_unadj": 0.036
+  },
+  "Enrgy": {
+   "n": 76,
+   "median_cr": 1.189,
+   "median_adj_cr": 1.209,
+   "q3_adj_cr": 1.762,
+   "adj_minus_unadj": 0.02
+  },
+  "NoDur": {
+   "n": 95,
+   "median_cr": 1.776,
+   "median_adj_cr": 1.927,
+   "q3_adj_cr": 2.377,
+   "adj_minus_unadj": 0.151
+  },
+  "Shops": {
+   "n": 206,
+   "median_cr": 1.405,
+   "median_adj_cr": 1.449,
+   "q3_adj_cr": 2.049,
+   "adj_minus_unadj": 0.044
+  },
+  "Telcm": {
+   "n": 46,
+   "median_cr": 1.401,
+   "median_adj_cr": 1.595,
+   "q3_adj_cr": 2.097,
+   "adj_minus_unadj": 0.194
+  },
+  "Durbl": {
+   "n": 48,
+   "median_cr": 1.736,
+   "median_adj_cr": 1.872,
+   "q3_adj_cr": 2.471,
+   "adj_minus_unadj": 0.136
+  }
+ },
+ "P25_dr_ge10pct_cl": 27.5,
+ "P26_debt_test_pct": 34.2,
+ "P26_debt_test_conservative_pct": 25.1,
+ "P26_ltd_missing_pct": 13,
+ "P11_shock": {
+  "median_adj_loss_share": 19,
+  "threshold": 28.5,
+  "shock_years": [
+   2020
+  ],
+  "by_year": {
+   "2010": {
+    "n": 1518,
+    "adj_loss_pct": 15.4,
+    "gaap_loss_pct": 15.5
+   },
+   "2011": {
+    "n": 1613,
+    "adj_loss_pct": 15.7,
+    "gaap_loss_pct": 16.3
+   },
+   "2012": {
+    "n": 1649,
+    "adj_loss_pct": 18,
+    "gaap_loss_pct": 18.2
+   },
+   "2013": {
+    "n": 1665,
+    "adj_loss_pct": 18.1,
+    "gaap_loss_pct": 18.4
+   },
+   "2014": {
+    "n": 1689,
+    "adj_loss_pct": 18.1,
+    "gaap_loss_pct": 18.4
+   },
+   "2015": {
+    "n": 1642,
+    "adj_loss_pct": 22.5,
+    "gaap_loss_pct": 23.2
+   },
+   "2016": {
+    "n": 1611,
+    "adj_loss_pct": 21,
+    "gaap_loss_pct": 21.3
+   },
+   "2017": {
+    "n": 1610,
+    "adj_loss_pct": 19,
+    "gaap_loss_pct": 19.2
+   },
+   "2018": {
+    "n": 1617,
+    "adj_loss_pct": 18.9,
+    "gaap_loss_pct": 18.9
+   },
+   "2019": {
+    "n": 1610,
+    "adj_loss_pct": 24.2,
+    "gaap_loss_pct": 24.5
+   },
+   "2020": {
+    "n": 1525,
+    "adj_loss_pct": 33.2,
+    "gaap_loss_pct": 34
+   },
+   "2021": {
+    "n": 1574,
+    "adj_loss_pct": 18.6,
+    "gaap_loss_pct": 18.6
+   },
+   "2022": {
+    "n": 1603,
+    "adj_loss_pct": 20.8,
+    "gaap_loss_pct": 20.8
+   },
+   "2023": {
+    "n": 1567,
+    "adj_loss_pct": 20.8,
+    "gaap_loss_pct": 21.9
+   },
+   "2024": {
+    "n": 1518,
+    "adj_loss_pct": 21.9,
+    "gaap_loss_pct": 22.3
+   }
+  }
+ },
+ "L15": {
+  "n": 944,
+  "of_large_fy2024": 1518
+ },
+ "P13": {
+  "gaap_pct": 42.5,
+  "adjusted_pct": 43.8,
+  "shock_treated_pct": 44.4
+ },
+ "P14_recurring_oneoff_pct": 87.3,
+ "P15_2020_by_sector": {
+  "Enrgy": {
+   "n": 66,
+   "median_margin_2020": -0.183,
+   "median_change_vs_pre": -0.189
+  },
+  "Chems": {
+   "n": 62,
+   "median_margin_2020": 0.047,
+   "median_change_vs_pre": -0.019
+  },
+  "Durbl": {
+   "n": 55,
+   "median_margin_2020": 0.037,
+   "median_change_vs_pre": -0.016
+  },
+  "NoDur": {
+   "n": 86,
+   "median_margin_2020": 0.038,
+   "median_change_vs_pre": -0.015
+  },
+  "Telcm": {
+   "n": 42,
+   "median_margin_2020": 0.052,
+   "median_change_vs_pre": -0.011
+  },
+  "Manuf": {
+   "n": 188,
+   "median_margin_2020": 0.044,
+   "median_change_vs_pre": -0.006
+  },
+  "Other": {
+   "n": 278,
+   "median_margin_2020": 0.037,
+   "median_change_vs_pre": -0.005
+  },
+  "Shops": {
+   "n": 208,
+   "median_margin_2020": 0.025,
+   "median_change_vs_pre": -0.001
+  },
+  "Utils": {
+   "n": 86,
+   "median_margin_2020": 0.093,
+   "median_change_vs_pre": 0.007
+  },
+  "BusEq": {
+   "n": 215,
+   "median_margin_2020": 0.084,
+   "median_change_vs_pre": 0.017
+  },
+  "Hlth": {
+   "n": 107,
+   "median_margin_2020": 0.08,
+   "median_change_vs_pre": 0.021
+  }
+ },
+ "P16_recovered_pct": 56.5,
+ "P16_n": 269,
+ "P17": {
+  "n": 940,
+  "computable": 414,
+  "median_real_pct": 7.395,
+  "median_nominal_pct": 10.179
+ },
+ "P18": {
+  "of_firms_with_eps_growth_pct": 11.2,
+  "of_all_with_eps_pct": 7.2,
+  "n_growth": 608
+ },
+ "P19": {
+  "n_positive_base": 833,
+  "nominal_pct": 65.2,
+  "real_pct": 55.2,
+  "nominal_pct_counting_nonpositive_base_as_fail": 57.8
+ },
+ "P20": {
+  "n": 716,
+  "median_ratio": 0.836,
+  "share_lower_pct": 66.6
+ },
+ "P7": {
+  "evaluable": 758,
+  "pass_2_3_5": 87,
+  "of_which_fail_classic_c4": 50,
+  "pct": 57.5
+ },
+ "P8_P10": {
+  "payer": {
+   "n": 687,
+   "P8_median_eps_cagr_pct": 6.602,
+   "P8_computable": 402,
+   "P9_no_loss_pct": 51.9,
+   "P10_survival_pct": 73.7,
+   "P10_acquired_pct": 24,
+   "P10_non_merger_exit_pct": 2.3,
+   "P10_survived_or_acquired_pct": 97.7
+  },
+  "no_return": {
+   "n": 263,
+   "P8_median_eps_cagr_pct": 13.282,
+   "P8_computable": 72,
+   "P9_no_loss_pct": 29.3,
+   "P10_survival_pct": 49.4,
+   "P10_acquired_pct": 39.2,
+   "P10_non_merger_exit_pct": 11.4,
+   "P10_survived_or_acquired_pct": 88.6
+  },
+  "mixed": {
+   "n": 362,
+   "P8_median_eps_cagr_pct": 8.571,
+   "P8_computable": 132,
+   "P9_no_loss_pct": 34,
+   "P10_survival_pct": 55.8,
+   "P10_acquired_pct": 35.9,
+   "P10_non_merger_exit_pct": 8.3,
+   "P10_survived_or_acquired_pct": 91.7
+  },
+  "buyback_only": {
+   "n": 103,
+   "P8_median_eps_cagr_pct": 14.122,
+   "P8_computable": 48,
+   "P9_no_loss_pct": 56,
+   "P10_survival_pct": 62.1,
+   "P10_acquired_pct": 34,
+   "P10_non_merger_exit_pct": 3.9,
+   "P10_survived_or_acquired_pct": 96.1
+  }
+ }
+}

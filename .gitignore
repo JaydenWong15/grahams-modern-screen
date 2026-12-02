@@ -1,0 +1,19 @@
+# raw and licensed data stay off GitHub
+*.zip
+data/derived/
+data/results/run06.log
+data/extract_run.log
+data/test/
+.dev.vars
+node_modules/
+.wrangler/
+FLAGS-LOG.md
+CHANGES-LOG.md
+mockup.html
+mockup-preview-*.png
+# course material, drafts and anything derived from SimFin prices stay private
+*.pdf
+proposal-draft.md
+prediction-log.md
+data/results/scores_fy2024.csv
+data/results/*.log

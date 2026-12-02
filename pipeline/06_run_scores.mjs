@@ -1,0 +1,150 @@
+// Step 6: score FY2024 (predictions P21, P29–P40), run the validation back-tests (FY2014 on
+// criteria 1–5; FY2020 on all 7, amendment A1), and produce reference scores for every active
+// exchange-listed stock (the live tool's search index).
+// Outputs: data/results/scores_fy2024.csv, data/results/scoring_results.json, data/app/scores.json
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writeCsv, median } from './lib/csv.mjs';
+import { measures, benchmarks, score, sizeBar, isFinancial } from './lib/score.mjs';
+import { loadData } from './lib/load.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const D = p => path.join(ROOT, 'data', p);
+fs.mkdirSync(D('app'), { recursive: true });
+const ctx = loadData(ROOT);
+for (let y = 2026; y <= 2027; y++) ctx.cpi[y] ??= ctx.cpi[y - 1];   // CPI not yet published: carry forward (documented)
+const EXIT = JSON.parse(fs.readFileSync(D('derived/exit_reasons.json')));
+const pct = (n, d) => d ? +(100 * n / d).toFixed(1) : null;
+const r1 = x => x == null || !isFinite(x) ? null : +x.toFixed(1);
+const r3 = x => x == null || !isFinite(x) ? null : +x.toFixed(3);
+const mean = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : null;
+
+function runYear(E, { withPrice = true, c5Start } = {}) {
+  const ms = [];
+  for (const [cik, rows] of ctx.P) {
+    if (!rows.has(E)) continue;
+    const m = measures(ctx, cik, E, withPrice ? ctx.prices.get(cik + ':' + E) : null, { c5Start });
+    if (m) ms.push(m);
+  }
+  const b = benchmarks(ctx, ms, E);
+  return { ms, b, sc: ms.map(m => ({ m, s: score(ctx, m, b) })) };
+}
+
+const R = {};
+// ================= FY2024 =================
+const Y24 = runYear(2024);
+const bar24 = sizeBar(ctx.cpi, 2024);
+const L = Y24.sc.filter(x => x.m.revenue >= bar24 && !x.m.fin);                // large non-financial
+const LP = L.filter(x => x.m.mcap);                                             // ... with a price
+R.fy2024 = { scored: Y24.sc.length, large_nonfin: L.length, large_nonfin_priced: LP.length };
+writeCsv(D('results/scores_fy2024.csv'), Y24.sc.map(({ m, s }) => ({
+  cik: m.cik, name: ctx.companies.get(m.cik)?.name, ticker: m.ticker || '', sector: m.sector, revenue: m.revenue,
+  c1: r1(s.c1), c2: r1(s.c2), c3: r1(s.c3), c4: r1(s.c4), c5: r1(s.c5), c6: r1(s.c6), c7: r1(s.c7), total: r1(s.total), band: s.band,
+  pe: r1(m.pe), pb: r3(m.pb), pb_adj: r3(m.pb_adj), adj_cr: r3(m.adj_cr), c3_years: s.c3_years, flags: s.flags.join('; '),
+})));
+
+// P29 sector median P/E; P31 adjusted/reported book
+const secs = [...new Set(LP.map(x => x.m.sector))];
+R.P29_sector_median_pe = Object.fromEntries(secs.map(s => [s, r1(Y24.b.sector[s]?.pe_med)]).sort((a, b) => b[1] - a[1]));
+R.P30_pe_le15_pct = pct(LP.filter(x => x.m.pe > 0 && x.m.pe <= 15).length, LP.filter(x => x.m.pe > 0).length);
+R.P31_adjbook_ratio = Object.fromEntries(secs.map(s => [s, r3(median(L.filter(x => x.m.sector === s && x.m.book > 0).map(x => x.m.book_adj / x.m.book)))]).sort((a, b) => b[1] - a[1]));
+R.P32 = { pb_le_1_5_reported_pct: pct(LP.filter(x => x.m.pb > 0 && x.m.pb <= 1.5).length, LP.length), pb_le_1_5_adjusted_pct: pct(LP.filter(x => x.m.pb_adj > 0 && x.m.pb_adj <= 1.5).length, LP.length) };
+const neg = L.filter(x => x.m.book != null && x.m.book <= 0);
+R.P33 = { negative_book_pct: pct(neg.length, L.filter(x => x.m.book != null).length), of_which_positive_after_adj_pct: pct(neg.filter(x => x.m.book_adj > 0).length, neg.length), n_negative: neg.length };
+R.P34_gate_pass_pct = pct(LP.filter(x => ['c2', 'c3', 'c4', 'c5'].every(k => x.s[k] >= 50)).length, LP.length);
+// P35 Graham's original 7 criteria, unmodified (GAAP, nominal)
+const orig = LP.filter(({ m }) => {
+  const rows = ctx.P.get(m.cik), r = rows.get(2024);
+  if (!(r.revenue >= 100e6)) return false;
+  if (!(r.assets_current / r.liabilities_current >= 2) || !((r.lt_debt_noncurrent ?? 0) <= r.assets_current - r.liabilities_current)) return false;
+  if (![...Array(10)].every((_, i) => rows.get(2015 + i)?.net_income > 0)) return false;
+  if (![...Array(15)].every((_, i) => rows.get(2010 + i)?.dividend_any === 1)) return false;
+  const e = fy => rows.get(fy)?.eps_diluted_adj;
+  const b0 = mean([2012, 2013, 2014].map(e)), b1 = mean([2022, 2023, 2024].map(e));
+  if ([2012, 2013, 2014, 2022, 2023, 2024].some(fy => e(fy) == null) || !(b0 > 0) || !(b1 >= b0 * 4 / 3)) return false;
+  const ni3 = mean([2022, 2023, 2024].map(fy => rows.get(fy)?.net_income ?? NaN));
+  const pe = m.mcap / ni3, pb = m.mcap / r.equity;
+  return pe > 0 && pe <= 15 && r.equity > 0 && (pb <= 1.5 || pe * pb <= 22.5);
+});
+R.P35_all7_original = { n: orig.length, pct: pct(orig.length, LP.length), names: orig.map(x => ctx.companies.get(x.m.cik)?.name) };
+const band = b => LP.filter(x => x.s.band === b).length;
+R.P36_invest_pct = pct(band('Invest'), LP.length);
+R.P37 = { watch_pct: pct(band('Watch'), LP.length), avoid_pct: pct(band('Avoid'), LP.length) };
+const NF = Y24.sc.filter(x => !x.m.fin && x.m.mcap);
+R.P37.all_nonfin_invest_pct = pct(NF.filter(x => x.s.band === 'Invest').length, NF.length);
+R.P37.all_nonfin_n = NF.length;
+const hi = LP.filter(x => x.s.total >= 80);
+R.P39_under_old_gate_rules = {
+  total_ge80: hi.length,
+  would_be_watch_on_price_pct: pct(hi.filter(x => (x.s.c6 + x.s.c7) / 2 < 80).length, hi.length),
+  would_be_watch_on_gate_pct: pct(hi.filter(x => ['c2', 'c3', 'c4', 'c5'].some(k => x.s[k] < 50)).length, hi.length),
+};
+R.P40_median_c1_large = r1(median(L.map(x => x.s.c1)));
+R.invest_list_fy2024 = LP.filter(x => x.s.band === 'Invest').sort((a, b) => b.s.total - a.s.total).map(x => `${ctx.companies.get(x.m.cik)?.name} (${x.m.ticker}) ${r1(x.s.total)}`);
+R.criterion_medians_large_priced = Object.fromEntries(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'total'].map(k => [k, r1(median(LP.map(x => x.s[k])))]));
+
+// P21 change test: criterion 5 base year 2015 instead of 2012
+const Y24b = runYear(2024, { c5Start: 2015 });
+const lvl = v => v >= 80 ? 'H' : v >= 60 ? 'M' : 'L';
+const s15 = new Map(Y24b.sc.map(x => [x.m.cik, x.s.c5]));
+const comp = L.filter(x => s15.has(x.m.cik));
+const changed = comp.filter(x => lvl(x.s.c5) !== lvl(s15.get(x.m.cik)));
+R.P21 = { n: comp.length, changed_level_pct: pct(changed.length, comp.length), up: changed.filter(x => s15.get(x.m.cik) > x.s.c5).length, down: changed.filter(x => s15.get(x.m.cik) < x.s.c5).length };
+
+// ================= validation =================
+function outcomes(cik, from, to) {
+  const rows = ctx.P.get(cik);
+  const yrs = []; for (let y = from; y <= to; y++) if (rows.get(y)?.net_income != null) yrs.push(y);
+  const alive = [...rows.keys()].some(y => y >= to);
+  const exit = alive ? 'survived' : (EXIT[cik] || 'other_exit');
+  return { loss_share: yrs.length ? yrs.filter(y => rows.get(y).net_income < 0).length / yrs.length : null, survived: alive, failure_exit: exit === 'deregistered' || exit === 'other_exit' };
+}
+function epsGrowth(cik, b0, b1, years) {
+  const rows = ctx.P.get(cik);
+  const e = fy => { const r = rows.get(fy); return r?.eps_diluted_adj != null ? r.eps_diluted_adj * ctx.cpi[2024] / ctx.cpi[fy] : null; };
+  const a = b0.map(e), z = b1.map(e);
+  if (a.some(v => v == null) || z.some(v => v == null)) return null;
+  const x = mean(a), y = mean(z);
+  return x > 0 && y > 0 ? (y / x) ** (1 / years) - 1 : null;
+}
+function validate(sc, totalKey, from, to, b0, b1, yrs) {
+  const groups = {};
+  for (const { m, s } of sc) {
+    const t = totalKey === 'total5' ? mean(['c1', 'c2', 'c3', 'c4', 'c5'].map(k => s[k])) : s.total;
+    if (t == null || m.fin) continue;
+    const g = t >= 80 ? 'Invest' : t >= 60 ? 'Watch' : 'Avoid';
+    (groups[g] ??= []).push({ ...outcomes(m.cik, from, to), g: epsGrowth(m.cik, b0, b1, yrs) });
+  }
+  return Object.fromEntries(['Invest', 'Watch', 'Avoid'].map(g => {
+    const a = groups[g] || [];
+    return [g, {
+      n: a.length,
+      median_real_eps_cagr_pct: r1(100 * median(a.map(x => x.g).filter(v => v != null))), eps_computable: a.filter(x => x.g != null).length,
+      mean_loss_year_share_pct: r1(100 * mean(a.map(x => x.loss_share).filter(v => v != null))),
+      still_filing_pct: pct(a.filter(x => x.survived).length, a.length),
+      failure_exit_pct: pct(a.filter(x => x.failure_exit).length, a.length),
+    }];
+  }));
+}
+const Y14 = runYear(2014, { withPrice: false });
+R.P38_validation_fy2014_c1to5 = validate(Y14.sc, 'total5', 2015, 2024, [2012, 2013, 2014], [2022, 2023, 2024], 10);
+const Y20 = runYear(2020);
+R.P38_amended_fy2020_all7 = validate(Y20.sc.filter(x => x.m.mcap), 'total', 2021, 2024, [2018, 2019, 2020], [2022, 2023, 2024], 4);
+
+fs.writeFileSync(D('results/scoring_results.json'), JSON.stringify({ generated: new Date().toISOString(), ...R }, null, 1));
+console.log(JSON.stringify(R, null, 1));
+
+// ================= benchmarks for the live tool =================
+// Sector medians and scale anchors from FY2024 (recalibrated when new price data is loaded).
+// Only aggregates are published: no SimFin prices leave this machine (licence).
+const B = Y24.b;
+const benchOut = {
+  generated: new Date().toISOString(), benchmark_year: 2024,
+  note: 'Sector benchmarks from FY2024 large firms (SEC XBRL + SimFin prices at each fiscal year-end). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.',
+  spy_ref_date: '2024-12-31', cpi: ctx.cpi, size_bar_year: 2024, size_bar: B.size_bar, s_max: B.s_max, shock_years: ctx.shock,
+  shock: B.shock, cv_all: B.cv_all.map(v => +v.toFixed(4)), g90: B.g90,
+  sector: Object.fromEntries(Object.entries(B.sector).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, b == null ? null : +(+b).toFixed(4)]))])),
+};
+fs.writeFileSync(D('app/benchmarks.json'), JSON.stringify(benchOut, null, 1));
+console.log('benchmarks written');

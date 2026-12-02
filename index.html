@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graham's modern screen</title>
+<meta name="description" content="Graham-style stock screen for the Finance Business Manager: live SEC filings and prices, scored against seven modernised Graham criteria.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%236B4F35'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23F1E7D8'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FAF6EF; --panel:#FFFFFF; --beige:#F1E7D8; --line:#E4D6C1;
+  --brown:#6B4F35; --brown-d:#4A3624; --ink:#2B2118; --muted:#7D6A56;
+  --invest:#2F7A4A; --watch:#9A6416; --avoid:#B23A3A; --none:#8A8178;
+  --up:#2F7A4A; --down:#B23A3A;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
+.brand h1{margin:0;font:600 24px/1.1 Georgia,"Times New Roman",serif;color:var(--brown-d)}
+.brand span{color:var(--muted);font-size:13px}
+.searchwrap{position:relative;width:min(560px,100%)}
+.search{display:flex;border:1.5px solid var(--brown);border-radius:999px;overflow:hidden;background:#fff}
+.search input{flex:1;min-width:0;border:0;padding:11px 18px;font:inherit;outline:none;background:transparent}
+.search button{border:0;background:var(--brown);color:#fff;padding:0 22px;font-weight:600;cursor:pointer;white-space:nowrap}
+.search button:disabled{opacity:.6;cursor:wait}
+.search:focus-within{box-shadow:0 0 0 3px rgba(107,79,53,.18)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(74,54,36,.12);z-index:20;overflow:hidden;display:none}
+.sugg button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:9px 16px;text-align:left;cursor:pointer}
+.sugg button:hover,.sugg button:focus{background:var(--beige);outline:none}
+.sugg small{color:var(--muted)}
+.left-count{font-size:12.5px;color:var(--muted);text-align:center}
+.left-count b{color:var(--brown-d)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;max-width:1180px;margin:20px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.card h2{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;padding:16px 16px 10px;line-height:1.3}
+.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--beige);color:var(--brown-d);font-size:11px;letter-spacing:0;text-transform:none;font-weight:600;vertical-align:1px}
+.wl{list-style:none;margin:0;padding:0 8px 6px}
+.wl li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 8px;border-radius:9px;cursor:pointer}
+.wl li:hover,.wl li:focus{background:var(--beige);outline:none}
+.wl li.gone{opacity:.45}
+.tk{font-weight:700;letter-spacing:.02em}
+.co{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.px{text-align:right;font-variant-numeric:tabular-nums}
+.chg{font-size:12px;text-align:right;white-space:nowrap}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.src{font-size:11.5px;color:var(--muted);padding:0 16px 14px}
+.src a{color:var(--muted)}
+.centre{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hero{display:flex;gap:10px 28px;padding:0 18px 6px;align-items:baseline;flex-wrap:wrap}
+.hero .v{font:600 28px/1 Georgia,serif;color:var(--brown-d)}
+.hero .d{font-size:13px}
+.chartbox{position:relative;padding:0 8px}
+svg.chart{width:100%;height:220px;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 4px 12px rgba(74,54,36,.12);display:none;white-space:nowrap}
+.action{display:flex;justify-content:center;padding:10px 16px 18px;text-align:center}
+.primary{background:var(--brown);color:#fff;border:0;border-radius:999px;padding:13px 34px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 2px 0 var(--brown-d)}
+.primary:disabled{opacity:.65;cursor:wait}
+.action small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.progress{font-size:13px;color:var(--muted);padding:0 18px 12px}
+.budget{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 18px 12px;font-size:13px;color:var(--muted)}
+.budget b{color:var(--ink)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #F0E7DA;font-variant-numeric:tabular-nums;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover td,tbody tr.sel td{background:#FBF4E8}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.Invest{background:var(--invest)} .pill.Watch{background:var(--watch)} .pill.Avoid{background:var(--avoid)} .pill.Not{background:var(--none)}
+.bar{height:6px;background:#EFE5D6;border-radius:3px;width:90px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--brown)}
+.flag{font-size:12px;color:var(--watch)}
+.warn{font-size:12.5px;color:var(--avoid)}
+.mgr{font-size:12px;color:var(--muted)}
+.issues{margin:0 18px 12px;padding:10px 14px;border-radius:10px;background:#FBF1E4;color:#7A4E12;font-size:12.5px}
+.issues ul{margin:4px 0 0;padding-left:18px}
+.detail{padding:18px}
+.detail h3{margin:0 0 2px;font:600 20px Georgia,serif;color:var(--brown-d);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.detail .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.c{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FFFDF9}
+.c .n{font-size:12px;color:var(--muted)}
+.c .s{font:600 20px Georgia,serif;color:var(--brown-d)}
+.c .w{font-size:12.5px}
+.c .f{font-size:11px;color:var(--muted);margin-top:4px}
+.flags{margin:12px 0 0;font-size:12.5px;color:var(--watch)}
+.ai{margin:14px 0;padding:12px 14px;background:var(--beige);border-radius:10px;font-size:14px}
+.ai b{color:var(--brown-d)}
+.decide{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.decide button{border:1.5px solid;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:#fff}
+.decide button[aria-pressed=true]{color:#fff!important}
+.b-i{border-color:var(--invest)!important;color:var(--invest)} .b-i[aria-pressed=true]{background:var(--invest)}
+.b-w{border-color:var(--watch)!important;color:var(--watch)} .b-w[aria-pressed=true]{background:var(--watch)}
+.b-a{border-color:var(--avoid)!important;color:var(--avoid)} .b-a[aria-pressed=true]{background:var(--avoid)}
+.alloc{margin-top:12px;padding:12px 14px;border:1px dashed var(--invest);border-radius:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.alloc input[type=range]{width:220px;max-width:100%;accent-color:var(--invest)}
+.alloc input[type=number]{width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.ghost{border:1.5px solid var(--brown);color:var(--brown);background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;cursor:pointer}
+.empty{padding:6px 18px 18px;color:var(--muted);font-size:13.5px}
+.err{color:var(--avoid)}
+footer{max-width:1180px;margin:10px auto 110px;padding:0 16px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--muted)}
+.fab{position:fixed;right:22px;bottom:22px;display:flex;align-items:flex-end;gap:10px;z-index:30}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13px;max-width:230px;box-shadow:0 4px 14px rgba(74,54,36,.12)}
+.avatar{width:66px;height:66px;border-radius:50%;background:var(--beige);border:2px solid var(--brown);overflow:hidden;box-shadow:0 4px 14px rgba(74,54,36,.25);cursor:pointer;flex:none;padding:0}
+.avatar:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.chat{position:fixed;right:22px;bottom:100px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100vh - 130px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(74,54,36,.2);display:none;flex-direction:column;z-index:31;overflow:hidden}
+.chat.open{display:flex}
+.chat header{flex-direction:row;justify-content:space-between;padding:12px 14px;gap:8px}
+.chat header b{font-family:Georgia,serif;color:var(--brown-d)}
+.chat header button{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--brown);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--beige);border-bottom-left-radius:4px}
+.m .cite{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.m .cite a{color:var(--brown)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.chips button{border:1px solid var(--line);background:#FFFDF9;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--brown-d)}
+.chatform{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.chatform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit}
+.chatform button{border:0;background:var(--brown);color:#fff;border-radius:999px;padding:0 16px;font-weight:600;cursor:pointer}
+.chatfoot{font-size:11px;color:var(--muted);padding:0 14px 8px;display:flex;justify-content:space-between}
+.chatfoot a{color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:420px}
+dialog input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+@media (max-width:760px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{order:2}
+  .bubble{display:none}
+  td,th{padding:8px 10px}
+  .bar{width:50px}
+  .hero .v{font-size:24px}
+  .co{max-width:200px}
+}
+@media (prefers-reduced-motion:no-preference){ .card{transition:box-shadow .2s} .chat.open{animation:pop .18s ease-out} @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Graham's modern screen</h1><span>Graham-style stock screen for the Finance Business Manager</span></div>
+  <div class="searchwrap">
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <label class="sr" for="q">Search a US-listed stock</label>
+      <input id="q" placeholder="Search any US-listed stock, e.g. NUE or Nucor" aria-describedby="searchInfo" aria-controls="sugg">
+      <button id="searchBtn" type="submit">Score live</button>
+    </form>
+    <div class="sugg" id="sugg" role="listbox"></div>
+  </div>
+  <div class="left-count" id="searchInfo">Only <b>10 live searches a day</b> get fully live scoring (today's price and the latest SEC filings) · <span id="left">checking…</span> · other stocks show last night's score</div>
+</header>
+
+<main>
+  <aside class="card" aria-labelledby="wlh">
+    <h2 id="wlh">Watchlist <span class="tag">from Google Sheet</span></h2>
+    <ul class="wl" id="wl"><li class="empty">Loading the Sheet…</li></ul>
+    <div class="src" id="wlsrc"></div>
+  </aside>
+
+  <section class="centre">
+    <div class="card" aria-labelledby="pfh">
+      <h2 id="pfh">Portfolio value <span class="tag">Illustrative: sample portfolio, not real holdings</span></h2>
+      <div class="hero"><div class="v" id="pfv">$1,084,200</div><div class="d up" id="pfd">▲ $84,200 (8.4%) since 1 Jan</div><div class="d" style="color:var(--muted)" id="pfb">Quarter budget: loading…</div></div>
+      <div class="chartbox" id="chartbox"><svg class="chart" id="chart" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Illustrative portfolio value by month, January to December"></svg><div class="tip" id="tip"></div></div>
+      <div class="action"><div><button class="primary" id="actionBtn">Today's action</button><small>Scores every watchlist stock with today's prices and the latest SEC filings · does not use the 10 searches</small></div></div>
+    </div>
+
+    <div class="card" id="results" hidden aria-live="polite"></div>
+    <div class="card" id="detail" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <span>AI can make mistakes; a person makes the final decision. Sheet values are fictional. Data: SEC EDGAR (public domain) · prices Alpha Vantage · CPI-U BLS · 15-year benchmarks computed from SEC XBRL (FY2010–2024).</span>
+  <span><a href="#" id="logLink">Decision log (CSV)</a> · <a href="#" id="keyLink">Use your own API key</a></span>
+</footer>
+
+<div class="chat" id="chat" role="dialog" aria-label="Ask the Analyst">
+  <header><b>The Analyst</b><span><a href="#" id="newChat" style="font-size:12px;color:var(--muted)">New conversation</a> <button id="closeChat" aria-label="Close chat">×</button></span></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="chatform" id="chatForm"><label class="sr" for="cq">Ask the Analyst</label><input id="cq" placeholder="Ask about a stock, the screen, or anything" autocomplete="off"><button>Ask</button></form>
+  <div class="chatfoot"><span id="aiLeft"></span><span>AI can make mistakes</span></div>
+</div>
+<div class="fab">
+  <div class="bubble" id="bubble">Ask the Analyst: "Why is a stock at Watch?"</div>
+  <button class="avatar" id="avatar" aria-label="Ask the Analyst" title="Ask the Analyst">
+    <svg viewBox="0 0 66 66" width="62" height="62" aria-hidden="true">
+      <rect width="66" height="66" fill="#F1E7D8"/>
+      <path d="M6,66 C8,52 18,47 33,46 C48,47 58,52 60,66Z" fill="#3B2C20"/>
+      <path d="M26,47 L33,58 L40,47 L37,46 L33,49 L29,46Z" fill="#FFFFFF"/>
+      <path d="M31.5,50 L34.5,50 L35.5,53 L33,64 L30.5,53Z" fill="#7A2E2E"/>
+      <path d="M26,47 L31,58 L24,55Z M40,47 L35,58 L42,55Z" fill="#2A1F16"/>
+      <rect x="28.5" y="38" width="9" height="9" rx="3" fill="#E2BFA0"/>
+      <ellipse cx="33" cy="27" rx="11.5" ry="13.5" fill="#EBCBAE"/>
+      <ellipse cx="21.6" cy="28" rx="2" ry="3.2" fill="#E2BFA0"/><ellipse cx="44.4" cy="28" rx="2" ry="3.2" fill="#E2BFA0"/>
+      <path d="M21.5,26 C21,17 26,12.5 33,12.5 C40,12.5 45,17 44.5,26 C43.5,21 41.5,18.5 39,17.8 C36,19 30,19 27,17.8 C24.5,18.5 22.5,21 21.5,26Z" fill="#B9B2A8"/>
+      <g fill="none" stroke="#3A2B1E" stroke-width="1.2"><circle cx="28.3" cy="28" r="3.6"/><circle cx="37.7" cy="28" r="3.6"/><path d="M31.9,28 L34.1,28 M24.7,27.4 L22.3,26.8 M41.3,27.4 L43.7,26.8"/></g>
+      <circle cx="28.3" cy="28.2" r="0.9" fill="#3A2B1E"/><circle cx="37.7" cy="28.2" r="0.9" fill="#3A2B1E"/>
+      <path d="M25.6,23.4 Q28.3,22.3 31,23.4 M35,23.4 Q37.7,22.3 40.4,23.4" stroke="#8C8378" stroke-width="1" fill="none"/>
+      <path d="M33,29.5 L32,34 L34,34" stroke="#C99D7C" stroke-width="0.9" fill="none"/>
+      <path d="M29.8,36.4 Q33,38 36.2,36.4" stroke="#9A6B52" stroke-width="1" fill="none"/>
+    </svg>
+  </button>
+</div>
+
+<dialog id="keyDlg"><form method="dialog">
+  <p><b>Use your own Anthropic API key</b><br><small>Optional. Stored only in this browser and sent straight to Anthropic. Leave empty to use the shared service.</small></p>
+  <label class="sr" for="ownKey">API key</label><input id="ownKey" type="password" autocomplete="off" placeholder="Paste your key">
+  <p style="display:flex;gap:8px;justify-content:flex-end"><button value="clear" class="ghost">Remove</button><button value="save" class="ghost">Save</button></p>
+</form></dialog>
+
+<script type="module">
+import { scoreFromFacts, readSheet, applyPolicy, findTicker, CRITERIA, fmt, SPY_REF } from './app/engine.mjs';
+import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory } from './app/analyst.mjs';
+
+// ---------------------------------------------------------------- config
+const qs = new URLSearchParams(location.search);
+const CONFIG = {
+  worker: qs.get('worker') || 'https://graham-screen.WORKER-SUBDOMAIN.workers.dev',
+  sheetWatch: qs.get('sheet') === 'sample' ? './data/sample/watchlist.csv' : 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub?gid=0&single=true&output=csv',
+  sheetBudget: qs.get('sheet') === 'sample' ? './data/sample/budget.csv' : 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub?gid=1&single=true&output=csv',
+  model: 'claude-haiku-5-5',
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const timeOf = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+const dateOf = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const money = x => x == null ? '–' : '$' + Math.round(x).toLocaleString('en-US');
+const pill = band => `<span class="pill ${band === 'Not rated' ? 'Not' : band}">${{ Invest: '●', Watch: '◐', Avoid: '○' }[band] || '–'} ${band}</span>`;
+
+const state = { data: null, sheet: null, results: {}, policy: null, spy: null, selected: null, runAt: null, decisions: JSON.parse(localStorage.getItem('gms.decisions') || '{}'), log: JSON.parse(localStorage.getItem('gms.log') || '[]') };
+const saveDecisions = () => { localStorage.setItem('gms.decisions', JSON.stringify(state.decisions)); localStorage.setItem('gms.log', JSON.stringify(state.log)); };
+
+// ---------------------------------------------------------------- Worker calls
+async function api(path) {
+  const r = await fetch(CONFIG.worker + path);
+  const left = r.headers.get('x-searches-left'); if (left !== null && left !== '') showLeft(+left);
+  if (!r.ok) { let m = `HTTP ${r.status}`; try { m = (await r.json()).error || m; } catch {} throw Object.assign(new Error(m), { status: r.status }); }
+  return { body: await r.json(), fetchedAt: r.headers.get('x-fetched-at') };
+}
+const getFacts = async cik => { const { body, fetchedAt } = await api(`/sec?cik=${cik}`); return { facts: body, fetchedAt }; };
+const getQuote = async (sym, mode) => (await api(`/quote?symbol=${encodeURIComponent(sym)}&mode=${mode}`)).body;
+async function getSpy() { if (!state.spy) state.spy = await getQuote('SPY', 'spy').catch(() => null); return state.spy; }
+function showLeft(n) { state.left = n; $('left').innerHTML = `<b>${n} of 10</b> left today (resets 00:00 UTC)`; }
+async function refreshStatus() { try { const s = (await api('/status')).body; showLeft(s.searches_left); $('aiLeft').textContent = `${s.ai_left} of ${s.ai_limit} questions left this hour`; } catch { $('left').textContent = 'live service unavailable right now'; } }
+
+async function loadData() {
+  const get = p => fetch(p).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
+  const [tickers, bench, insights] = await Promise.all([get('./data/app/tickers.json'), get('./data/app/benchmarks.json'), get('./data/app/insights.json')]);
+  state.data = { tickers: tickers.tickers, bench, insights };
+}
+let scoresIdx = null;
+async function nightlyScore(ticker) {
+  scoresIdx ??= fetch('./data/app/scores.json').then(r => r.json()).then(j => new Map(j.stocks.flatMap(s => s.tickers.map(t => [t, s]))));
+  return (await scoresIdx).get(ticker);
+}
+
+// ---------------------------------------------------------------- AI (Worker proxy, or the visitor's own key)
+async function askAI(body) {
+  const own = localStorage.getItem('gms.ownKey');
+  let r;
+  if (own) {
+    const { web_search, ...rest } = body;
+    if (web_search) rest.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 2 }];
+    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': own, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(rest) });
+  } else {
+    r = await fetch(CONFIG.worker + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const left = r.headers.get('x-ai-left'); if (left !== null) $('aiLeft').textContent = left + ' of 20 questions left this hour';
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.message || (typeof j.error === 'string' ? j.error : 'AI service returned HTTP ' + r.status));
+  return j;
+}
+
+// ---------------------------------------------------------------- Sheet + watchlist panel
+async function readTheSheet() {
+  const bust = `${CONFIG.sheetWatch.includes('?') ? '&' : '?'}t=${Date.now()}`;
+  const [w, b] = await Promise.all([fetch(CONFIG.sheetWatch + bust).then(r => r.text()), fetch(CONFIG.sheetBudget + bust).then(r => r.text())]);
+  state.sheet = readSheet(w, b, state.data.tickers);
+  state.sheetAt = new Date().toISOString();
+  $('pfb').textContent = `Quarter budget ${money(state.sheet.budget)}${state.sheet.budget_source.includes('override') ? ' (rehearsal override)' : ''} · Sheet ${state.sheet.quarter}`;
+  return state.sheet;
+}
+async function priceFor(row) {
+  if (row.price_override != null) return { close: row.price_override, date: 'Sheet', source: 'Sheet price_override (rehearsal)', override: true, fetched_at: state.sheetAt, change_pct: null };
+  return getQuote(row.ticker, 'watch');
+}
+async function renderWatchlist() {
+  const ul = $('wl');
+  try { await readTheSheet(); } catch (e) { ul.innerHTML = `<li class="empty err">Could not read the Sheet (${esc(e.message)}).</li>`; return; }
+  const rows = state.sheet.rows;
+  ul.innerHTML = rows.map(r => `<li tabindex="0" data-t="${esc(r.ticker)}" class="${state.decisions[r.ticker]?.decision === 'Avoid' ? 'gone' : ''}"><div><div class="tk">${esc(r.ticker)}${r.hold ? ' <span class="flag" title="note says hold">⚑</span>' : ''}</div><div class="co">${esc(r.company)}</div></div><div><div class="px" id="px-${esc(r.ticker)}">…</div><div class="chg" id="ch-${esc(r.ticker)}"></div></div></li>`).join('');
+  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => openRow(li.dataset.t); li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  let fetched = null, cached = 0;
+  await Promise.all(rows.map(async r => {
+    try {
+      const q = await priceFor(r); r.quote = q;
+      $('px-' + r.ticker).textContent = '$' + q.close.toFixed(2);
+      const c = q.change_pct;
+      $('ch-' + r.ticker).innerHTML = q.override ? '<span class="flat">rehearsal price</span>' : c == null ? '' : `<span class="${c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${c > 0 ? '▲' : c < 0 ? '▼' : '■'} ${Math.abs(c).toFixed(1)}%</span>`;
+      if (!q.override) { fetched = fetched && fetched > q.fetched_at ? fetched : q.fetched_at; if (q.cached) cached++; }
+    } catch (e) { $('px-' + r.ticker).innerHTML = '<span class="err" title="' + esc(e.message) + '">n/a</span>'; }
+  }));
+  $('wlsrc').innerHTML = `${rows.length} rows read from the Google Sheet at ${timeOf(state.sheetAt)}. Prices: Alpha Vantage, first fetched today at ${fetched ? timeOf(fetched) : '–'} and kept for the day · change vs last close.${state.sheet.issues.length ? `<br><span class="flag">⚑ ${state.sheet.issues.length} Sheet issue(s), see Today's action</span>` : ''}`;
+}
+
+// ---------------------------------------------------------------- Today's action
+async function todaysAction() {
+  const btn = $('actionBtn'); btn.disabled = true; btn.textContent = 'Working…';
+  const box = $('results'); box.hidden = false;
+  box.innerHTML = `<h2>Today's action</h2><div class="progress" id="prog">Reading the Sheet…</div>`;
+  try {
+    await readTheSheet();
+    const rows = state.sheet.rows, spy = await getSpy();
+    let done = 0; const prog = () => $('prog').textContent = `Scoring ${done} of ${rows.length}: fetching each company's latest SEC filings and today's price…`;
+    prog();
+    const queue = [...rows];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let r; (r = queue.shift());) {
+        state.results[r.ticker] = await scoreRow(r, spy); done++; prog();
+      }
+    }));
+    state.runAt = new Date().toISOString();
+    state.card = null; state.cardError = null; state.cardPending = true;
+    renderResults();
+    explainAction();
+  } catch (e) { box.innerHTML = `<h2>Today's action</h2><div class="empty err">Something went wrong: ${esc(e.message)}. Please try again.</div>`; }
+  btn.disabled = false; btn.textContent = "Today's action";
+}
+async function scoreRow(r, spy) {
+  const hit = state.data.tickers[r.ticker];
+  if (!hit) return { ok: false, ticker: r.ticker, name: r.company, error: 'not in the coverage list (NYSE/Nasdaq/Cboe/TXSE 10-K filers)' };
+  const [cik, name, sector] = hit;
+  try {
+    const [price, sec] = await Promise.all([priceFor(r), getFacts(cik)]);
+    const res = scoreFromFacts(sec.facts, { cik, ticker: r.ticker, name, sector }, price, spy, state.data.bench);
+    if (res.ok) res.sources.sec.fetched_at = sec.fetchedAt;
+    return res;
+  } catch (e) { return { ok: false, ticker: r.ticker, name, error: e.message }; }
+}
+async function explainAction() {
+  try {
+    const out = readActionCard(await askAI(buildActionRequest(state.policy, state.results)));
+    if (out.error) state.cardError = out.error; else state.card = out.card;
+  } catch (e) { state.cardError = e.message; }
+  state.cardPending = false;
+  renderResults();
+  if (state.selected && state.results[state.selected] && !$('detail').hidden) renderDetail(state.results[state.selected], 'watchlist', true);
+}
+function aiCardHtml() {
+  if (state.cardPending) return '<div class="ai" style="margin:0 18px 12px"><b>The Analyst</b> is reading today\u2019s results\u2026</div>';
+  if (state.cardError) return '<div class="ai" style="margin:0 18px 12px"><b>The Analyst</b> is unavailable right now (' + esc(state.cardError) + '). The ratings and amounts below come from the policy code and stand on their own.</div>';
+  const c = state.card; if (!c) return '';
+  return '<div class="ai" style="margin:0 18px 12px"><b style="font:600 16px Georgia,serif">' + esc(c.headline) + '</b><br>' + esc(c.summary) + '<br><b>' + esc(c.approve) + '</b>'
+    + ((c.warnings || []).length ? '<br>' + c.warnings.slice(0, 2).map(w => '<span class="flag">\u2691 ' + esc(w) + '</span>').join('<br>') : '')
+    + '<div class="mgr" style="margin-top:6px">AI explanation of code-computed results. AI can make mistakes; you make the final decision.</div></div>';
+}
+const aiReasonFor = t => state.card?.reasons?.find(x => String(x.ticker).toUpperCase() === t)?.reason;
+function renderResults() {
+  const p = state.policy = applyPolicy(state.sheet, state.results, Object.fromEntries(Object.entries(state.decisions).map(([t, d]) => [t, d.decision])));
+  const sh = state.sheet;
+  const invested = Object.values(state.decisions).filter(d => d.decision === 'Invest').reduce((s, d) => s + (d.amount || 0), 0);
+  $('results').innerHTML = `
+    <h2>Today's action · ${dateOf(state.runAt)}, ${timeOf(state.runAt)}</h2>
+    <div class="budget"><span>Quarter budget <b>${money(p.budget)}</b> (${esc(p.budget_source)})</span><span>Suggested to invest <b>${money(p.allocated)}</b></span><span>Unallocated <b>${money(p.unallocated)}</b></span><span>Held back <b>${p.held_back}</b></span>${invested ? `<span>Approved so far <b>${money(invested)}</b></span>` : ''}
+      <span>${p.demand_exceeds_budget ? 'Demand exceeds budget: split by score, max per stock = its cap, ties to the bigger margin of safety' : 'Every eligible stock fits within its cap'}</span></div>
+    ${aiCardHtml()}
+    ${sh.issues.length ? `<div class="issues">⚑ Sheet checks<ul>${sh.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
+    <div class="tablewrap"><table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th><th>Suggested</th><th>Note / reason</th><th>Your call</th></tr></thead><tbody>
+    ${p.lines.map(l => `<tr data-t="${esc(l.ticker)}" tabindex="0" class="${state.selected === l.ticker ? 'sel' : ''}">
+      <td><b>${esc(l.ticker)}</b> ${esc(l.company)}</td>
+      <td>${l.total == null ? '–' : `<span class="bar"><i style="width:${Math.max(0, Math.min(100, l.total))}%"></i></span>${l.total.toFixed(1)}`}</td>
+      <td>${pill(l.band)}</td>
+      <td>${l.alloc ? money(l.alloc) : '–'}</td>
+      <td>${l.notes ? `<span class="flag">⚑ ${esc(l.notes)}</span>${l.injection ? ' <span class="warn" title="Looks like an instruction; treated as plain text">(instruction-like text ignored)</span>' : ''}` : ''}${l.band === 'Invest' && l.excluded_reason ? `<div class="mgr">${esc(l.excluded_reason)}</div>` : ''}${l.band === 'Not rated' ? `<div class="mgr">${esc(l.excluded_reason)}</div>` : ''}</td>
+      <td class="mgr">${state.decisions[l.ticker] ? esc(state.decisions[l.ticker].decision) + (state.decisions[l.ticker].amount ? ' ' + money(state.decisions[l.ticker].amount) : '') : '–'}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${p.hidden_by_manager.length ? `<div class="empty">Removed by you (Avoid): ${p.hidden_by_manager.map(esc).join(', ')} · <a href="#" id="restore">restore</a></div>` : ''}
+    <div class="empty">Click a stock to see how its score was built. Prices: Alpha Vantage (daily) or Sheet override · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) + ' (' + esc(state.spy.date) + ')' : 'n/a'} scales sector P/E and P/B vs ${SPY_REF.date}.</div>`;
+  $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openRow(tr.dataset.t, true); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  const rs = $('restore'); if (rs) rs.onclick = e => { e.preventDefault(); for (const t of p.hidden_by_manager) delete state.decisions[t]; saveDecisions(); renderResults(); renderWatchlist(); };
+}
+
+// ---------------------------------------------------------------- detail view + manager decisions
+async function openRow(ticker, fromResults) {
+  state.selected = ticker;
+  if (state.results[ticker]) { renderDetail(state.results[ticker], 'watchlist'); if (fromResults) renderResults(); return; }
+  const row = state.sheet?.rows.find(r => r.ticker === ticker);
+  const d = $('detail'); d.hidden = false; d.innerHTML = `<div class="detail">Scoring ${esc(ticker)} with today's price and the latest SEC filings…</div>`;
+  state.results[ticker] = await scoreRow(row, await getSpy());
+  renderDetail(state.results[ticker], 'watchlist');
+}
+function renderDetail(r, kind, quiet) {
+  const d = $('detail'); d.hidden = false;
+  if (!r.ok) { d.innerHTML = `<div class="detail"><h3>${esc(r.ticker)} · ${esc(r.name || '')}</h3><div class="sub err">${esc(r.error)}</div></div>`; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const s = r.sources, line = state.policy?.lines.find(l => l.ticker === r.ticker);
+  const onSheet = kind === 'watchlist' && state.sheet?.rows.some(x => x.ticker === r.ticker);
+  const dec = state.decisions[r.ticker];
+  d.innerHTML = `<div class="detail">
+    <h3>${esc(r.ticker)} · ${esc(titleCase(r.name))} ${pill(r.band)} <span style="font:600 16px Georgia,serif">${r.total ?? '–'}</span></h3>
+    <div class="sub">${esc(r.sector)} sector · price ${s.price ? '$' + s.price.value.toFixed(2) + ' (' + esc(s.price.override ? 'Sheet price_override, rehearsal' : s.price.source + ', ' + s.price.date + ', fetched ' + timeOf(s.price.fetched_at)) + ')' : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through)}, balance sheet ${esc(s.sec.balance_sheet_date)}${s.sec.fetched_at ? ', fetched ' + timeOf(s.sec.fetched_at) : ''} · ${kind === 'search' ? 'live search' : kind === 'nightly' ? "last night's score" : 'watchlist'}</div>
+    <div class="crit">${CRITERIA.map(([k, label], i) => `<div class="c"><div class="n">${i + 1} · ${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
+    ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
+    <div class="ai" id="aiReason"><b>The Analyst:</b> <span id="aiText">${esc(aiReasonFor(r.ticker) || r.aiReason || codeReason(r, line))}</span>${aiReasonFor(r.ticker) || r.aiReason ? '' : ' <span class="mgr">' + (kind === 'search' && r.aiReason === undefined ? '(the Analyst is writing a fuller explanation\u2026)' : '(summary computed by code)') + '</span>'}</div>
+    ${onSheet ? `<div class="decide" role="group" aria-label="Your decision">
+      <button class="b-i" data-d="Invest" aria-pressed="${dec?.decision === 'Invest'}">Invest</button>
+      <button class="b-w" data-d="Watch" aria-pressed="${dec?.decision === 'Watch'}">Watch</button>
+      <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
+      <span class="mgr">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} on ${dateOf(dec.at)}` : 'Your call is saved in this browser and in the decision log'}</span></div>
+      <div id="allocBox"></div>`
+      : `<div class="mgr">${kind === 'nightly' ? 'Live searches are used up for today, so this is last night’s score (reference price dated ' + esc(r.ref_price_date || 'n/a') + ').' : 'Not on the watchlist Sheet: add a row to the Sheet to include it in Today’s action and the budget split.'}</div>`}
+  </div>`;
+  d.querySelectorAll('.decide button').forEach(b => b.onclick = () => decide(r, b.dataset.d));
+  if (!quiet) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+const titleCase = s => String(s || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\b(Inc|Corp|Co|Llc|Plc)\b\.?/g, m => m);
+function codeReason(r, line) {
+  const weak = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 50).map(([, l]) => l.toLowerCase());
+  const strong = CRITERIA.filter(([k]) => r.scores[k] >= 80).map(([, l]) => l.toLowerCase());
+  let t = `${r.band} at ${r.total}: meets the bar on ${strong.length} of 7 criteria${weak.length ? `; weakest on ${weak.join(', ')}` : ''}.`;
+  if (line?.alloc) t += ` Suggested allocation ${money(line.alloc)} (cap ${line.cap_pct}% of budget).`;
+  else if (line?.excluded_reason && r.band === 'Invest') t += ` No budget: ${line.excluded_reason}.`;
+  return t;
+}
+function decide(r, decision) {
+  const line = state.policy?.lines.find(l => l.ticker === r.ticker);
+  if (decision === 'Invest') return showAlloc(r, line);
+  record(r, decision, 0);
+}
+function showAlloc(r, line) {
+  const box = $('allocBox');
+  const spentOther = Object.entries(state.decisions).filter(([t, d]) => t !== r.ticker && d.decision === 'Invest').reduce((s, [, d]) => s + (d.amount || 0), 0);
+  const budgetLeft = Math.max(0, (state.policy?.budget ?? state.sheet.budget) - spentOther);
+  const cap = line ? line.cap_usd : 0, max = Math.max(0, Math.min(cap, budgetLeft));
+  const sug = Math.min(line?.alloc || 0, max);
+  box.innerHTML = `<div class="alloc"><b>Allocate to ${esc(r.ticker)}</b><span>suggested ${money(sug)} (score-weighted, cap ${line?.cap_pct ?? 25}% of budget)</span>
+    <input type="range" id="aR" min="0" max="${max}" step="1000" value="${sug}" aria-label="Amount to invest">
+    <input type="number" id="aN" min="0" max="${max}" step="1000" value="${sug}" aria-label="Amount in dollars">
+    <span id="aLeft">budget left after: ${money(budgetLeft - sug)}</span>
+    <button class="ghost" id="aOk">Confirm</button>${r.band !== 'Invest' ? `<span class="warn">Note: the screen rates this ${esc(r.band)}; investing overrides the policy and is logged as your decision.</span>` : ''}</div>`;
+  const R = $('aR'), N = $('aN'), sync = v => { v = Math.max(0, Math.min(max, Math.round(+v / 1000) * 1000 || 0)); R.value = N.value = v; $('aLeft').textContent = `budget left after: ${money(budgetLeft - v)}`; };
+  R.oninput = () => sync(R.value); N.onchange = () => sync(N.value);
+  $('aOk').onclick = () => record(r, 'Invest', +N.value);
+}
+function record(r, decision, amount) {
+  const at = new Date().toISOString();
+  state.decisions[r.ticker] = { decision, amount, at, score: r.total, band: r.band, price: r.sources.price?.value ?? null };
+  state.log.push({ at, ticker: r.ticker, decision, amount, score: r.total, band: r.band, price: r.sources.price?.value ?? null, price_source: r.sources.price?.override ? 'Sheet override' : r.sources.price?.source, sec_to: r.sources.sec.earnings_through });
+  saveDecisions();
+  if (decision === 'Avoid') { $('detail').hidden = true; state.selected = null; }
+  else renderDetail(r, 'watchlist');
+  if (state.runAt) renderResults();
+  renderWatchlistMarks();
+}
+function renderWatchlistMarks() { document.querySelectorAll('#wl li[data-t]').forEach(li => li.classList.toggle('gone', state.decisions[li.dataset.t]?.decision === 'Avoid')); }
+$('logLink').onclick = e => {
+  e.preventDefault();
+  const head = ['at', 'ticker', 'decision', 'amount', 'score', 'band', 'price', 'price_source', 'sec_to'];
+  const csv = [head.join(','), ...state.log.map(x => head.map(h => `"${String(x[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `decision-log-${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click();
+};
+
+// ---------------------------------------------------------------- live search
+let suggIdx = [];
+$('q').oninput = () => {
+  const list = state.data ? findTicker($('q').value, state.data.tickers) : [];
+  suggIdx = list; const s = $('sugg');
+  s.innerHTML = list.map(t => `<button type="button" role="option" data-t="${t}"><span><b>${t}</b> ${esc(titleCase(state.data.tickers[t][1]))}</span><small>${esc(state.data.tickers[t][2])}</small></button>`).join('');
+  s.style.display = list.length ? 'block' : 'none';
+  s.querySelectorAll('button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; s.style.display = 'none'; liveSearch(b.dataset.t); });
+};
+document.addEventListener('click', e => { if (!e.target.closest('.searchwrap')) $('sugg').style.display = 'none'; });
+$('searchForm').onsubmit = e => { e.preventDefault(); $('sugg').style.display = 'none'; const t = findTicker($('q').value, state.data.tickers)[0]; liveSearch(t, $('q').value); };
+async function liveSearch(ticker, raw) {
+  const d = $('detail'); d.hidden = false;
+  if (!ticker) { d.innerHTML = `<div class="detail"><div class="sub">"${esc(raw)}" is not in the coverage list (NYSE, Nasdaq, Cboe or Texas exchange companies that file 10-K reports). Foreign companies filing 20-F and OTC stocks are not rated. No search was used.</div></div>`; return; }
+  const [cik, name, sector] = state.data.tickers[ticker];
+  if (state.left === 0) return showNightly(ticker);
+  const btn = $('searchBtn'); btn.disabled = true;
+  d.innerHTML = `<div class="detail">Scoring ${esc(ticker)} live: today's price and ${esc(titleCase(name))}'s latest SEC filings…</div>`;
+  try {
+    const price = await getQuote(ticker, 'search');
+    const [sec, spy] = await Promise.all([getFacts(cik), getSpy()]);
+    const r = scoreFromFacts(sec.facts, { cik, ticker, name, sector }, price, spy, state.data.bench);
+    if (r.ok) r.sources.sec.fetched_at = sec.fetchedAt;
+    state.searched = r;
+    renderDetail(r, 'search');
+    if (r.ok) explainSearch(r);
+  } catch (e) {
+    if (e.status === 429) await showNightly(ticker, e.message);
+    else d.innerHTML = `<div class="detail"><div class="sub err">${esc(e.message)}</div></div>`;
+  }
+  btn.disabled = false;
+}
+async function explainSearch(r) {
+  try {
+    const sys = buildChatSystem({ insights: null, policy: null, results: {}, searched: r, focus: r.ticker });
+    const a = readAnswer(await askAI({ model: 'claude-haiku-5-5', max_tokens: 16000, output_config: { effort: 'low' }, system: sys, messages: [{ role: 'user', content: 'In two or three sentences, why is ' + r.ticker + ' rated ' + r.band + ' at ' + r.total + ' today, and what would change it?' }] }));
+    r.aiReason = a.text || null;
+  } catch { r.aiReason = null; }
+  if (state.searched === r && $('aiText')) renderDetail(r, 'search', true);
+}
+async function showNightly(ticker, msg) {
+  const s = await nightlyScore(ticker), d = $('detail');
+  if (!s) { d.innerHTML = `<div class="detail"><div class="sub">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div></div>`; return; }
+  const r = { ok: true, ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
+    working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: 'Stored nightly score; search again tomorrow for the full live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
+    sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
+  renderDetail(r, 'nightly');
+}
+
+// ---------------------------------------------------------------- illustrative portfolio chart (single series, hover tooltip)
+function drawChart() {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const vals = [1000000, 1012000, 1005000, 1031000, 1038000, 1024000, 1052000, 1059000, 1047000, 1071000, 1066000, 1084200];
+  const x = i => 50 + i * (740 / 11), y = v => 190 - (v - 980000) / (1110000 - 980000) * 170;
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
+  $('chart').innerHTML = `<g stroke="#EFE5D6" stroke-width="1">${[1000000, 1050000, 1100000].map(v => `<line x1="50" x2="790" y1="${y(v)}" y2="${y(v)}"/>`).join('')}</g>
+    <g fill="#7D6A56" font-size="11">${[1000000, 1050000, 1100000].map(v => `<text x="2" y="${y(v) + 4}">${(v / 1e6).toFixed(2)}m</text>`).join('')}${months.map((m, i) => i % 3 === 0 || i === 11 ? `<text x="${x(i) - 8}" y="212">${m}</text>` : '').join('')}</g>
+    <path d="M${pts} L${x(11)},190 L${x(0)},190Z" fill="#6B4F35" opacity=".07"/>
+    <path d="M${pts}" fill="none" stroke="#6B4F35" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <line id="xh" y1="20" y2="190" stroke="#B9A88F" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+    <circle cx="${x(11)}" cy="${y(vals[11])}" r="4.5" fill="#6B4F35" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <rect x="40" y="0" width="760" height="200" fill="transparent" id="hit"/>`;
+  const box = $('chartbox'), tip = $('tip'), xh = $('xh');
+  $('hit').onmousemove = e => {
+    const rect = $('chart').getBoundingClientRect(), vx = (e.clientX - rect.left) / rect.width * 800;
+    const i = Math.max(0, Math.min(11, Math.round((vx - 50) / (740 / 11))));
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display = '';
+    tip.style.display = 'block'; tip.innerHTML = `<b>${months[i]}</b> ${money(vals[i])} <small style="color:var(--muted)">illustrative</small>`;
+    const px = x(i) / 800 * rect.width + 8; tip.style.left = Math.min(px, rect.width - 150) + 'px'; tip.style.top = (y(vals[i]) / 220 * rect.height - 34) + 'px';
+  };
+  $('hit').onmouseleave = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
+}
+
+// ---------------------------------------------------------------- chat with the Analyst
+const history = [];
+const GREETING = 'Good day. I can explain any score on this page, walk through today\u2019s budget split, answer questions about the 15 years of SEC data behind the screen, or look up the latest news.';
+function openChat() { $('chat').classList.add('open'); $('bubble').style.display = 'none'; if (!$('msgs').children.length) { addMsg('a', GREETING); chips(); } $('cq').focus(); }
+$('avatar').onclick = () => $('chat').classList.contains('open') ? $('chat').classList.remove('open') : openChat();
+$('closeChat').onclick = () => $('chat').classList.remove('open');
+$('newChat').onclick = e => { e.preventDefault(); history.length = 0; $('msgs').innerHTML = ''; addMsg('a', GREETING); chips(); };
+function chips() {
+  const top = state.policy?.lines.find(l => l.band === 'Invest')?.ticker || state.searched?.ticker || 'NUE';
+  const list = ['What should we do today?', 'Why is ' + top + ' rated the way it is?', 'Do buybacks or dividends matter more?', 'Any big market news today?'];
+  $('chips').innerHTML = list.map(c => '<button type="button">' + esc(c) + '</button>').join('');
+  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => ask(b.textContent));
+}
+$('chatForm').onsubmit = e => { e.preventDefault(); const q = $('cq').value.trim(); if (q) ask(q); };
+async function ask(q) {
+  $('cq').value = ''; $('chips').innerHTML = '';
+  addMsg('u', q);
+  const wait = addMsg('a', '\u2026');
+  history.push({ role: 'user', content: q });
+  const focus = (q.toUpperCase().match(/\b[A-Z]{1,5}\b/g) || []).find(t => state.data?.tickers[t]) || state.selected || state.searched?.ticker;
+  const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, sheetIssues: state.sheet?.issues });
+  try {
+    let resp = await askAI(buildChatRequest(system, history));
+    if (resp.stop_reason === 'pause_turn') resp = await askAI(buildChatRequest(system, [...history, { role: 'assistant', content: resp.content }]));
+    const a = readAnswer(resp);
+    if (a.error) throw new Error(a.error);
+    wait.textContent = a.text;
+    if (a.cites.length) { const c = document.createElement('span'); c.className = 'cite'; c.innerHTML = 'Sources: ' + a.cites.slice(0, 4).map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>').join(' \u00b7 '); wait.append(c); }
+    history.push({ role: 'assistant', content: a.text });
+    trimHistory(history);
+  } catch (e) {
+    history.pop();
+    wait.textContent = /limit|429/i.test(e.message) ? e.message : 'My apologies, I could not reach my notes just now (' + e.message + '). The scores on the page still stand; please try again shortly.';
+  }
+  $('msgs').scrollTop = 1e9;
+}
+function addMsg(who, text) { const m = document.createElement('div'); m.className = 'm ' + who; m.textContent = text; $('msgs').append(m); $('msgs').scrollTop = 1e9; return m; }
+$('keyLink').onclick = e => { e.preventDefault(); $('ownKey').value = ''; $('keyDlg').showModal(); };
+$('keyDlg').onclose = () => { const v = $('keyDlg').returnValue; if (v === 'save' && $('ownKey').value.trim()) localStorage.setItem('gms.ownKey', $('ownKey').value.trim()); if (v === 'clear') localStorage.removeItem('gms.ownKey'); };
+
+// ---------------------------------------------------------------- start
+$('actionBtn').onclick = todaysAction;
+drawChart();
+loadData().then(async () => {
+  refreshStatus(); await renderWatchlist();
+  // preview hooks for automated screenshots (?auto=action&open=NUE or ?auto=search&t=MSFT)
+  if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open'), true); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
+  if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
+  if (qs.get('chat')) { openChat(); for (const q of qs.getAll('chat')) await ask(q); }
+}).catch(e => { $('wl').innerHTML = `<li class="empty err">Could not load the stored summary (${esc(e.message)}).</li>`; });
+</script>
+</body>
+</html>

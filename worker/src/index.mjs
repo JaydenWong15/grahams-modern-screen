@@ -1,0 +1,144 @@
+// Cloudflare Worker for Graham's modern screen. It holds every key server-side and only RELAYS data;
+// the page does the scoring (free plan: 10 ms CPU per request, scoring needs 20-50 ms).
+//   GET  /status                       -> live searches left today, AI questions left this hour
+//   GET  /sec?cik=73309                -> SEC companyfacts JSON, fetched now with the contact User-Agent
+//   GET  /quote?symbol=NUE&mode=search -> live price; uses 1 of the 10 daily live searches
+//   GET  /quote?symbol=NUE&mode=watch  -> watchlist price: first request of the day fetches live, then cached for the day
+//   GET  /quote?symbol=SPY&mode=spy    -> SPY for market scaling, cached for the day
+//   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
+// Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, ALPHA_VANTAGE_KEY, SEC_USER_AGENT.
+// Vars (wrangler.toml): ALLOWED_ORIGIN, SHEET_WATCHLIST_CSV. KV binding: BUDGET.
+
+export const DAILY_SEARCH_LIMIT = 10;
+export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
+const HOURLY_AI_LIMIT = 20;
+const ALLOWED_MODELS = ['claude-haiku-5-5'];
+const MAX_TOKENS = 16000;
+const MAX_BODY_BYTES = 200_000;
+const WEB_SEARCH_MAX_USES = 2;
+
+const today = () => new Date().toISOString().slice(0, 10);   // UTC day
+const hourKey = () => Math.floor(Date.now() / 3_600_000);
+
+function cors(env, origin) {
+  return {
+    'Access-Control-Allow-Origin': origin && origin === env.ALLOWED_ORIGIN ? origin : 'null',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'content-type',
+    'Access-Control-Expose-Headers': 'x-searches-left, x-ai-left, x-fetched-at',
+    'Access-Control-Max-Age': '86400', 'Vary': 'Origin',
+  };
+}
+const json = (env, origin, body, status = 200, extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...cors(env, origin), ...extra } });
+
+async function counter(env, key) { return +(await env.BUDGET.get(key)) || 0; }
+async function bump(env, key, ttl) { const n = (await counter(env, key)) + 1; await env.BUDGET.put(key, String(n), { expirationTtl: ttl }); return n; }
+export async function searchesLeft(env) { return Math.max(0, DAILY_SEARCH_LIMIT - await counter(env, 'searches:' + today())); }
+
+async function alphaVantage(env, symbol) {
+  if (!env.ALPHA_VANTAGE_KEY) throw new Error('The price service key has not been set up yet.');
+  if (await counter(env, 'av:' + today()) >= DAILY_AV_LIMIT) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
+  await bump(env, 'av:' + today(), 2 * 86400);
+  const r = await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(symbol)}&apikey=${env.ALPHA_VANTAGE_KEY}`);
+  if (!r.ok) throw new Error(`Price service returned HTTP ${r.status}`);
+  const j = await r.json(), q = j['Global Quote'];
+  if (!q || !q['05. price']) throw new Error(j.Note || j.Information ? 'Price service limit reached for today.' : `No price found for ${symbol}.`);
+  return {
+    symbol, close: +q['05. price'], date: q['07. latest trading day'], prev_close: +q['08. previous close'] || null,
+    change: +q['09. change'] || 0, change_pct: parseFloat(q['10. change percent']) || 0,
+    source: 'Alpha Vantage GLOBAL_QUOTE', fetched_at: new Date().toISOString(),
+  };
+}
+
+let sheetCache = { at: 0, tickers: null };
+async function sheetTickers(env) {             // which symbols may use the daily watchlist allowance
+  if (sheetCache.tickers && Date.now() - sheetCache.at < 300e3) return sheetCache.tickers;
+  const r = await fetch(env.SHEET_WATCHLIST_CSV, { redirect: 'follow' });
+  if (!r.ok) throw new Error(`Sheet returned HTTP ${r.status}`);
+  const lines = (await r.text()).split(/\r?\n/);
+  const head = lines[0].split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+  const i = head.indexOf('ticker');
+  const set = new Set(lines.slice(1, 11).map(l => (l.split(',')[i] || '').replace(/"/g, '').trim().toUpperCase()).filter(Boolean));
+  sheetCache = { at: Date.now(), tickers: set };
+  return set;
+}
+
+async function quote(env, symbol, mode) {
+  if (mode === 'search') {
+    const key = 'searches:' + today();
+    if (await counter(env, key) >= DAILY_SEARCH_LIMIT) return { status: 429, body: { error: `Today's ${DAILY_SEARCH_LIMIT} live searches are used up. They reset at 00:00 UTC; meanwhile you can see last night's score.` } };
+    const q = await alphaVantage(env, symbol);               // only count the search once the price arrived
+    await bump(env, key, 3 * 86400);
+    await env.BUDGET.put(`q:${symbol}:${today()}`, JSON.stringify(q), { expirationTtl: 2 * 86400 });
+    return { status: 200, body: { ...q, cached: false } };
+  }
+  if (mode === 'watch' || mode === 'spy') {
+    if (mode === 'spy' && symbol !== 'SPY') return { status: 400, body: { error: 'spy mode is for SPY only' } };
+    if (mode === 'watch' && !(await sheetTickers(env)).has(symbol)) return { status: 403, body: { error: `${symbol} is not on the watchlist Sheet; use the search bar for other stocks.` } };
+    const key = `q:${symbol}:${today()}`;
+    const hit = await env.BUDGET.get(key, 'json');
+    if (hit) return { status: 200, body: { ...hit, cached: true } };
+    const q = await alphaVantage(env, symbol);
+    await env.BUDGET.put(key, JSON.stringify(q), { expirationTtl: 2 * 86400 });
+    return { status: 200, body: { ...q, cached: false } };
+  }
+  return { status: 400, body: { error: 'mode must be search, watch or spy' } };
+}
+
+async function ask(env, origin, request) {
+  if (!env.ANTHROPIC_API_KEY) return json(env, origin, { error: { message: 'The AI key has not been set up yet.' } }, 503);
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) return json(env, origin, { error: { message: 'Request too large.' } }, 413);
+  let body; try { body = JSON.parse(raw); } catch { return json(env, origin, { error: { message: 'Invalid JSON.' } }, 400); }
+  if (!ALLOWED_MODELS.includes(body.model)) return json(env, origin, { error: { message: `Only ${ALLOWED_MODELS.join(', ')} is allowed.` } }, 400);
+  if (!Array.isArray(body.messages) || !body.messages.length) return json(env, origin, { error: { message: 'No messages.' } }, 400);
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown', rl = `rl:${ip}:${hourKey()}`;
+  const used = await counter(env, rl);
+  if (used >= HOURLY_AI_LIMIT) return json(env, origin, { error: { message: `The Analyst has answered ${HOURLY_AI_LIMIT} questions from you this hour; please try again next hour.` } }, 429, { 'x-ai-left': '0' });
+  await env.BUDGET.put(rl, String(used + 1), { expirationTtl: 7200 });
+  const forward = { model: body.model, max_tokens: Math.min(+body.max_tokens || MAX_TOKENS, MAX_TOKENS), system: body.system, messages: body.messages };
+  const effort = body.output_config?.effort;
+  if (effort && ['low', 'medium'].includes(effort)) forward.output_config = { effort };
+  if (body.output_config?.format) forward.output_config = { ...(forward.output_config || {}), format: body.output_config.format };
+  if (body.web_search === true) forward.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: WEB_SEARCH_MAX_USES }];
+  const up = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(forward),
+  });
+  return new Response(up.body, { status: up.status, headers: { 'content-type': up.headers.get('content-type') || 'application/json', 'x-ai-left': String(HOURLY_AI_LIMIT - used - 1), ...cors(env, origin) } });
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env, origin) });
+    if (origin !== env.ALLOWED_ORIGIN) return json(env, origin, { error: 'This service only answers its own page.' }, 403);
+    try {
+      if (url.pathname === '/status' && request.method === 'GET') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        return json(env, origin, { searches_left: await searchesLeft(env), search_limit: DAILY_SEARCH_LIMIT, ai_left: Math.max(0, HOURLY_AI_LIMIT - await counter(env, `rl:${ip}:${hourKey()}`)), ai_limit: HOURLY_AI_LIMIT, day: today() });
+      }
+      if (url.pathname === '/sec' && request.method === 'GET') {
+        const cik = url.searchParams.get('cik') || '';
+        if (!/^\d{1,10}$/.test(cik)) return json(env, origin, { error: 'cik must be digits' }, 400);
+        if (!env.SEC_USER_AGENT) return json(env, origin, { error: 'The SEC contact has not been set up yet.' }, 503);
+        const r = await fetch(`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik.padStart(10, '0')}.json`, { headers: { 'User-Agent': env.SEC_USER_AGENT, 'Accept': 'application/json' }, cf: { cacheTtl: 900 } });
+        if (!r.ok) return json(env, origin, { error: `SEC returned HTTP ${r.status}` }, r.status === 404 ? 404 : 502);
+        return new Response(r.body, { status: 200, headers: { 'content-type': 'application/json', 'x-fetched-at': new Date().toISOString(), ...cors(env, origin) } });
+      }
+      if (url.pathname === '/quote' && request.method === 'GET') {
+        const symbol = (url.searchParams.get('symbol') || '').toUpperCase();
+        if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(symbol)) return json(env, origin, { error: 'bad symbol' }, 400);
+        const { status, body } = await quote(env, symbol, url.searchParams.get('mode'));
+        return json(env, origin, body, status, { 'x-searches-left': String(await searchesLeft(env)) });
+      }
+      if (url.pathname === '/ask' && request.method === 'POST') return ask(env, origin, request);
+      return json(env, origin, { error: 'Not found.' }, 404);
+    } catch (e) {
+      return json(env, origin, { error: String(e.message || e) }, 502, { 'x-searches-left': String(await searchesLeft(env).catch(() => '')) });
+    }
+  },
+};

@@ -1,0 +1,42 @@
+# Nightly refresh of the search index from the SEC's latest bulk XBRL data.
+# Needs one repository secret, set by the owner: SEC_USER_AGENT, e.g. "Graham Screen (your-email@example.com)".
+# The SEC's fair-access policy requires automated requests to declare a contact; it is never written to the repo.
+name: nightly-refresh
+on:
+  schedule:
+    - cron: "30 6 * * *"      # 06:30 UTC daily, after the SEC's overnight bulk rebuild
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download SEC bulk files
+        env:
+          UA: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          test -n "$UA" || { echo "SEC_USER_AGENT secret is not set"; exit 1; }
+          curl -fsSL -A "$UA" -o companyfacts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
+          sleep 2
+          curl -fsSL -A "$UA" -o submissions.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
+          ls -l *.zip
+      - name: Extract and rebuild the index
+        run: |
+          node --max-old-space-size=6144 pipeline/01_extract_sec.mjs
+          node pipeline/07_build_index.mjs
+      - name: Sanity check before publishing
+        run: |
+          node -e "const j=require('./data/app/scores.json'); if(j.count<3000) {console.error('index too small:', j.count); process.exit(1)} console.log('stocks', j.count)"
+      - name: Commit the refreshed index
+        run: |
+          git config user.name "nightly-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/app/scores.json data/app/tickers.json
+          git diff --cached --quiet || git commit -m "Nightly refresh $(date -u +%F)"
+          git push

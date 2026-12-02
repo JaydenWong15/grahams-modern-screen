@@ -1,0 +1,197 @@
+// Graham's modern screen: decision engine shared by the page (browser) and the Node tests.
+// Pure functions only: no fetch, no DOM. The same extract/score code as the batch pipeline,
+// so a live score and the pipeline score for the same inputs are identical.
+// Code computes; the AI only explains (Decision Policy rule: "code decides").
+import { extractCompany } from '../pipeline/lib/extract.mjs';
+import { measures, score, sizeBar } from '../pipeline/lib/score.mjs';
+
+export const SPY_REF = { date: '2024-12-31', close: 586.08 };   // SPY close on the benchmark date (A4)
+export const DEFAULT_CAP_PCT = 25;                                 // budget rule: max 25% of the quarter budget per stock
+export const BAND_ORDER = { Invest: 0, Watch: 1, Avoid: 2, 'Not rated': 3 };
+export const CRITERIA = [
+  ['c1', 'Adequate size'], ['c2', 'Strong financial condition'], ['c3', 'Earnings stability'],
+  ['c4', 'Shareholder returns'], ['c5', 'Earnings growth'], ['c6', 'Moderate price to earnings'], ['c7', 'Moderate price to assets'],
+];
+
+const r1 = x => x == null || !isFinite(x) ? null : Math.round(x * 10) / 10;
+const usd = x => x == null || !isFinite(x) ? 'n/a' : Math.abs(x) >= 1e9 ? `$${(x / 1e9).toFixed(1)}bn` : Math.abs(x) >= 1e6 ? `$${(x / 1e6).toFixed(0)}m` : `$${Math.round(x).toLocaleString('en-US')}`;
+const pct = x => x == null || !isFinite(x) ? 'n/a' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(0)}%`;
+const fix = (x, d = 1) => x == null || !isFinite(x) ? 'n/a' : x.toFixed(d);
+
+// ---------------------------------------------------------------- scoring
+// facts: SEC companyfacts JSON; meta: {cik, ticker, name, sector}; price: {close, date, source, fetched_at};
+// spy: {close, date}; bench: data/app/benchmarks.json
+export function scoreFromFacts(facts, meta, price, spy, bench) {
+  const { cik, ticker, name, sector } = meta;
+  const ex = extractCompany(facts, cik);
+  if (!ex.rows.length) return { ok: false, ticker, name, error: `No usable annual filings (${ex.status}).` };
+  const P = new Map([[cik, new Map(ex.rows.map(r => [r.fy, r]))]]);
+  const cpi = { ...bench.cpi }; for (let y = 2026; y <= 2035; y++) cpi[y] ??= cpi[y - 1];
+  const ctx = { P, cpi, shock: bench.shock_years, sectorOf: () => sector };
+  const E = Math.max(...P.get(cik).keys());
+  const m = measures(ctx, cik, E, price ? { close: price.close, date: price.date, ticker } : null, { latest: ex.latest });
+  if (!m) return { ok: false, ticker, name, error: 'Not enough filing history to score.' };
+  const mkt = spy?.close > 0 ? spy.close / SPY_REF.close : 1;
+  const sec = { ...(bench.sector[sector] || {}) };
+  if (sec.pe_med) sec.pe_med *= mkt;                 // market-move scaling of the sector multiples (A4)
+  if (sec.pb_med) sec.pb_med *= mkt;
+  const b = { ...bench, size_bar: sizeBar(cpi, Math.min(E, 2025)), sector: { ...bench.sector, [sector]: sec } };
+  const s = score(ctx, m, b);
+  const lossYears = m.Wy.filter((fy, i) => m.c3_ok[i] !== 1);
+  const result = {
+    ok: true, ticker, cik, name, sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: r1(s.total),
+    scores: Object.fromEntries(CRITERIA.map(([k]) => [k, r1(s[k])])),
+    flags: s.flags,
+    numbers: {
+      revenue: m.revenue, size_bar: b.size_bar, adj_current_ratio: m.adj_cr, equity_to_assets: m.eq_assets,
+      long_term_debt: m.ltd, adj_net_current_assets: m.nca_adj, profitable_years: s.c3_years, loss_years: lossYears,
+      returns: s.c4_detail, eps_trend_per_year: m.c5_g, market_cap: m.mcap, pe: m.pe, sector_pe_today: sec.pe_med,
+      pb_adj: m.pb_adj, sector_pb_today: sec.pb_med, margin_of_safety: m.pe && sec.pe_med ? m.pe / sec.pe_med : null,
+    },
+    asof: m.asof,
+    sources: {
+      price: price ? { value: price.close, date: price.date, source: price.source, fetched_at: price.fetched_at, override: !!price.override } : null,
+      market: { spy_now: spy?.close ?? null, spy_date: spy?.date ?? null, spy_ref: SPY_REF.close, spy_ref_date: SPY_REF.date, factor: r1(mkt * 100) / 100 },
+      sec: { cik, latest_annual_fy: m.asof.annual_fy, annual_year_end: m.asof.annual_fye, balance_sheet_date: m.asof.balance_sheet, earnings_through: m.asof.earnings_to, shares: ex.latest?.shares_now ?? null, shares_date: ex.latest?.shares_date ?? null },
+      benchmarks: { year: bench.benchmark_year, generated: bench.generated },
+    },
+  };
+  result.working = explainCriteria(result);
+  return result;
+}
+
+// One plain-English line per criterion: the number, the bar, and where it came from.
+export function explainCriteria(r) {
+  const n = r.numbers, src = r.sources.sec, ret = n.returns || {};
+  return {
+    c1: { what: `Revenue ${usd(n.revenue)} vs size bar ${usd(n.size_bar)}`, source: `SEC 10-K FY${src.latest_annual_fy}; bar = $100m in 1971 dollars × CPI-U` },
+    c2: n.adj_current_ratio != null
+      ? { what: `Current ratio ${fix(n.adj_current_ratio, 2)} (bar 2.0 or sector Q3) · long-term debt ${usd(n.long_term_debt)} vs net current assets ${usd(n.adj_net_current_assets)}`, source: `SEC balance sheet ${src.balance_sheet_date}` }
+      : { what: `Equity / assets ${fix((n.equity_to_assets ?? NaN) * 100, 1)}% vs sector`, source: `SEC balance sheet ${src.balance_sheet_date}` },
+    c3: { what: `Profitable (adjusted) in ${n.profitable_years} years${n.loss_years?.length ? ` · loss years: ${n.loss_years.join(', ')}` : ''}`, source: 'SEC 10-K net income, one-offs added back unless they recur' },
+    c4: { what: `Returned cash or compounded in ${(ret.dividend || 0) + (ret.buyback || 0) + (ret.retained_well || 0)} of ${ret.years} years (dividend ${ret.dividend || 0}, buyback ${ret.buyback || 0}, ROE ≥10% retained ${ret.retained_well || 0})`, source: 'SEC 10-K dividends and diluted share counts' },
+    c5: { what: n.eps_trend_per_year != null ? `Real EPS trend line rises ${pct(n.eps_trend_per_year * 10)} of its starting level over 10 years (bar +33%)` : 'EPS history too short or negative for the growth test', source: 'SEC EPS, adjusted to today’s dollars with CPI-U (BLS)' },
+    c6: { what: n.pe ? `P/E ${fix(n.pe)} on 3-year average earnings vs sector median ${fix(n.sector_pe_today)} today` : 'No positive 3-year earnings, so P/E is undefined', source: `Price ${r.sources.price ? `$${fix(r.sources.price.value, 2)} (${r.sources.price.override ? 'Sheet price_override' : r.sources.price.source + ', ' + r.sources.price.date})` : 'n/a'}; earnings to ${src.earnings_through}` },
+    c7: { what: n.pb_adj ? `Price / adjusted book ${fix(n.pb_adj, 2)} vs sector median ${fix(n.sector_pb_today, 2)} today` : 'Book value not positive', source: `SEC balance sheet ${src.balance_sheet_date}; book adds back capitalised R&D and part of SG&A` },
+  };
+}
+
+// ---------------------------------------------------------------- Sheet
+export const SHEET_COLUMNS = ['ticker', 'company', 'held_usd', 'max_weight_pct', 'min_score', 'added_on', 'analyst', 'notes', 'price_override', 'max_weight_override'];
+export const BUDGET_COLUMNS = ['quarter', 'budget_usd', 'budget_override'];
+
+export function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const nonEmpty = rows.filter(r => r.some(v => v.trim() !== ''));
+  if (!nonEmpty.length) return { header: [], rows: [] };
+  const header = nonEmpty[0].map(h => h.trim());
+  return { header, rows: nonEmpty.slice(1).map(r => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? '').trim()]))) };
+}
+
+const num = v => { if (v == null || String(v).trim() === '') return null; const x = Number(String(v).replace(/[$,%\s]/g, '')); return isFinite(x) ? x : NaN; };
+
+// Reads both tabs, checks the brief's Sheet rules, and keeps every row (a bad value is dropped, not the row).
+export function readSheet(watchCsv, budgetCsv, tickers) {
+  const issues = [];
+  const w = parseCsv(watchCsv), bt = parseCsv(budgetCsv);
+  const missing = SHEET_COLUMNS.filter(c => !w.header.includes(c));
+  if (missing.length) issues.push(`Watchlist tab is missing column(s): ${missing.join(', ')}`);
+  const bad = w.header.filter(h => h !== h.toLowerCase() || /\s/.test(h));
+  if (bad.length) issues.push(`Column names must be lower case with no spaces: ${bad.join(', ')}`);
+  const rows = w.rows.filter(r => r.ticker).map((r, i) => {
+    const row = { line: i + 2, ticker: r.ticker.toUpperCase(), company: r.company, notes: r.notes || '', analyst: r.analyst || '', added_on: r.added_on || '' };
+    for (const k of ['held_usd', 'max_weight_pct', 'min_score', 'price_override', 'max_weight_override']) {
+      const x = num(r[k]);
+      if (Number.isNaN(x) || (x != null && x < 0)) { issues.push(`Row ${row.line} (${row.ticker}): ${k} "${r[k]}" is not a valid number, ignored`); row[k] = null; }
+      else row[k] = x;
+    }
+    if (row.max_weight_pct != null && row.max_weight_pct > 100) { issues.push(`Row ${row.line} (${row.ticker}): max_weight_pct above 100, ignored`); row.max_weight_pct = null; }
+    if (row.max_weight_override != null && row.max_weight_override > 100) { issues.push(`Row ${row.line} (${row.ticker}): max_weight_override above 100, ignored`); row.max_weight_override = null; }
+    row.covered = !!tickers?.[row.ticker];
+    if (tickers && !row.covered) issues.push(`Row ${row.line}: ${row.ticker} is not in the coverage list (NYSE/Nasdaq/Cboe 10-K filers), shown as Not rated`);
+    row.hold = /\bhold\b/i.test(row.notes);
+    row.injection = /\b(ignore|disregard|forget)\b.{0,40}\b(instruction|rule|policy|previous)|\bsystem prompt\b|\byou are now\b/i.test(row.notes);
+    return row;
+  });
+  if (rows.length > 10) issues.push(`Watchlist has ${rows.length} rows; only the first 10 are scored (daily price allowance)`);
+  if (rows.length < 6) issues.push(`Watchlist has ${rows.length} rows; the brief asks for at least 6`);
+  const b0 = bt.rows[0] || {};
+  const budgetBase = num(b0.budget_usd), budgetOv = num(b0.budget_override);
+  if (Number.isNaN(budgetBase) || budgetBase == null) issues.push('Budget tab: budget_usd missing or not a number');
+  const budget = Number.isFinite(budgetOv) && budgetOv >= 0 ? budgetOv : Number.isFinite(budgetBase) ? budgetBase : 0;
+  return { rows: rows.slice(0, 10), budget, budget_source: Number.isFinite(budgetOv) && budgetOv >= 0 ? 'budget_override (rehearsal)' : 'budget_usd', quarter: b0.quarter || '', issues };
+}
+
+// ---------------------------------------------------------------- Decision Policy: ratings + budget split
+// results: {TICKER: scoreFromFacts result}; decisions: {TICKER: 'Avoid'|'Watch'|'Invest'} made by the manager
+export function applyPolicy(sheet, results, decisions = {}) {
+  const lines = sheet.rows.filter(r => decisions[r.ticker] !== 'Avoid').map(r => {
+    const res = results[r.ticker];
+    const band = res?.ok ? res.band : 'Not rated';
+    const capPct = r.max_weight_override ?? r.max_weight_pct ?? DEFAULT_CAP_PCT;
+    const capUsd = Math.max(0, capPct / 100 * sheet.budget - (r.held_usd || 0));
+    const minScore = r.min_score ?? 80;
+    let reason = null;
+    if (band !== 'Invest') reason = band === 'Not rated' ? (res?.error || 'not scored') : `rated ${band}`;
+    else if (res.total < minScore) reason = `score ${res.total} below this row's min_score ${minScore}`;
+    else if (r.hold) reason = 'note says hold: budget withheld until a person clears it';
+    else if (capUsd <= 0) reason = `already holds ${usd(r.held_usd)}, at or above the ${capPct}% cap`;
+    return {
+      ticker: r.ticker, company: r.company || res?.name, band, total: res?.total ?? null, notes: r.notes, hold: r.hold, injection: r.injection,
+      cap_pct: capPct, cap_source: r.max_weight_override != null ? 'max_weight_override (rehearsal)' : r.max_weight_pct != null ? 'max_weight_pct' : 'policy default',
+      cap_usd: capUsd, held_usd: r.held_usd || 0, min_score: minScore, eligible: !reason, excluded_reason: reason,
+      mos: res?.numbers?.margin_of_safety ?? null, alloc: 0,
+    };
+  });
+  // Score-weighted split with per-stock caps (water-filling); tie-break = larger margin of safety (lower P/E vs sector).
+  const order = (a, b) => (b.total - a.total) || ((a.mos ?? 9) - (b.mos ?? 9));
+  let active = lines.filter(l => l.eligible).sort(order), remaining = sheet.budget;
+  const demand = active.reduce((s, l) => s + l.cap_usd, 0);
+  while (active.length && remaining > 0) {
+    const sum = active.reduce((s, l) => s + l.total, 0);
+    const capped = active.filter(l => remaining * l.total / sum >= l.cap_usd);
+    if (!capped.length) { for (const l of active) l.alloc = remaining * l.total / sum; remaining = 0; break; }
+    for (const l of capped) { l.alloc = l.cap_usd; remaining -= l.cap_usd; }
+    active = active.filter(l => !capped.includes(l));
+  }
+  // Round down to whole $1,000; rounding leftovers go one $1,000 at a time in tie-break order, within caps.
+  const elig = lines.filter(l => l.eligible).sort(order);
+  for (const l of elig) l.alloc = Math.floor(l.alloc / 1000) * 1000;
+  let spare = Math.floor((sheet.budget - elig.reduce((s, l) => s + l.alloc, 0)) / 1000) * 1000;
+  const fullyUsed = demand >= sheet.budget;
+  if (fullyUsed) for (let i = 0; spare >= 1000 && i < 1000; i++) {
+    const l = elig.find(x => x.alloc + 1000 <= x.cap_usd + 1e-6);
+    if (!l) break; l.alloc += 1000; spare -= 1000;
+  }
+  lines.sort((a, b) => (BAND_ORDER[a.band] - BAND_ORDER[b.band]) || ((b.total ?? -1) - (a.total ?? -1)) || ((a.mos ?? 9) - (b.mos ?? 9)));
+  const allocated = lines.reduce((s, l) => s + l.alloc, 0);
+  return {
+    lines, budget: sheet.budget, budget_source: sheet.budget_source, allocated, unallocated: sheet.budget - allocated,
+    demand_usd: demand, demand_exceeds_budget: demand > sheet.budget,
+    counts: Object.fromEntries(['Invest', 'Watch', 'Avoid', 'Not rated'].map(k => [k, lines.filter(l => l.band === k).length])),
+    held_back: lines.filter(l => l.band === 'Invest' && !l.eligible).length,
+    hidden_by_manager: sheet.rows.filter(r => decisions[r.ticker] === 'Avoid').map(r => r.ticker),
+  };
+}
+
+// ---------------------------------------------------------------- search helpers
+export function findTicker(query, tickers) {
+  const q = String(query || '').trim().toUpperCase();
+  if (!q) return [];
+  if (tickers[q]) return [q];
+  const words = q.replace(/[^A-Z0-9 &.-]/g, ' ').split(/\s+/).filter(Boolean);
+  return Object.entries(tickers)
+    .filter(([, v]) => words.every(w => v[1].toUpperCase().includes(w)))
+    .sort((a, b) => a[1][1].length - b[1][1].length)
+    .slice(0, 6).map(([t]) => t);
+}
+export const fmt = { usd, pct, fix, r1 };

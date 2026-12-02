@@ -1,0 +1,351 @@
+{
+ "generated": "2026-12-02T15:49:19.562Z",
+ "dataset": "SEC EDGAR XBRL company facts (companyfacts.zip): 123.9 million reported facts, cleaned to 116,230 company-year rows for 13,753 companies, FY2009–2026; large firms = revenue above $100m in 1971 dollars (FY2024 bar $775m).",
+ "sector_names": {
+  "NoDur": "Consumer non-durables",
+  "Durbl": "Consumer durables",
+  "Manuf": "Manufacturing",
+  "Enrgy": "Energy",
+  "Chems": "Chemicals",
+  "BusEq": "Business equipment and technology",
+  "Telcm": "Telecoms",
+  "Utils": "Utilities",
+  "Shops": "Retail and wholesale",
+  "Hlth": "Healthcare",
+  "Other": "Other",
+  "Fin-Banks": "Banks",
+  "Fin-Brokers": "Brokers",
+  "Fin-Insurance": "Insurance",
+  "Fin-RealEstate": "Real estate"
+ },
+ "insights": [
+  {
+   "id": "I1",
+   "title": "Buybacks have overtaken dividends",
+   "question": "How do large US companies return cash to shareholders, and has it changed?",
+   "answer": "Buyback dollars exceeded dividend dollars in 15 of 15 years (FY2010–FY2024). In FY2024 large non-financial firms spent $834bn on buybacks vs $532bn on dividends (FY2010: $277bn vs $213bn). The share of large firms doing net buybacks rose from 27.9% to 49.1%.",
+   "so_what": "Criterion 4 counts buybacks as well as dividends; a dividend-only rule would mark down firms that return cash the modern way.",
+   "kind": "trend only scale reveals",
+   "source": "pipeline/02_universe_c4.mjs → data/results/c4_counts.json"
+  },
+  {
+   "id": "I2",
+   "title": "Survival totals mislead: takeovers are not failures",
+   "question": "Do dividend payers really survive longer than other firms?",
+   "answer": "Raw \"still filing after 10 years\" makes non-payers look worse than they are: many exits are takeovers. Separating takeovers from failures (FY2014 large firms): failure exits were 2.3% for dividend payers, 3.9% for buyback-only firms and 11.4% for firms returning nothing; 39.2% of the no-return group were acquired.",
+   "so_what": "Returning cash in any form is what matters; buyback-only firms are close to payers, so the tool scores them alike.",
+   "kind": "corrects a misleading raw total",
+   "source": "pipeline/03_criteria_235.mjs + 04_exit_reasons.mjs → data/results/c235_results.json"
+  },
+  {
+   "id": "I3",
+   "title": "\"One-off\" charges usually recur",
+   "question": "Can impairments and restructuring charges be treated as one-offs?",
+   "answer": "87.3% of large firms reported at least one \"one-off\" category in 3 or more of 15 years.",
+   "so_what": "Criterion 3 adds one-offs back only if they do NOT recur in 3+ years; recurring charges count as ordinary costs.",
+   "kind": "rare event that is not rare",
+   "source": "data/results/c235_results.json (P14)"
+  },
+  {
+   "id": "I4",
+   "title": "Strict 1970s Graham excludes almost everyone",
+   "question": "How many large firms pass all seven of Graham's original rules today?",
+   "answer": "Only 4 large non-financial firms (0.3%) pass all seven original rules in FY2024: COMMERCIAL METALS Co, NUCOR CORP, RELIANCE, INC., AMCON DISTRIBUTING CO.",
+   "so_what": "The modern screen scores each criterion 0–100 instead of pass/fail, so good businesses are ranked, not thrown out.",
+   "kind": "segment that behaves differently",
+   "source": "pipeline/06_run_scores.mjs → data/results/scoring_results.json (P35)"
+  },
+  {
+   "id": "I5",
+   "title": "The modern screen is selective",
+   "question": "How many large firms does the screen rate Invest?",
+   "answer": "FY2024: Invest 7.3%, Watch 35.3%, Avoid 57.4% of large non-financial firms with prices (n=1328). Typical (median) total score 56.5.",
+   "so_what": "An Invest rating is rare (about 1 in 14), so it carries information.",
+   "kind": "threshold from the data",
+   "source": "data/results/scoring_results.json (P36–P37)"
+  },
+  {
+   "id": "I6",
+   "title": "Graham predicts safety, not growth",
+   "question": "Did higher-rated firms in the past do better afterwards?",
+   "answer": "Rated on FY2014 data (criteria 1–5) and followed to FY2024: Invest firms had 12.3% loss years on average vs 70.8% for Avoid, and 1.7% failure exits vs 37.8%. But median real EPS growth was LOWER for Invest (4.2% a year) than for Avoid firms (8.4%, among the 224 whose growth could be measured).",
+   "so_what": "Use the screen to avoid losers and failures, not to pick the fastest growers.",
+   "kind": "checked against later outcomes",
+   "source": "data/results/scoring_results.json (P38)"
+  },
+  {
+   "id": "I7",
+   "title": "2020 was a one-year shock",
+   "question": "How unusual was 2020 for profits?",
+   "answer": "In FY2020 33.2% of large firms made an adjusted loss vs a typical 19%; 56.5% of 2020 loss-makers recovered to pre-2020 earnings within two years. Energy margins fell most (median -18.9 points).",
+   "so_what": "A 2020 loss is excused under criterion 3 if it was no worse than the sector and earnings recovered.",
+   "kind": "rare event",
+   "source": "data/results/c235_results.json (P11, P15, P16)"
+  },
+  {
+   "id": "I8",
+   "title": "Valuation differs hugely by sector",
+   "question": "What is a \"normal\" P/E?",
+   "answer": "Median P/E on 3-year average earnings (FY2024, large firms): BusEq 34.5, Hlth 30.1, Other 24.3, Chems 23.2, Manuf 22.8, Utils 21.8, NoDur 19.5, Shops 18.3, Durbl 14.1, Telcm 12.1, Enrgy 8.4. Only 29.4% of large firms meet Graham's fixed P/E ≤ 15.",
+   "so_what": "Criteria 6–7 compare each stock with its own sector median (scaled to today’s market), not a fixed 15.",
+   "kind": "segment that behaves differently",
+   "source": "data/results/scoring_results.json (P29–P30)"
+  }
+ ],
+ "trend_by_year": [
+  {
+   "fy": 2010,
+   "large_firms": 1522,
+   "buybacks": "$277bn",
+   "dividends": "$213bn",
+   "pct_paying_dividends": "54.2%",
+   "pct_net_buyback": "27.9%",
+   "pct_adjusted_loss": "15.4%"
+  },
+  {
+   "fy": 2011,
+   "large_firms": 1621,
+   "buybacks": "$411bn",
+   "dividends": "$227bn",
+   "pct_paying_dividends": "54.8%",
+   "pct_net_buyback": "38.8%",
+   "pct_adjusted_loss": "15.7%"
+  },
+  {
+   "fy": 2012,
+   "large_firms": 1657,
+   "buybacks": "$361bn",
+   "dividends": "$275bn",
+   "pct_paying_dividends": "57.2%",
+   "pct_net_buyback": "46.9%",
+   "pct_adjusted_loss": "18%"
+  },
+  {
+   "fy": 2013,
+   "large_firms": 1675,
+   "buybacks": "$443bn",
+   "dividends": "$295bn",
+   "pct_paying_dividends": "58.4%",
+   "pct_net_buyback": "41.6%",
+   "pct_adjusted_loss": "18.1%"
+  },
+  {
+   "fy": 2014,
+   "large_firms": 1696,
+   "buybacks": "$537bn",
+   "dividends": "$318bn",
+   "pct_paying_dividends": "59.8%",
+   "pct_net_buyback": "44%",
+   "pct_adjusted_loss": "18.1%"
+  },
+  {
+   "fy": 2015,
+   "large_firms": 1650,
+   "buybacks": "$531bn",
+   "dividends": "$360bn",
+   "pct_paying_dividends": "60.5%",
+   "pct_net_buyback": "50.1%",
+   "pct_adjusted_loss": "22.5%"
+  },
+  {
+   "fy": 2016,
+   "large_firms": 1614,
+   "buybacks": "$440bn",
+   "dividends": "$362bn",
+   "pct_paying_dividends": "61.9%",
+   "pct_net_buyback": "51.3%",
+   "pct_adjusted_loss": "21%"
+  },
+  {
+   "fy": 2017,
+   "large_firms": 1611,
+   "buybacks": "$447bn",
+   "dividends": "$381bn",
+   "pct_paying_dividends": "61.6%",
+   "pct_net_buyback": "42.7%",
+   "pct_adjusted_loss": "19%"
+  },
+  {
+   "fy": 2018,
+   "large_firms": 1618,
+   "buybacks": "$707bn",
+   "dividends": "$422bn",
+   "pct_paying_dividends": "61.6%",
+   "pct_net_buyback": "44%",
+   "pct_adjusted_loss": "18.9%"
+  },
+  {
+   "fy": 2019,
+   "large_firms": 1611,
+   "buybacks": "$577bn",
+   "dividends": "$436bn",
+   "pct_paying_dividends": "59.8%",
+   "pct_net_buyback": "51.4%",
+   "pct_adjusted_loss": "24.2%"
+  },
+  {
+   "fy": 2020,
+   "large_firms": 1526,
+   "buybacks": "$449bn",
+   "dividends": "$417bn",
+   "pct_paying_dividends": "58.6%",
+   "pct_net_buyback": "45.9%",
+   "pct_adjusted_loss": "33.2%"
+  },
+  {
+   "fy": 2021,
+   "large_firms": 1576,
+   "buybacks": "$709bn",
+   "dividends": "$451bn",
+   "pct_paying_dividends": "57.1%",
+   "pct_net_buyback": "30.3%",
+   "pct_adjusted_loss": "18.6%"
+  },
+  {
+   "fy": 2022,
+   "large_firms": 1603,
+   "buybacks": "$910bn",
+   "dividends": "$488bn",
+   "pct_paying_dividends": "57.9%",
+   "pct_net_buyback": "53%",
+   "pct_adjusted_loss": "20.8%"
+  },
+  {
+   "fy": 2023,
+   "large_firms": 1569,
+   "buybacks": "$732bn",
+   "dividends": "$491bn",
+   "pct_paying_dividends": "58.8%",
+   "pct_net_buyback": "55.1%",
+   "pct_adjusted_loss": "20.8%"
+  },
+  {
+   "fy": 2024,
+   "large_firms": 1518,
+   "buybacks": "$834bn",
+   "dividends": "$532bn",
+   "pct_paying_dividends": "59.7%",
+   "pct_net_buyback": "49.1%",
+   "pct_adjusted_loss": "21.9%"
+  }
+ ],
+ "sector_benchmarks_fy2024": {
+  "Manuf": {
+   "firms": 199,
+   "median_pe": "22.8",
+   "median_price_to_adjusted_book": "2.35",
+   "median_current_ratio": "2.06"
+  },
+  "Hlth": {
+   "firms": 133,
+   "median_pe": "30.1",
+   "median_price_to_adjusted_book": "2.12",
+   "median_current_ratio": "1.86"
+  },
+  "BusEq": {
+   "firms": 255,
+   "median_pe": "34.5",
+   "median_price_to_adjusted_book": "2.95",
+   "median_current_ratio": "2.62"
+  },
+  "Chems": {
+   "firms": 58,
+   "median_pe": "23.2",
+   "median_price_to_adjusted_book": "1.70",
+   "median_current_ratio": "1.72"
+  },
+  "Other": {
+   "firms": 307,
+   "median_pe": "24.3",
+   "median_price_to_adjusted_book": "2.36",
+   "median_current_ratio": "1.38"
+  },
+  "Utils": {
+   "firms": 92,
+   "median_pe": "21.8",
+   "median_price_to_adjusted_book": "1.80",
+   "median_current_ratio": "0.83"
+  },
+  "Enrgy": {
+   "firms": 77,
+   "median_pe": "8.4",
+   "median_price_to_adjusted_book": "1.33",
+   "median_current_ratio": "1.21"
+  },
+  "Fin-Banks": {
+   "firms": 52,
+   "median_pe": "12.9",
+   "median_price_to_adjusted_book": "1.41",
+   "median_current_ratio": "n/a"
+  },
+  "Fin-Insurance": {
+   "firms": 103,
+   "median_pe": "16.8",
+   "median_price_to_adjusted_book": "1.66",
+   "median_current_ratio": "n/a"
+  },
+  "NoDur": {
+   "firms": 95,
+   "median_pe": "19.5",
+   "median_price_to_adjusted_book": "1.56",
+   "median_current_ratio": "1.93"
+  },
+  "Shops": {
+   "firms": 207,
+   "median_pe": "18.3",
+   "median_price_to_adjusted_book": "1.67",
+   "median_current_ratio": "1.45"
+  },
+  "Telcm": {
+   "firms": 46,
+   "median_pe": "12.1",
+   "median_price_to_adjusted_book": "1.14",
+   "median_current_ratio": "1.59"
+  },
+  "Fin-RealEstate": {
+   "firms": 91,
+   "median_pe": "28.9",
+   "median_price_to_adjusted_book": "1.76",
+   "median_current_ratio": "n/a"
+  },
+  "Durbl": {
+   "firms": 49,
+   "median_pe": "14.1",
+   "median_price_to_adjusted_book": "1.12",
+   "median_current_ratio": "1.87"
+  },
+  "Fin-Brokers": {
+   "firms": 52,
+   "median_pe": "27.5",
+   "median_price_to_adjusted_book": "4.24",
+   "median_current_ratio": "n/a"
+  }
+ },
+ "top_invest_fy2024": [
+  "NUCOR CORP (NUE) 92.9",
+  "AMCON DISTRIBUTING CO (DIT) 92.3",
+  "UFP INDUSTRIES INC (UFPI) 92.1",
+  "LENNAR CORP /NEW/ (LEN) 91.8",
+  "COMMERCIAL METALS Co (CMC) 90.8",
+  "TEXTRON INC (TXT) 90.7",
+  "Seneca Foods Corp (SENEA) 90.4",
+  "VALHI INC /DE/ (VHI) 89.9",
+  "CIRRUS LOGIC, INC. (CRUS) 89.4",
+  "STEEL DYNAMICS INC (STLD) 89.2",
+  "SMITH A O CORP (AOS) 89.2",
+  "HORTON D R INC /DE/ (DHI) 88.8",
+  "Archer-Daniels-Midland Co (ADM) 88.6",
+  "SKYWORKS SOLUTIONS, INC. (SWKS) 88.4",
+  "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) 88.2"
+ ],
+ "criterion_medians_large_firms": {
+  "c1": 84.7,
+  "c2": 56.9,
+  "c3": 69.3,
+  "c4": 69.3,
+  "c5": 40,
+  "c6": 31.6,
+  "c7": 46,
+  "total": 56.5
+ }
+}

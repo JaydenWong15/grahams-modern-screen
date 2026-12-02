@@ -1,0 +1,54 @@
+// Offline tests for the Worker relay: fake KV, fake upstreams (SEC, Alpha Vantage, Sheet, Anthropic). No keys.
+import worker from '../worker/src/index.mjs';
+const ORIGIN = 'https://example.github.io';
+const kv = new Map();
+const env = {
+  ALLOWED_ORIGIN: ORIGIN, SHEET_WATCHLIST_CSV: 'https://sheet.test/watch.csv',
+  ALPHA_VANTAGE_KEY: 'test-av', SEC_USER_AGENT: 'test agent', ANTHROPIC_API_KEY: 'test-anthropic',
+  BUDGET: { get: async (k, t) => kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null, put: async (k, v) => kv.set(k, v) },
+};
+const calls = { av: 0, sec: [], anthropic: [] };
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (u.startsWith('https://sheet.test')) return new Response('ticker,company,notes\nNUE,Nucor,\nKO,"Coca-Cola, Inc",x\n');
+  if (u.includes('alphavantage')) { calls.av++; return Response.json({ 'Global Quote': { '05. price': '161.20', '07. latest trading day': '2026-12-01', '08. previous close': '159.45', '09. change': '1.75', '10. change percent': '1.0975%' } }); }
+  if (u.includes('data.sec.gov')) { calls.sec.push(init.headers?.['User-Agent']); return Response.json({ cik: 73309, facts: {} }); }
+  if (u.includes('api.anthropic.com')) { calls.anthropic.push(JSON.parse(init.body)); return Response.json({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' }); }
+  throw new Error('unexpected fetch ' + u);
+};
+const req = (path, opts = {}) => worker.fetch(new Request('https://w.test' + path, { headers: { Origin: opts.origin ?? ORIGIN, 'CF-Connecting-IP': '1.2.3.4', ...(opts.headers || {}) }, method: opts.method || 'GET', body: opts.body }), env);
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); };
+
+ok((await req('/status', { origin: 'https://evil.test' })).status === 403, 'other origins are refused (403)');
+const st = await (await req('/status')).json();
+ok(st.searches_left === 10 && st.ai_left === 20, `status: ${st.searches_left} searches, ${st.ai_left} AI questions`);
+const sec = await req('/sec?cik=73309');
+ok(sec.status === 200 && calls.sec[0] === 'test agent' && sec.headers.get('x-fetched-at'), 'SEC relay sends the contact User-Agent and a fetched-at time');
+ok((await req('/sec?cik=abc')).status === 400, 'SEC relay rejects a non-numeric CIK');
+
+// searches: 10 per day, the 11th is refused without calling the price service
+let last;
+for (let i = 0; i < 10; i++) last = await req('/quote?symbol=MSFT&mode=search');
+ok(last.status === 200 && last.headers.get('x-searches-left') === '0', 'ten live searches work and the counter reaches 0');
+const avBefore = calls.av, eleventh = await req('/quote?symbol=MSFT&mode=search');
+ok(eleventh.status === 429 && calls.av === avBefore, '11th search refused (429) without spending a price call');
+
+// watchlist: Sheet tickers only, fetched once per day then cached
+kv.clear(); calls.av = 0;
+const w1 = await (await req('/quote?symbol=NUE&mode=watch')).json(), w2 = await (await req('/quote?symbol=NUE&mode=watch')).json();
+ok(!w1.cached && w2.cached && calls.av === 1 && w1.change_pct === 1.0975, 'watchlist price: live once, then cached for the day (1 price call)');
+ok((await (await req('/quote?symbol=KO&mode=watch')).json()).close === 161.2, 'quoted company name with a comma does not break the Sheet ticker check');
+ok((await req('/quote?symbol=TSLA&mode=watch')).status === 403, 'a stock not on the Sheet cannot use the watchlist allowance');
+ok((await (await req('/status')).json()).searches_left === 10, 'watchlist prices do not use the 10 searches');
+await req('/quote?symbol=SPY&mode=spy'); await req('/quote?symbol=SPY&mode=spy');
+ok(calls.av === 3, 'SPY cached for the day');
+
+// AI: model allowlist, web search injected by the Worker, 20/hour limit
+ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-opus-5-5', messages: [{ role: 'user', content: 'hi' }] }) })).status === 400, 'only Haiku 5.5 is allowed');
+const a1 = await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', system: 'S', messages: [{ role: 'user', content: 'news?' }], web_search: true, tools: [{ type: 'bash' }] }) });
+const sent = calls.anthropic.at(-1);
+ok(a1.status === 200 && sent.tools?.length === 1 && sent.tools[0].type === 'web_search_20250305' && sent.tools[0].max_uses === 2, 'web search added by the Worker (max 2 uses); page-supplied tools ignored');
+for (let i = 0; i < 19; i++) await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) });
+ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) })).status === 429, '21st AI question in the hour refused (429)');
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

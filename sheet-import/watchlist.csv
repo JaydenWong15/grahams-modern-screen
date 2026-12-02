@@ -1,0 +1,11 @@
+ticker,company,held_usd,max_weight_pct,min_score,added_on,analyst,notes,price_override,max_weight_override
+NUE,Nucor,0,25,80,2026-11-02,JL,Steel cycle near a peak? Check 3-yr earnings average,,
+LEN,Lennar,0,25,80,2026-11-09,JL,Housebuilder; rate-sensitive,,
+DHI,D.R. Horton,0,25,80,2026-11-09,JL,,,
+TXT,Textron,100000,25,80,2026-11-16,JL,Starter position already owned,,
+CTSH,Cognizant,0,20,85,2026-11-16,JL,Wants a stronger score before buying,,
+MSFT,Microsoft,0,25,80,2026-11-02,JL,Quality name; waiting for a better price,,
+CAT,Caterpillar,50000,25,80,2026-11-02,JL,,,
+JNJ,Johnson & Johnson,0,25,80,2026-11-23,JL,hold: litigation update due before quarter end,,
+KO,Coca-Cola,0,20,80,2026-11-23,JL,Dividend history check,,
+XOM,Exxon Mobil,0,25,80,2026-11-30,JL,,,

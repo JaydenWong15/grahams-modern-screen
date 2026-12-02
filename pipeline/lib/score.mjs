@@ -1,0 +1,234 @@
+// Scoring engine: Graham investability, 7 criteria × 0–100, equal weights.
+// Common scale: 80 = meets the modernised Graham bar; 100 = best in class; below 80 falls in
+// proportion to the shortfall. Bands on the total: ≥ 80 Invest, 60–79.9 Watch, < 60 Avoid.
+// Every rule here is written out in the Decision Policy / technical appendix.
+// Pure functions only (no file access), so the same code runs in the Cloudflare Worker.
+export const median = a => { const s = a.filter(x => x !== null && x !== undefined && !Number.isNaN(x)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+export const quantile = (a, q) => { const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!s.length) return null; const i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); };
+const mean = a => a.reduce((p, c) => p + c, 0) / a.length;
+const clamp = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+
+export const isFinancial = s => s.startsWith('Fin-');
+export const sizeBar = (cpi, fy) => 100e6 * cpi[fy] / cpi['1971'];
+
+// ---- adjusted earnings over a window (criterion 3 rule, A2) ----
+export function adjustedSeries(rows, years) {
+  const cat = r => ({
+    impair: Math.max((r.goodwill_impairment || 0) + (r.intangible_impairment || 0), r.asset_impairment || 0),
+    restr: r.restructuring || 0, gain: r.gain_disposals || 0, disc: r.discontinued_ops || 0,
+  });
+  const counts = { impair: 0, restr: 0, gain: 0, disc: 0 };
+  for (const fy of years) { const r = rows.get(fy); if (!r) continue; const c = cat(r); for (const k in counts) if (c[k]) counts[k]++; }
+  const rec = Object.fromEntries(Object.entries(counts).map(([k, n]) => [k, n >= 3]));
+  const out = new Map();
+  for (const [fy, r] of rows) {
+    if (r.net_income == null) continue;
+    const c = cat(r), t = fy <= 2017 ? 0.35 : 0.21;
+    let a = r.net_income;
+    if (!rec.disc) a -= c.disc;
+    if (!rec.impair) a += (1 - t) * c.impair;
+    if (!rec.restr) a += (1 - t) * c.restr;
+    if (!rec.gain) a -= (1 - t) * c.gain;
+    out.set(fy, a);
+  }
+  return out;
+}
+
+// piecewise score of a "higher is better" value against a bar / median / top
+function scoreHigher(x, med, bar, top) {
+  if (x == null || !isFinite(x)) return null;
+  if (x >= bar) return top > bar ? 80 + 20 * clamp((x - bar) / (top - bar), 0, 1) : 80;
+  if (bar > med && x >= med) return 50 + 30 * (x - med) / (bar - med);
+  return med > 0 ? clamp(50 * x / med, 0, 50) : 0;
+}
+// price multiple relative to sector median (lower is better)
+function scoreMultiple(r) {
+  if (r == null || !isFinite(r) || r <= 0) return 0;
+  if (r <= 0.5) return 100;
+  if (r <= 0.75) return 80 + 20 * (0.75 - r) / 0.25;
+  if (r <= 1) return 50 + 30 * (1 - r) / 0.25;
+  if (r <= 1.5) return 50 * (1.5 - r) / 0.5;
+  return 0;
+}
+
+// ---- raw measures for one firm at evaluation year E ----
+export function measures(ctx, cik, E, price, opts = {}) {
+  const { P, cpi, shock, sectorOf } = ctx;
+  const rows = P.get(cik), r = rows?.get(E);
+  if (!r) return null;
+  const sector = sectorOf(cik), fin = isFinancial(sector);
+  const W = range(Math.max(2010, E - 14), E);                 // criteria 3–4 window
+  const W5 = range(opts.c5Start ?? Math.max(2010, E - 12), E);               // criterion 5 window (2012–2024 at E = 2024)
+  const adj = adjustedSeries(rows, range(2009, E).filter(y => y >= W[0]));
+  const m = { cik, fy: E, fye: r.fye, sector, fin, revenue: r.revenue, W: W.length, Wy: W };
+  // R10: if a newer balance sheet exists (latest 10-Q), criteria 2 and 7 use it
+  const L = opts.latest;
+  const STOCKS = ['assets_current', 'liabilities_current', 'assets', 'liabilities', 'equity', 'deferred_rev_current', 'lt_debt_noncurrent', 'lt_debt_total', 'lt_debt_current'];
+  const bs = L?.bs_date && L.bs_date > r.fye ? { ...r, ...Object.fromEntries(STOCKS.map(k => [k, L[k] ?? null])) } : r;
+  m.asof = { annual_fy: E, annual_fye: r.fye, balance_sheet: bs === r ? r.fye : L.bs_date, earnings_to: r.fye };
+
+  // C2
+  if (!fin && bs.assets_current != null && bs.liabilities_current > 0) {
+    const dr = bs.deferred_rev_current || 0;
+    m.adj_cr = bs.liabilities_current - dr > 0 ? bs.assets_current / (bs.liabilities_current - dr) : 99;
+    m.cr = bs.assets_current / bs.liabilities_current;
+    m.nca_adj = bs.assets_current - (bs.liabilities_current - dr);
+    const ltd = bs.lt_debt_noncurrent ?? (bs.lt_debt_total != null ? bs.lt_debt_total - (bs.lt_debt_current || 0) : null);
+    m.ltd = ltd ?? 0; m.ltd_missing = ltd == null;
+  } else if (bs.equity != null && bs.assets > 0) {
+    m.eq_assets = bs.equity / bs.assets; m.c2_method = fin ? 'financials' : 'equity/assets (no current split)';
+  }
+  // C3
+  const ok3 = W.map(fy => {
+    const a = adj.get(fy);
+    if (a == null) return 0;
+    if (a > 0) return 1;
+    if (!shock.includes(fy)) return 0;
+    // shock-year loss excused: relative loss vs sector benchmark is checked later (needs bench); store
+    return 'shock';
+  });
+  m.c3_ok = ok3; m.c3_shock_fy = W.filter((fy, i) => ok3[i] === 'shock');
+  const adjVals = W.map(fy => adj.get(fy)).filter(v => v != null);
+  m.c3_cv = adjVals.length === W.length && mean(adjVals) > 0 ? Math.sqrt(mean(adjVals.map(v => (v - mean(adjVals)) ** 2))) / mean(adjVals) : null;
+  m.adj_ni = Object.fromEntries([...adj].filter(([fy]) => fy >= W[0] - 3));
+  // C4
+  m.c4 = W.map(fy => {
+    const x = rows.get(fy); if (!x) return 0;
+    if (x.dividend_any === 1) return 'div';
+    const prev = rows.get(fy - 1);
+    if (x.shares_diluted_adj > 0 && prev?.shares_diluted_adj > 0 && x.shares_diluted_adj < prev.shares_diluted_adj) return 'bb';
+    const a = adj.get(fy);
+    if (a > 0 && x.equity > 0 && a / x.equity >= 0.10) return 'ret';
+    return 0;
+  });
+  // C5: real adjusted EPS (in year-E dollars)
+  const eps = W5.map(fy => { const x = rows.get(fy), a = adj.get(fy); return x && a != null && x.shares_diluted_adj > 0 ? a / x.shares_diluted_adj * cpi[E] / cpi[fy] : null; });
+  const yrs = W5.filter((_, i) => eps[i] != null), ev = eps.filter(v => v != null);
+  m.c5_avail = yrs.length; m.c5_req = W5.length;
+  if (yrs.length >= 5) {
+    const base = mean(ev.slice(0, 3)), end = mean(ev.slice(-3));
+    const mx = mean(yrs), my = mean(ev);
+    const slope = yrs.reduce((s, x, i) => s + (x - mx) * (ev[i] - my), 0) / yrs.reduce((s, x) => s + (x - mx) ** 2, 0);
+    m.c5_base = base; m.c5_end = end; m.c5_g = base > 0 ? slope / base : null;
+    const sh0 = mean(yrs.slice(0, 3).map(fy => rows.get(fy).shares_diluted_adj)), sh1 = mean(yrs.slice(-3).map(fy => rows.get(fy).shares_diluted_adj));
+    if (base > 0 && end > base) m.buyback_driven = -Math.log(sh1 / sh0) > 0.5 * Math.log(end / base);
+  }
+  // C6 / C7 inputs
+  const last3 = [E - 2, E - 1, E].map(fy => adj.get(fy)).filter(v => v != null);
+  m.avg_adj_ni3 = last3.length ? mean(last3) : null; m.ni_years_for_pe = last3.length;
+  // R10: roll the 3-year earnings window forward to the latest quarter (GAAP year-to-date delta)
+  if (L?.ytd_cur != null && L.ytd_old != null && L.q_end > r.fye && last3.length === 3) {
+    m.avg_adj_ni3 = (last3.reduce((a, b) => a + b, 0) + L.ytd_cur - L.ytd_old) / 3;
+    m.asof.earnings_to = L.q_end;
+  }
+  const capR = range(0, 4).reduce((s, k) => s + (rows.get(E - k)?.rnd || 0) * (1 - 0.2 * k), 0);
+  const sgaOf = x => x ? (x.sga ?? ((x.ga != null || x.selling_mkt != null) ? (x.ga || 0) + (x.selling_mkt || 0) : null)) : null;
+  const capO = range(0, 4).reduce((s, k) => s + 0.3 * (sgaOf(rows.get(E - k)) || 0) * (1 - 0.2 * k), 0);
+  m.book = bs.equity; m.book_adj = bs.equity != null ? bs.equity + (fin ? 0 : capR + capO) : null;
+  // live price: market cap = price × latest share count (R10)
+  if (price && !price.mcap && price.close > 0 && L?.shares_now > 0) price = { ...price, mcap: price.close * L.shares_now, shares: L.shares_now };
+  if (price?.mcap) {
+    m.mcap = price.mcap; m.price = price.close; m.price_date = price.price_date || price.date; m.ticker = price.ticker;
+    m.pe = m.avg_adj_ni3 > 0 ? price.mcap / m.avg_adj_ni3 : null;
+    m.pb = m.book > 0 ? price.mcap / m.book : null;
+    m.pb_adj = m.book_adj > 0 ? price.mcap / m.book_adj : null;
+  }
+  return m;
+}
+
+// ---- benchmarks from a cross-section of measures (large firms only) ----
+export function benchmarks(ctx, ms, E) {
+  const bar = sizeBar(ctx.cpi, E);
+  const large = ms.filter(m => m.revenue >= bar);
+  const by = k => { const o = {}; for (const m of large) (o[m.sector] ??= []).push(m[k]); return o; };
+  const b = { E, size_bar: bar, s_max: Math.max(...ms.map(m => m.revenue || 0)), sector: {} };
+  const cr = by('adj_cr'), ea = by('eq_assets'), pe = by('pe'), pb = by('pb_adj');
+  for (const s of new Set(large.map(m => m.sector))) {
+    const crs = (cr[s] || []).filter(x => x != null), eas = (ea[s] || []).filter(x => x != null);
+    b.sector[s] = {
+      n: large.filter(m => m.sector === s).length,
+      cr_med: median(crs), cr_q3: quantile(crs, 0.75), cr_q90: quantile(crs, 0.9),
+      ea_med: median(eas), ea_q3: quantile(eas, 0.75), ea_q90: quantile(eas, 0.9),
+      pe_med: median((pe[s] || []).filter(x => x > 0)), pb_med: median((pb[s] || []).filter(x => x > 0)),
+    };
+  }
+  // shock benchmark: sector median of adj / normal revenue in each shock year
+  b.shock = {};
+  for (const sy of ctx.shock) {
+    const o = {};
+    for (const m of large) {
+      const rows = ctx.P.get(m.cik), a = m.adj_ni[sy];
+      const nr = [1, 2, 3].map(k => rows.get(sy - k)?.revenue);
+      if (a == null || nr.some(v => v == null)) continue;
+      (o[m.sector] ??= []).push(a / mean(nr));
+    }
+    b.shock[sy] = Object.fromEntries(Object.entries(o).map(([s, a]) => [s, median(a)]));
+  }
+  b.cv_all = large.filter(m => m.c3_ok.every(v => v === 1)).map(m => m.c3_cv).filter(v => v != null).sort((x, y) => x - y);
+  b.g90 = quantile(large.map(m => m.c5_g).filter(v => v != null && v > 0), 0.9);
+  return b;
+}
+
+// ---- scores ----
+export function score(ctx, m, b) {
+  const s = {}, flags = [];
+  const sb = b.sector[m.sector] || {};
+  // C1 size (log scale, Entry 5)
+  const S = m.revenue, T = b.size_bar;
+  s.c1 = !(S > 0) ? 0 : S >= T ? 80 + 20 * Math.log(S / T) / Math.log(b.s_max / T) : clamp(80 * Math.log(S / 1e6) / Math.log(T / 1e6), 0, 80);
+  // C2
+  if (m.adj_cr != null) {
+    const bar = Math.min(2, sb.cr_q3 ?? 2), top = Math.max(sb.cr_q90 ?? bar * 1.5, bar * 1.25);
+    const a = scoreHigher(m.adj_cr, sb.cr_med ?? 1, bar, top);
+    let d;
+    if (m.ltd === 0) d = m.nca_adj > 0 ? 100 : 60;
+    else if (m.nca_adj <= 0) d = 0;
+    else { const r = m.ltd / m.nca_adj; d = r <= 1 ? 80 + 20 * (1 - r) : 80 / r; }
+    s.c2 = (a + d) / 2; s.c2_detail = { liquidity: a, debt: d };
+    if (m.ltd_missing) flags.push('long-term debt not tagged (treated as 0)');
+  } else if (m.eq_assets != null) {
+    s.c2 = scoreHigher(m.eq_assets, sb.ea_med ?? 0.3, sb.ea_q3 ?? 0.4, sb.ea_q90 ?? 0.5); s.c2_method = m.c2_method;
+  } else { s.c2 = 0; flags.push('no balance sheet data'); }
+  // C3
+  const ok = m.c3_ok.map((v, i) => {
+    if (v !== 'shock') return v;
+    const sy = m.Wy[i];
+    const rows = ctx.P.get(m.cik), nr = mean([1, 2, 3].map(k => rows.get(sy - k)?.revenue ?? NaN));
+    const pre = mean([1, 2, 3].map(k => m.adj_ni[sy - k] ?? NaN));
+    const bench = b.shock[sy]?.[m.sector];
+    if (!(nr > 0) || bench == null || isNaN(pre)) return 0;
+    const rel = m.adj_ni[sy] / nr >= bench, rec = [1, 2].some(k => (m.adj_ni[sy + k] ?? -Infinity) >= pre);
+    return rel && rec ? 1 : 0;
+  });
+  const k3 = ok.filter(v => v === 1).length;
+  if (k3 < m.W) s.c3 = 80 * k3 / m.W;
+  else { const n = b.cv_all.length, rank = m.c3_cv == null ? n : b.cv_all.filter(v => v < m.c3_cv).length; s.c3 = 80 + 20 * (1 - rank / Math.max(1, n)); }
+  s.c3_years = `${k3}/${m.W}`;
+  // C4
+  const k4 = m.c4.filter(Boolean).length;
+  s.c4 = k4 < m.W ? 80 * k4 / m.W : 80 + (m.c4.every(v => v === 'div') ? 20 : m.c4.every(v => v === 'div' || v === 'bb') ? 10 : 0);
+  s.c4_detail = { dividend: m.c4.filter(v => v === 'div').length, buyback: m.c4.filter(v => v === 'bb').length, retained_well: m.c4.filter(v => v === 'ret').length, years: m.W };
+  // C5
+  if (m.c5_avail < 5) { s.c5 = 0; flags.push('earnings record too short for growth test'); }
+  else if (!(m.c5_base > 0)) s.c5 = m.c5_end > 0 ? 40 : 0;
+  else {
+    const bar = (1 / 3) / 10, g = m.c5_g;
+    s.c5 = g >= bar ? 80 + 20 * clamp((g - bar) / Math.max(1e-9, (b.g90 ?? bar * 3) - bar), 0, 1) : g > 0 ? 80 * g / bar : 0;
+    s.c5 *= m.c5_avail / m.c5_req;
+  }
+  if (m.buyback_driven) flags.push('EPS growth mostly from buybacks');
+  // C6 / C7
+  if (m.mcap) {
+    s.c6 = m.pe ? scoreMultiple(m.pe / sb.pe_med) : 0;
+    s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med) : 0;
+    if (!m.pe) flags.push('no positive 3-year earnings (P/E undefined)');
+  } else { s.c6 = null; s.c7 = null; flags.push('no price'); }
+  const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);
+  s.total = parts.every(v => v != null) ? mean(parts) : null;
+  s.band = s.total == null ? 'Unpriced' : s.total >= 80 ? 'Invest' : s.total >= 60 ? 'Watch' : 'Avoid';
+  for (const [k, lab] of [['c2', 'financial condition'], ['c3', 'earnings stability'], ['c4', 'shareholder returns'], ['c5', 'earnings growth'], ['c6', 'price vs earnings'], ['c7', 'price vs assets']]) if (s[k] != null && s[k] < 50) flags.push('weak: ' + lab);
+  s.flags = flags;
+  return s;
+}
