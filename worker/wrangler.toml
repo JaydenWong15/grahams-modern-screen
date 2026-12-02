@@ -1,16 +1,18 @@
 name = "graham-screen"
 main = "src/index.mjs"
 compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
 
 # Public, non-secret settings
 [vars]
 SHEET_WATCHLIST_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub?gid=0&single=true&output=csv"
-ALLOWED_ORIGIN = "https://YOUR-GITHUB-USERNAME.github.io"
+ALLOWED_ORIGIN = "https://jaydenwong15.github.io"
 
 # Daily search counter, cached quotes, AI rate limit
 [[kv_namespaces]]
 binding = "BUDGET"
-id = "SET-AFTER-wrangler-kv-namespace-create"
+id = "832096e361c44d89a085558f6c3e3a52"
 
 # Secrets are set with `wrangler secret put NAME` and never written here:
 #   ALPHA_VANTAGE_KEY, SEC_USER_AGENT, ANTHROPIC_API_KEY
