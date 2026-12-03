@@ -13,6 +13,7 @@ export const POLICY_SUMMARY = [
   '4. Budget: the quarter budget is split across Invest-rated stocks in proportion to score, each capped at its max weight (default 25% of budget) less what is already held. Ties go to the bigger margin of safety (lower P/E versus its sector). Amounts are rounded down to $1,000.',
   '5. A Sheet note containing "hold" keeps the rating but withholds budget until a person clears it. A row’s min_score can require more than 80 before budget is given. Other notes are shown, never acted on.',
   '6. Rehearsal columns: price_override replaces the live price; max_weight_override replaces the cap; budget_override replaces the budget. They are for what-if tests only.',
+  '6b. Too new: a company with fewer than 5 years of annual reports gets no rating ("Too new"); its criterion scores so far are shown and it is rated once 5 years are on record. Graham wanted a long record.',
   '7. Not covered: foreign companies filing 20-F, OTC stocks, funds, crypto, options, short-term price predictions, tax or legal advice. Those go to the investment committee or a licensed adviser.',
 ].join('\n');
 

@@ -55,6 +55,8 @@ function scoreMultiple(r, evenTo0 = false) {
   return 50 / r;   // A7: above the sector median the score shrinks gradually (1.5× = 33, 2× = 25, 5× = 10) and never reaches 0
 }
 
+export const MIN_HISTORY_YEARS = 5;   // A8: fewer years of annual reports = 'Too new' (no rating), not Avoid
+
 // ---- raw measures for one firm at evaluation year E ----
 export function measures(ctx, cik, E, price, opts = {}) {
   const { P, cpi, shock, sectorOf } = ctx;
@@ -65,6 +67,7 @@ export function measures(ctx, cik, E, price, opts = {}) {
   const W5 = range(opts.c5Start ?? Math.max(2010, E - 12), E);               // criterion 5 window (2012–2024 at E = 2024)
   const adj = adjustedSeries(rows, range(2009, E).filter(y => y >= W[0]));
   const m = { cik, fy: E, fye: r.fye, sector, fin, revenue: r.revenue, W: W.length, Wy: W };
+  m.years = [...rows.keys()].filter(y => y >= 2009 && y <= E).length;   // A8: years of annual reports on record
   // R10: if a newer balance sheet exists (latest 10-Q), criteria 2 and 7 use it
   const L = opts.latest;
   const STOCKS = ['assets_current', 'liabilities_current', 'assets', 'liabilities', 'equity', 'deferred_rev_current', 'lt_debt_noncurrent', 'lt_debt_total', 'lt_debt_current'];
@@ -244,6 +247,8 @@ export function score(ctx, m, b) {
   const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);
   s.total = parts.every(v => v != null) ? mean(parts) : null;
   s.band = bandOf(parts, s.total);
+  s.years = m.years;
+  if (m.years < MIN_HISTORY_YEARS) { s.band = 'Too new'; flags.push(`only ${m.years} year${m.years === 1 ? '' : 's'} of annual reports; rated once ${MIN_HISTORY_YEARS} are on record`); }   // A8
   for (const [k, lab] of [['c2', 'financial condition'], ['c3', 'earnings stability'], ['c4', 'shareholder returns'], ['c5', 'earnings growth'], ['c6', 'price vs earnings'], ['c7', 'price vs assets']]) if (s[k] != null && s[k] < 50) flags.push('weak: ' + lab);
   s.flags = flags; s.na = na;
   return s;

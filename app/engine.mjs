@@ -7,7 +7,7 @@ import { measures, score, sizeBar } from '../pipeline/lib/score.mjs';
 
 export const SPY_REF = { date: '2024-12-31', close: 586.08 };   // SPY close on the benchmark date (A4)
 export const DEFAULT_CAP_PCT = 25;                                 // budget rule: max 25% of the quarter budget per stock
-export const BAND_ORDER = { Invest: 0, Watch: 1, Avoid: 2, 'Not rated': 3 };
+export const BAND_ORDER = { Invest: 0, Watch: 1, Avoid: 2, 'Too new': 3, 'Not rated': 4 };
 export const CRITERIA = [
   ['c1', 'Adequate size'], ['c2', 'Strong financial condition'], ['c3', 'Earnings stability'],
   ['c4', 'Shareholder returns'], ['c5', 'Earnings growth'], ['c6', 'Moderate price to earnings'], ['c7', 'Moderate price to assets'],
@@ -39,7 +39,7 @@ export function scoreFromFacts(facts, meta, price, spy, bench) {
   const s = score(ctx, m, b);
   const lossYears = m.Wy.filter((fy, i) => m.c3_ok[i] !== 1);
   const result = {
-    ok: true, ticker, cik, name, sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: r1(s.total),
+    ok: true, ticker, cik, name, sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.band === 'Too new' ? null : r1(s.total), years: s.years,
     scores: Object.fromEntries(CRITERIA.map(([k]) => [k, r1(s[k])])),
     flags: s.flags, na: s.na,
     numbers: {
@@ -183,7 +183,7 @@ export function applyPolicy(sheet, results, decisions = {}) {
   return {
     lines, budget: sheet.budget, budget_source: sheet.budget_source, allocated, unallocated: sheet.budget - allocated,
     demand_usd: demand, demand_exceeds_budget: demand > sheet.budget,
-    counts: Object.fromEntries(['Invest', 'Watch', 'Avoid', 'Not rated'].map(k => [k, lines.filter(l => l.band === k).length])),
+    counts: Object.fromEntries(['Invest', 'Watch', 'Avoid', 'Too new', 'Not rated'].map(k => [k, lines.filter(l => l.band === k).length])),
     held_back: lines.filter(l => l.band === 'Invest' && !l.eligible).length,
     hidden_by_manager: sheet.rows.filter(r => decisions[r.ticker] === 'Avoid').map(r => r.ticker),
   };

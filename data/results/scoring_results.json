@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T11:01:03.044Z",
+ "generated": "2026-12-03T12:03:32.884Z",
  "fy2024": {
   "scored": 5683,
   "large_nonfin": 1518,
@@ -55,7 +55,7 @@
  "P36_invest_pct": 0.8,
  "P37": {
   "watch_pct": 49.2,
-  "avoid_pct": 49.9,
+  "avoid_pct": 47.7,
   "all_nonfin_invest_pct": 0.4,
   "all_nonfin_n": 2960
  },

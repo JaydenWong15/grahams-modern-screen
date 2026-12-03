@@ -218,11 +218,11 @@ dialog ul{padding-left:18px;font-size:13.5px}
 .weak-note{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
 .weak-note.lo{color:var(--avoid)}
 .score .weak-note{font:500 13px var(--sans);letter-spacing:0;text-align:center;margin-top:4px}
-.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:4px 22px 20px}
+.bands{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:4px 22px 20px}
 .band{--c:var(--none);position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:18px;cursor:pointer;outline:none;
   background:color-mix(in srgb,var(--c) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-top:5px solid var(--c);
   transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
-.band.bi{--c:var(--invest)}.band.bw{--c:var(--watch)}.band.ba{--c:var(--avoid)}.band.bn{--c:var(--none)}
+.band.bt{--c:var(--brown)}.band.bi{--c:var(--invest)}.band.bw{--c:var(--watch)}.band.ba{--c:var(--avoid)}.band.bn{--c:var(--none)}
 .band:hover,.band:focus-visible{transform:translateY(-5px);box-shadow:0 14px 28px -10px color-mix(in srgb,var(--c) 55%,transparent)}
 .band:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 .btop{display:flex;justify-content:space-between;align-items:center}
@@ -242,6 +242,7 @@ dialog ul{padding-left:18px;font-size:13.5px}
 .bex a{color:var(--c);font-weight:700;text-decoration:none}.bex a:hover{text-decoration:underline}
 .bex .mini{margin-top:6px}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:1200px){.bands{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:900px){.bands{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.bands{grid-template-columns:1fr}}
 #sDiff .damt{font:600 34px/1 var(--serif);font-variant-numeric:lining-nums;margin:0 2px;vertical-align:-3px}
@@ -454,6 +455,12 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
         <span class="dots" aria-hidden="true"><i class="g" style="--d:0ms"></i><i class="a" style="--d:70ms"></i><i class="w" style="--d:140ms"></i><i class="a" style="--d:210ms"></i><i class="a" style="--d:280ms"></i><i class="w" style="--d:350ms"></i><i class="a" style="--d:420ms"></i></span>
         <span class="bdesc">Averages below 60 across the seven criteria.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
       </div>
+      <div class="band bt" role="button" tabindex="0" aria-expanded="false" data-b="Too new">
+        <div class="btop"><span class="bico" aria-hidden="true" style="font-size:14px">&lt;5</span><span class="bcount"><span class="n" data-n="Too new">–</span><small>today</small></span></div>
+        <b>Too new</b><span class="tag">Too young to judge</span>
+        <span class="dots" aria-hidden="true"><i class="g" style="--d:0ms"></i><i class="g" style="--d:70ms"></i><i class="o" style="--d:140ms"></i><i class="o" style="--d:210ms"></i><i class="o" style="--d:280ms"></i><i class="o" style="--d:350ms"></i><i class="o" style="--d:420ms"></i></span>
+        <span class="bdesc">Fewer than 5 years of annual reports. Its scores so far are shown; it is rated once 5 years are in.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
+      </div>
       <div class="band bn" role="button" tabindex="0" aria-expanded="false" data-b="Unpriced">
         <div class="btop"><span class="bico" aria-hidden="true">?</span><span class="bcount"><span class="n" data-n="Unpriced">–</span><small>today</small></span></div>
         <b>Not rated</b><span class="tag">Can’t be scored</span>
@@ -554,8 +561,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const timeOf = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 const dateOf = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const money = x => x == null ? '–' : '$' + Math.round(x).toLocaleString('en-US');
-const bandClass = b => b === 'Not rated' ? 'Not' : b;
-const pill = band => `<span class="pill ${bandClass(band)}">${{ Invest: '●', Watch: '◐', Avoid: '○' }[band] || '–'} ${band}</span>`;
+const bandClass = b => b === 'Not rated' || b === 'Too new' ? 'Not' : b;
+const pill = band => `<span class="pill ${bandClass(band)}">${{ Invest: '●', Watch: '◐', Avoid: '○', 'Too new': '◌' }[band] || '–'} ${band}</span>`;
 const titleCase = s => String(s || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AVATAR = $('avatar').innerHTML;
@@ -792,7 +799,7 @@ function codeReason(r, line) {
   else if (line?.excluded_reason && r.band === 'Invest') t += ` No budget: ${line.excluded_reason}.`;
   return t;
 }
-const VERDICT_LINE = { Invest: 'Sound business at a sensible price.', Watch: 'Worth following; the full case is not there yet.', Avoid: 'Fails too many of the tests today.', 'Not rated': 'No price, so no rating.' };
+const VERDICT_LINE = { Invest: 'Sound business at a sensible price.', Watch: 'Worth following; the full case is not there yet.', Avoid: 'Fails too many of the tests today.', 'Not rated': 'No price, so no rating.', 'Too new': 'Too young for Graham’s tests.' };
 function renderStock(r, kind, quiet) {
   if (!r.ok) {
     showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="sh"><div><div class="tick">${esc(r.ticker)}</div><div class="name">${esc(titleCase(r.name || r.ticker))}</div></div></div><div class="loading err">${esc(r.error)}</div>`);
@@ -808,8 +815,8 @@ function renderStock(r, kind, quiet) {
     <div class="verdict">
       <div class="score"><span id="scoreNum">${r.total ?? '–'}</span><small>out of 100</small>${r.total != null ? weakHtml(r.scores) : ''}</div>
       <div><div class="vw ${bandClass(r.band)}">${esc(r.band)}</div>
-        <div class="track" aria-hidden="true"><i id="marker" style="left:0%;border-color:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[r.band] || 'none'})"></i></div>
-        <div class="ticks"><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest: all 7 at 80+</span></div>
+        <div class="track" aria-hidden="true"${r.total == null ? ' hidden' : ''}><i id="marker" style="left:0%;border-color:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[r.band] || 'none'})"></i></div>
+        <div class="ticks"${r.total == null ? ' hidden' : ''}><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest: all 7 at 80+</span></div>
         <div class="vline">${esc(VERDICT_LINE[r.band] || '')} <b>${esc(nextBand(r))}</b></div></div></div>
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
@@ -837,6 +844,7 @@ function renderStock(r, kind, quiet) {
   }
 }
 function nextBand(r) {
+  if (r.band === 'Too new') return `Has ${r.years ?? 'fewer than 5'} of the 5 years of annual reports needed; the scores below are what can be measured so far.`;
   if (r.total == null) return '';
   const below = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 80).map(([, l]) => l.toLowerCase());
   if (r.band === 'Invest') return 'Clears the bar on all seven criteria.';
@@ -949,7 +957,7 @@ async function showNightly(ticker, msg, kind = 'nightly') {
   } catch (e) { /* fall back to the stored lines */ }
   const s = await nightlyScore(ticker);
   if (!s) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div>`); $('backBtn').onclick = showOverview; return; }
-  const r = { ok: true, na: s.na || [], ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
+  const r = { ok: true, na: s.na || [], ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.band === 'Too new' ? null : s.scores.total, years: s.years, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
     working: Object.fromEntries(CRITERIA.map(([k]) => [k, facts && k !== 'c6' && k !== 'c7' ? facts[k] : { what: k === 'c6' || k === 'c7' ? 'Valued at last night’s reference price' : 'From last night’s scores', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
   r.aiReason = null;
@@ -1197,7 +1205,8 @@ async function fillBands() {
     const b = card.dataset.b, list = by[b] || [], n = card.querySelector('.n');
     countUp(n, list.length, { dec: 0, ms: 1100 });
     const ex = list.filter(x => x.scores?.total != null).sort((a, c) => c.scores.total - a.scores.total)[0];
-    card.querySelector('.bex').innerHTML = ex
+    if (b === 'Too new') { const y = list.filter(x => x.years).sort((a, c) => c.years - a.years || (c.scores?.c1 ?? 0) - (a.scores?.c1 ?? 0))[0]; card.querySelector('.bex').innerHTML = y ? `For example, <a href="#" data-t="${esc(y.ticker)}">${esc(y.ticker)} · ${esc(cleanName(y.name))}</a> has ${y.years} year${y.years === 1 ? '' : 's'} of annual reports so far.` : 'None today.'; }
+    else card.querySelector('.bex').innerHTML = ex
       ? `Top-scoring ${b} today: <a href="#" data-t="${esc(ex.ticker)}">${esc(ex.ticker)} · ${esc(cleanName(ex.name))}</a> scores <b>${ex.scores.total.toFixed(1)}</b>.${weakHtml(ex.scores)}<span class="mini">${CRITERIA.map(([k, l]) => `<span class="${ex.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${ex.scores[k]}">${Math.round(ex.scores[k])}</span>`).join('')}</span>`
       : 'For example, a company that files with the SEC from abroad, or one with no share price today. These never enter the Top 10 or Today’s action.';
     const a = card.querySelector('.bex a'); if (a) a.onclick = e => { e.preventDefault(); e.stopPropagation(); openStored(a.dataset.t); };

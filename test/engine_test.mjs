@@ -25,6 +25,8 @@ const nueMkt = scoreT('NUE', 200, { close: 680, date: 'TEST' });
 ok(nueMkt.total === 88.2, `NUE at $200 with SPY 680 → ${nueMkt.total} (expected 88.2; 89.3 before A5)`);
 ok(Object.values(nue.working).every(w => w.what && w.source), 'every criterion has a plain-English number and a source line');
 ok(nue.scores.c4 > 80 && nue.scores.c4 < 100 && nue.scores.c7 < 100, `A5: 100 is not a pass mark (NUE C4 ${nue.scores.c4.toFixed(1)}, C7 ${nue.scores.c7.toFixed(1)})`);
+const crwv = scoreT('CRWV', 100);
+ok(crwv.ok && crwv.band === 'Too new' && crwv.total === null && crwv.years < 5 && crwv.scores.c1 > 0, `A8: CoreWeave (${crwv.years} years of reports) is "Too new": no total, criterion scores still shown`);
 const xom = scoreT('XOM', 117.85);
 ok(xom.ok && xom.total != null, `XOM (ticker fallback) scores: ${xom.total} ${xom.band}`);
 

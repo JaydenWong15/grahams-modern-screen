@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T11:01:04.469Z",
+ "generated": "2026-12-03T12:03:34.301Z",
  "dataset": "SEC EDGAR XBRL company facts (companyfacts.zip): 123.9 million reported facts, cleaned to 116,230 company-year rows for 13,753 companies, FY2009–2026; large firms = revenue above $100m in 1971 dollars (FY2024 bar $775m).",
  "sector_names": {
   "NoDur": "Consumer non-durables",
@@ -59,7 +59,7 @@
    "id": "I5",
    "title": "The modern screen is selective",
    "question": "How many large firms does the screen rate Invest?",
-   "answer": "FY2024: Invest 0.8%, Watch 49.2%, Avoid 49.9% of large non-financial firms with prices (n=1328). Typical (median) total score 60.",
+   "answer": "FY2024: Invest 0.8%, Watch 49.2%, Avoid 47.7% of large non-financial firms with prices (n=1328). Typical (median) total score 60.",
    "so_what": "An Invest rating is rare (about 1 in 14), so it carries information.",
    "kind": "threshold from the data",
    "source": "data/results/scoring_results.json (P36–P37)"
