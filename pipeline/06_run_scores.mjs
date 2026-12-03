@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeCsv, median } from './lib/csv.mjs';
-import { measures, benchmarks, score, sizeBar, isFinancial } from './lib/score.mjs';
+import { measures, benchmarks, score, sizeBar, isFinancial, bandOf } from './lib/score.mjs';
 import { loadData } from './lib/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,6 +74,7 @@ R.P37 = { watch_pct: pct(band('Watch'), LP.length), avoid_pct: pct(band('Avoid')
 const NF = Y24.sc.filter(x => !x.m.fin && x.m.mcap);
 R.P37.all_nonfin_invest_pct = pct(NF.filter(x => x.s.band === 'Invest').length, NF.length);
 R.P37.all_nonfin_n = NF.length;
+R.A6_total_ge80_not_all_pass = LP.filter(x => x.s.total >= 80 && x.s.band !== 'Invest').length;   // average ≥ 80 but some criterion < 80 (Watch under A6)
 const hi = LP.filter(x => x.s.total >= 80);
 R.P39_under_old_gate_rules = {
   total_ge80: hi.length,
@@ -111,9 +112,10 @@ function epsGrowth(cik, b0, b1, years) {
 function validate(sc, totalKey, from, to, b0, b1, yrs) {
   const groups = {};
   for (const { m, s } of sc) {
-    const t = totalKey === 'total5' ? mean(['c1', 'c2', 'c3', 'c4', 'c5'].map(k => s[k])) : s.total;
+    const ks = totalKey === 'total5' ? ['c1', 'c2', 'c3', 'c4', 'c5'] : ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+    const t = totalKey === 'total5' ? mean(ks.map(k => s[k])) : s.total;
     if (t == null || m.fin) continue;
-    const g = t >= 80 ? 'Invest' : t >= 60 ? 'Watch' : 'Avoid';
+    const g = bandOf(ks.map(k => s[k]), t);   // A6: Invest = every criterion in the run ≥ 80
     (groups[g] ??= []).push({ ...outcomes(m.cik, from, to), g: epsGrowth(m.cik, b0, b1, yrs) });
   }
   return Object.fromEntries(['Invest', 'Watch', 'Avoid'].map(g => {

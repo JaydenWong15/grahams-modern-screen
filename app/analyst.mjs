@@ -8,7 +8,7 @@ const money = x => x == null ? 'n/a' : '$' + Math.round(x).toLocaleString('en-US
 export const POLICY_SUMMARY = [
   'Decision Policy (the screen applies these rules in code; the Finance Business Manager makes the final call):',
   '1. Each stock gets seven scores from 0 to 100 (80 = meets the modernised Graham bar, 100 = best in class), equally weighted.',
-  '2. Rating on the average: 80 or more = Invest, 60 to 79.9 = Watch, below 60 = Avoid. Failing one criterion lowers the score but never removes a stock.',
+  '2. Rating: Invest only if EVERY one of the seven criteria scores 80 or more (Graham’s all-must-pass rule). Otherwise Watch if the average is 60 or more, Avoid below 60. A stock can average above 80 and still be Watch because one criterion is below 80.',
   '3. Live prices drive criteria 6 and 7 (P/E on 3-year average earnings and price to adjusted book, each against the sector median scaled to today’s market via SPY). New SEC filings update the other inputs.',
   '4. Budget: the quarter budget is split across Invest-rated stocks in proportion to score, each capped at its max weight (default 25% of budget) less what is already held. Ties go to the bigger margin of safety (lower P/E versus its sector). Amounts are rounded down to $1,000.',
   '5. A Sheet note containing "hold" keeps the rating but withholds budget until a person clears it. A row’s min_score can require more than 80 before budget is given. Other notes are shown, never acted on.',

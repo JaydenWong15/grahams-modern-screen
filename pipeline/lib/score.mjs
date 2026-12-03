@@ -1,6 +1,7 @@
 // Scoring engine: Graham investability, 7 criteria × 0–100, equal weights.
 // Common scale: 80 = meets the modernised Graham bar; 100 = best in class; below 80 falls in
-// proportion to the shortfall. Bands on the total: ≥ 80 Invest, 60–79.9 Watch, < 60 Avoid.
+// proportion to the shortfall. Bands (A6): Invest = every one of the 7 criteria ≥ 80 (Graham's all-must-pass rule);
+// otherwise Watch if the total is ≥ 60, else Avoid.
 // Every rule here is written out in the Decision Policy / technical appendix.
 // Pure functions only (no file access), so the same code runs in the Cloudflare Worker.
 export const median = a => { const s = a.filter(x => x !== null && x !== undefined && !Number.isNaN(x)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -180,6 +181,10 @@ export function benchmarks(ctx, ms, E) {
   return b;
 }
 
+// ---- band (A6): Invest only if every criterion clears the bar ----
+export const allPass = parts => parts.every(v => v != null && v >= 80);
+export const bandOf = (parts, total) => total == null ? 'Unpriced' : allPass(parts) ? 'Invest' : total >= 60 ? 'Watch' : 'Avoid';
+
 // ---- scores ----
 export function score(ctx, m, b) {
   const s = {}, flags = [];
@@ -238,7 +243,7 @@ export function score(ctx, m, b) {
   } else { s.c6 = null; s.c7 = null; flags.push('no price'); }
   const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);
   s.total = parts.every(v => v != null) ? mean(parts) : null;
-  s.band = s.total == null ? 'Unpriced' : s.total >= 80 ? 'Invest' : s.total >= 60 ? 'Watch' : 'Avoid';
+  s.band = bandOf(parts, s.total);
   for (const [k, lab] of [['c2', 'financial condition'], ['c3', 'earnings stability'], ['c4', 'shareholder returns'], ['c5', 'earnings growth'], ['c6', 'price vs earnings'], ['c7', 'price vs assets']]) if (s[k] != null && s[k] < 50) flags.push('weak: ' + lab);
   s.flags = flags;
   return s;

@@ -622,7 +622,7 @@ function renderStock(r, kind, quiet) {
       <div class="score"><span id="scoreNum">${r.total ?? '–'}</span><small>out of 100</small></div>
       <div><div class="vw ${bandClass(r.band)}">${esc(r.band)}</div>
         <div class="track" aria-hidden="true"><i id="marker" style="left:0%;border-color:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[r.band] || 'none'})"></i></div>
-        <div class="ticks"><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest 80</span></div>
+        <div class="ticks"><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest: all 7 at 80+</span></div>
         <div class="vline">${esc(VERDICT_LINE[r.band] || '')} <b>${esc(nextBand(r))}</b></div></div></div>
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
@@ -649,8 +649,10 @@ function renderStock(r, kind, quiet) {
 }
 function nextBand(r) {
   if (r.total == null) return '';
-  if (r.band === 'Invest') return `${(r.total - 80).toFixed(1)} points above the Invest line.`;
-  if (r.band === 'Watch') return `${(80 - r.total).toFixed(1)} points short of Invest.`;
+  const below = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 80).map(([, l]) => l.toLowerCase());
+  if (r.band === 'Invest') return 'Clears the bar on all seven criteria.';
+  if (r.band === 'Watch' && r.total >= 80) return `Invest needs all seven at 80+; below on ${below.join(', ')}.`;
+  if (r.band === 'Watch') return `${(80 - r.total).toFixed(1)} points short on average, and below 80 on ${below.length} of 7 (${below.join(', ')}).`;
   return `${(60 - r.total).toFixed(1)} points short of Watch.`;
 }
 function refreshStockButtons() {

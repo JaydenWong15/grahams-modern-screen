@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { measures, score, sizeBar } from './lib/score.mjs';
+import { measures, score, sizeBar, bandOf } from './lib/score.mjs';
 import { loadData } from './lib/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,7 +56,7 @@ for (const [cik, c0] of ctx.companies) {
   }
   const parts = [s.c1, s.c2, s.c3, s.c4, s.c5, c6, c7];
   const total = parts.every(v => v != null) ? mean(parts) : null;
-  const band = total == null ? 'Unpriced' : total >= 80 ? 'Invest' : total >= 60 ? 'Watch' : 'Avoid';
+  const band = bandOf(parts, total);
   const tks = (c.tickers || '').split('|').filter(Boolean);
   stocks.push({
     cik, ticker: tks[0] || '', tickers: tks, name: c.name, sector: m.sector, fy: E, asof: m.asof,
