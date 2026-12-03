@@ -60,19 +60,25 @@ export function scoreFromFacts(facts, meta, price, spy, bench) {
   return result;
 }
 
-// One plain-English line per criterion: the number, the bar, and where it came from.
+// One short plain-English line per criterion (what we found · what we look for) and a short source.
+// The method detail lives on the page's "Data source" tab, not here.
+const day = iso => { if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || 'n/a'; const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]} ${y}`; };
+const times = x => x == null || !isFinite(x) ? 'n/a' : `${x.toFixed(1)}×`;
 export function explainCriteria(r) {
-  const n = r.numbers, src = r.sources.sec, ret = n.returns || {};
+  const n = r.numbers, src = r.sources.sec, ret = n.returns || {}, p = r.sources.price;
+  const [good, all] = String(n.profitable_years || '0/0').split('/').map(Number);
+  const q = (ret.dividend || 0) + (ret.buyback || 0) + (ret.retained_well || 0), W = ret.years || 0;
+  const g5 = n.eps_trend_per_year != null ? n.eps_trend_per_year * 10 : null;
   return {
-    c1: { what: `Revenue ${usd(n.revenue)} vs size bar ${usd(n.size_bar)}`, source: `SEC 10-K FY${src.latest_annual_fy}; bar = $100m in 1971 dollars × CPI-U` },
+    c1: { what: `Sales ${usd(n.revenue)} a year · minimum ${usd(n.size_bar)}`, source: `SEC annual report, FY${src.latest_annual_fy}` },
     c2: n.adj_current_ratio != null
-      ? { what: `Current ratio ${fix(n.adj_current_ratio, 2)} (bar 2.0 or sector Q3) · long-term debt ${usd(n.long_term_debt)} vs net current assets ${usd(n.adj_net_current_assets)}`, source: `SEC balance sheet ${src.balance_sheet_date}` }
-      : { what: `Equity / assets ${fix((n.equity_to_assets ?? NaN) * 100, 1)}% vs sector`, source: `SEC balance sheet ${src.balance_sheet_date}` },
-    c3: { what: `Profitable (adjusted) in ${n.profitable_years} years${n.loss_years?.length ? ` · loss years: ${n.loss_years.join(', ')}` : ''}`, source: 'SEC 10-K net income, one-offs added back unless they recur' },
-    c4: { what: `Returned cash or compounded in ${(ret.dividend || 0) + (ret.buyback || 0) + (ret.retained_well || 0)} of ${ret.years} years (dividend ${ret.dividend || 0}, buyback ${ret.buyback || 0}, ROE ≥10% retained ${ret.retained_well || 0})${ret.growth != null ? `; cash returned per share ${ret.growth >= 0 ? 'grew' : 'fell'} ${Math.abs(ret.growth * 100).toFixed(1)}% a year after inflation` : ''}`, source: 'SEC 10-K dividends and diluted share counts' },
-    c5: { what: n.eps_trend_per_year != null ? `Real EPS trend line rises ${pct(n.eps_trend_per_year * 10)} of its starting level over 10 years (bar +33%)` : 'EPS history too short or negative for the growth test', source: 'SEC EPS, adjusted to today’s dollars with CPI-U (BLS)' },
-    c6: { what: n.pe ? `P/E ${fix(n.pe)} on 3-year average earnings vs sector median ${fix(n.sector_pe_today)} today` : 'No positive 3-year earnings, so P/E is undefined', source: `Price ${r.sources.price ? `$${fix(r.sources.price.value, 2)} (${r.sources.price.override ? 'Sheet price_override' : r.sources.price.source + ', ' + r.sources.price.date})` : 'n/a'}; earnings to ${src.earnings_through}` },
-    c7: { what: n.pb_adj ? `Price / adjusted book ${fix(n.pb_adj, 2)} vs sector median ${fix(n.sector_pb_today, 2)} today` : 'Book value not positive', source: `SEC balance sheet ${src.balance_sheet_date}; book adds back capitalised R&D and part of SG&A` },
+      ? { what: `Short-term assets cover bills ${times(n.adj_current_ratio)} (aim 2×) · ${n.long_term_debt > 0 ? (n.long_term_debt <= n.adj_net_current_assets ? `long-term debt ${usd(n.long_term_debt)}, covered by ${usd(n.adj_net_current_assets)} of spare short-term assets` : `long-term debt ${usd(n.long_term_debt)}, more than the ${usd(Math.max(0, n.adj_net_current_assets))} of spare short-term assets`) : 'no long-term debt'}`, source: `SEC balance sheet, ${day(src.balance_sheet_date)}` }
+      : { what: `Equity is ${fix((n.equity_to_assets ?? NaN) * 100, 0)}% of assets (compared with similar financial firms)`, source: `SEC balance sheet, ${day(src.balance_sheet_date)}` },
+    c3: { what: `Profitable in ${good} of the last ${all} years${n.loss_years?.length ? ` · losses in ${n.loss_years.join(', ')}` : ''}`, source: 'SEC annual reports, one-off charges excluded' },
+    c4: { what: `${q === W && ret.dividend === W ? 'Paid a dividend every year' : q === W ? 'Rewarded shareholders every year' : `Rewarded shareholders in ${q} of ${W} years`}${ret.growth != null ? ` · payout per share ${ret.growth >= 0 ? 'up' : 'down'} ${Math.abs(ret.growth * 100).toFixed(1)}% a year after inflation` : ''}`, source: 'SEC annual reports (dividends, buybacks)' },
+    c5: { what: g5 != null ? `Earnings per share ${g5 >= 0 ? 'up' : 'down'} ${Math.abs(g5 * 100).toFixed(0)}% over 10 years, after inflation · aim +33%` : 'Not enough profitable years to measure growth', source: 'SEC annual reports, adjusted for inflation' },
+    c6: { what: n.pe ? `Price is ${times(n.pe)} yearly earnings · sector typical ${times(n.sector_pe_today)}` : 'No profits, so no price-to-earnings to compare', source: p ? `${p.override ? 'Rehearsal price from the Sheet' : `Price $${fix(p.value, 2)} on ${day(p.date)}`} · earnings to ${day(src.earnings_through)}` : `Earnings to ${day(src.earnings_through)}` },
+    c7: { what: n.pb_adj ? `Price is ${times(n.pb_adj)} adjusted book value · sector typical ${times(n.sector_pb_today)}` : 'Book value is zero or negative', source: `SEC balance sheet, ${day(src.balance_sheet_date)}` },
   };
 }
 
