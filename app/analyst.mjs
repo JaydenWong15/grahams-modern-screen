@@ -105,7 +105,7 @@ export function buildChatSystem({ insights, policy, results, searched, focus, fo
     watchlist_stock_detail: policy ? policy.lines.filter(l => results[l.ticker]).map(l => stockBlock(results[l.ticker])) : [],
     last_live_search: searched ? stockBlock(searched) : 'none',
     asked_about_stock: focusStored || 'none (or already in the watchlist detail above)',
-    tickers_not_on_rated_list: unrated?.length ? unrated.map(t => `${t}: not among the screen's rated companies (it may be newly listed, a fund, foreign, OTC, or not a ticker). Anyone can open it from the search box for its price, chart and company facts; that uses no live search.`) : 'none',
+    tickers_not_on_rated_list: unrated?.length ? unrated.map(u => { const t = u.ticker || u; return u.name ? `${t} (${u.name}): listed on ${u.exchange} and in the SEC's list of US-listed companies, but not rated yet: most likely newly listed, so it lacks the 5 years of annual reports a rating needs (it would show as "Too new" once its reports are in the screen's data). To see its price, chart and company facts: type ${t} in the search box and pick it. That does NOT use one of the 10 live searches.` : `${t}: not on any major US exchange list the screen knows (it may be a fund, foreign, OTC, private, or not a ticker). Typing it in the search box looks it up without using a live search.`; }) : 'none',
     sheet_checks: sheetIssues?.length ? sheetIssues : 'no problems',
     big_data_summary: insights,
   };
@@ -120,6 +120,7 @@ How to answer:
 
 Where answers come from:
 - Ratings, scores, budget amounts and the reasons behind them come ONLY from the screen's results below, computed by code under the Decision Policy. Never compute, change or invent a score, rating, price or amount. If a stock is not in the results, say so and suggest the search bar (10 live searches a day) or the Today's action button.
+- For a stock that is not rated, use only the facts given under tickers_not_on_rated_list. Never guess that it may be foreign or a 20-F filer when it is listed in the SEC's list, never suggest a different ticker unless asked, and never mention the 10 live searches for it.
 - Every rated company has a stored nightly score, given above for the stock being asked about. Use it; never claim a rated stock has no rating, and never tell the manager to spend a live search to see a rating (live searches only refresh a price).
 - "Should I buy X now or later?": give the rating and what it rests on (e.g. its weakest criterion), say timing the price is outside the screen, and note only Invest-rated stocks get budget.
 - Questions about patterns, history or the market come from the big-data summary (15 years of SEC filings). Give the number and say it comes from the 15-year SEC analysis.

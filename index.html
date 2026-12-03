@@ -392,6 +392,7 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
     <div class="wlh"><h2 id="wlh">Watchlist</h2><button class="add" id="addBtn" title="Add a stock to your watchlist">+ Add</button></div>
     <ul class="wl" id="wl"><li class="small">Loading…</li></ul>
     <div class="wnote" id="wnote"></div>
+    <div class="small" style="padding:6px 18px 12px;color:var(--muted)">Sheet values are fictional, for demonstration.</div>
   </aside>
 
   <section class="centre">
@@ -528,6 +529,7 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
 
 <footer>
   <span>AI can make mistakes; you make the final decision.</span>
+  <span>The watchlist Sheet values (holdings, budget, notes, analyst) are fictional, for demonstration. Company data and prices are real.</span>
   <a href="#data-source" id="srcLink">Data source</a><a href="#" id="logLink">Decision log</a><a href="#" id="keyLink">Own API key</a>
 </footer>
 
@@ -1228,7 +1230,9 @@ async function ask(q) {
   const wait = addMsg('a', '…');
   const focus = detectFocus(q, chatHistory, state.data?.tickers || {}, state.selected || state.searched?.ticker);
   const focusStored = focus && !state.results?.[focus] && state.searched?.ticker !== focus ? storedBlock(focus, await nightlyScore(focus).catch(() => null)) : null;
-  const unrated = unratedMentions(q, state.data?.tickers || {});
+  const um = unratedMentions(q, state.data?.tickers || {});
+  if (um.length && !state.listed) await loadListed();
+  const unrated = um.map(t => { const L = state.listed?.find(r => r[0] === t); return L ? { ticker: t, name: L[1], exchange: L[2] } : { ticker: t }; });
   chatHistory.push({ role: 'user', content: q });
   const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, focusStored, unrated, sheetIssues: state.sheet?.issues });
   try {
