@@ -83,4 +83,19 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
   ok(um2('Should I put some of the budget into Bitcoin?', tickers, L).length === 0 && um2('What is the first thing to check today', tickers, L).length === 0, 'ordinary words ("Bitcoin", "check") do not pull in unrelated listings');
   ok(/Never work out new figures from them yourself/.test(buildChatSystem({ insights: {}, policy: null, results: {}, searched: null })), 'H19: the AI is told not to derive its own figures (e.g. "one in fourteen")'); }
 
+// H20–H22: company names, today's price for the asked-about stock, action card keeps notes and warnings apart
+{ const { detectFocus: df3, storedBlock: sb3, buildActionRequest: bar3 } = await import('../app/analyst.mjs');
+  ok(df3("What is Nucor's price today?", [], tickers, null) === 'NUE' && df3('How unusual was 2020 for profits?', [], tickers, null) === null && df3('Did higher-rated firms in the past do better afterwards?', [], tickers, null) === null, 'H20: "Nucor" is found by name; ordinary words ("unusual", "better") are not company names');
+  const nue = J('data/app/scores.json').stocks.find(s => s.tickers.includes('NUE'));
+  const blk3 = sb3('NUE', nue, { close: 258.73, source: 'Finnhub quote', date: '2026-12-02', change_pct: -3.757 });
+  ok(blk3.price_today === '$258.73 (Finnhub quote, trading day 2026-12-02, down 3.8% on the day)' && /Never use web search for a price the data gives/.test(buildChatSystem({ insights: {}, policy: null, results: {}, searched: null })), 'H20: today\'s price (source, trading day) is given for the stock asked about; no web search for prices');
+  const W3 = fs.readFileSync(path.join(ROOT, 'data/sample/watchlist.csv'), 'utf8'), B3 = fs.readFileSync(path.join(ROOT, 'data/sample/budget.csv'), 'utf8');
+  const sh3 = readSheet(W3, B3, tickers), res3 = Object.fromEntries(sh3.rows.map(r => { const [cik, name, sector] = tickers[r.ticker]; return [r.ticker, scoreFromFacts(facts(cik), { cik, ticker: r.ticker, name, sector }, { close: 150, date: 'TEST', source: 'test' }, { close: 586.08, date: 'TEST' }, bench)]; }));
+  const sys3 = bar3(applyPolicy(sh3, res3), res3).system;
+  ok(sys3.includes('"minimum_score_for_budget"') && /never \"the note says\"/.test(sys3) && /never invent another bar/.test(sys3), 'H22: action card gets each row\'s minimum score and is told screen warnings are not analyst notes'); }
+
+// H23: gentlemanly, view-first answers that follow the rating
+{ const sys4 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
+  ok(/seasoned gentleman adviser/.test(sys4) && /never contradicts it/.test(sys4) && /at most two key numbers/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

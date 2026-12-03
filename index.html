@@ -552,7 +552,7 @@ import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_M
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
 const weakHtml = sc => { const w = weakest(sc); return w ? `<div class="weak-note${w.v < 80 ? ' lo' : ''}">weakest: ${esc(w.label)} ${Math.round(w.v)}</div>` : ''; };
-import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions } from './app/analyst.mjs';
+import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions, stockBlock } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
 const qs = new URLSearchParams(location.search);
@@ -816,7 +816,7 @@ function renderStock(r, kind, quiet) {
   const reason = aiReasonFor(r.ticker) || r.aiReason;
   const html = `<button class="back" id="backBtn">← Overview</button>
     <div class="sh"><div><div class="tick">${esc(r.ticker)} <span class="sec">· ${esc(state.data.insights?.sector_names?.[r.sector] || r.sector)}</span></div><div class="name">${esc(titleCase(r.name))}</div></div>
-      <div class="pr"><div class="price">${s.price ? '$' + s.price.value.toFixed(2) : '–'}</div><div>${q ? changeHtml(q) + (q.change != null && !q.override ? ` <span class="small">($${Math.abs(q.change).toFixed(2)}) today</span>` : '') : ''}</div>
+      <div class="pr"><div class="price">${s.price ? '$' + s.price.value.toFixed(2) : '–'}</div><div>${s.price?.override ? '<span class="flat">rehearsal price from the Sheet</span>' : q ? changeHtml(q) + (q.change != null && !q.override ? ` <span class="small">($${Math.abs(q.change).toFixed(2)}) today</span>` : '') : ''}</div>
         <button class="wbtn${listed ? ' rm' : ''}" id="wlToggle">${listed ? '× Remove from watchlist' : '+ Add to watchlist'}</button></div></div>
     <div class="verdict">
       <div class="score"><span id="scoreNum">${r.total ?? '–'}</span><small>out of 100</small>${r.total != null ? weakHtml(r.scores) : ''}</div>
@@ -1229,9 +1229,24 @@ async function ask(q) {
   addMsg('u', q);
   const wait = addMsg('a', '…');
   const focus = detectFocus(q, chatHistory, state.data?.tickers || {}, state.selected || state.searched?.ticker);
-  const focusStored = focus && !state.results?.[focus] && state.searched?.ticker !== focus ? storedBlock(focus, await nightlyScore(focus).catch(() => null)) : null;
+  // The stock being discussed is scored at TODAY's price (as its stock page does: cached quote + SEC filings, no live search);
+  // last night's stored score is the fallback.
+  let focusStored = null;
+  if (focus && !state.results?.[focus] && state.searched?.ticker !== focus) {
+    const quote = state.quotes[focus] || (state.quotes[focus] = await getQuote(focus, 'mine').catch(() => null));
+    const hit = state.data.tickers[focus];
+    try {
+      if (hit && quote) {
+        const [cik, name, sector] = hit, sec = await getFacts(cik), spy = await getSpy();
+        const res = scoreFromFacts(sec.facts, { cik, ticker: focus, name, sector }, quote, spy, state.data.bench);
+        if (res.ok) { res.sources.sec.fetched_at = sec.fetchedAt; focusStored = { ...stockBlock(res), basis: 'scored at today\'s price from the latest SEC filings (as on its stock page)' }; }
+      }
+    } catch { /* fall back to the stored score */ }
+    if (!focusStored) focusStored = storedBlock(focus, await nightlyScore(focus).catch(() => null), quote);
+  }
   if (!state.listed) await loadListed();
-  const um = unratedMentions(q, state.data?.tickers || {}, state.listed);
+  const recentQs = [q, ...chatHistory.filter(m => m.role === 'user' && typeof m.content === 'string').slice(-3).map(m => m.content)];
+  const um = [...new Set(recentQs.flatMap(x => unratedMentions(x, state.data?.tickers || {}, state.listed)))].slice(0, 3);
   const unrated = um.map(t => { const L = state.listed?.find(r => r[0] === t); return L ? { ticker: t, name: L[1], exchange: L[2] } : { ticker: t }; });
   chatHistory.push({ role: 'user', content: q });
   const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, focusStored, unrated, sheetIssues: state.sheet?.issues });
