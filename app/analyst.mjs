@@ -93,7 +93,8 @@ export function buildChatSystem({ insights, policy, results, searched, focus, sh
 How to answer:
 - First sentence answers the question. Two to four sentences in total; short bullets only when comparing three or more stocks.
 - Write numbers naturally ("a P/E of 14 against a sector median of 23", "$250,000"). Never use field names, JSON keys or code words, and never say "the data says" or "based on the data provided".
-- Words like "it", "that one" or "the next one" refer to what was just discussed. If truly unclear, ask one short question.
+- You remember the conversation so far (up to the last six exchanges). Words like "it", "that one" or "the next one" refer to what was just discussed.
+- A short follow-up that names only a new stock ("how about AAPL?", "and CAT?", "same for KO") repeats the previous question for that stock: if the last question was about headline news, give AAPL's headline news; if it was about the rating, give AAPL's rating. If truly unclear, ask one short question.
 - Only suggest the manager confirm something when you recommend an action.
 
 Where answers come from:
@@ -134,4 +135,19 @@ export function readActionCard(resp) {
   catch { return { error: 'The explanation came back in an unexpected format.' }; }
 }
 // Trim history by whole question/answer pairs from the front, after a turn completes (TAPI chat rule 7).
+// Which stock a chat question is about: a ticker the user typed in capitals (or with $), or after
+// "how/what about", "and", "same for"; otherwise the last stock named earlier in the conversation.
+// Plain words that happen to be tickers ("it" = IT, "a" = A, "P/E" = P) are ignored.
+const NOT_TICKERS = new Set('A I IT IS AM AN AS AT BE BY DO GO HE IF IN ME MY NO OF OK ON OR SO TO UP US WE AI ALL AND ANY ARE BIG BUY CAN CEO CFO EPS FOR GET HAS HOW KEY LOW NEW NOT NOW ONE OUT PB PE ROE SEC SEE THE TOP TWO USA WAY WHO WHY YES YOU HOLD NEWS SELL WHAT WITH THAT THIS WELL GOOD BEST P E B Q FY'.split(' '));
+export function detectFocus(question, history, tickers, fallback) {
+  const find = text => {
+    const raw = String(text || '');
+    for (const m of raw.matchAll(/(\$)?\b([A-Z]{1,5}(?:\.[A-Z])?)\b/g)) if (tickers[m[2]] && (m[1] || !NOT_TICKERS.has(m[2]))) return m[2];
+    const f = raw.match(/\b(?:how about|what about|and|same for|what of)\s+\$?([a-z]{1,5}(?:\.[a-z])?)\b\s*\??\s*$/i);
+    if (f && tickers[f[1].toUpperCase()]) return f[1].toUpperCase();
+    return null;
+  };
+  const earlier = (history || []).filter(m => m.role === 'user' && typeof m.content === 'string').map(m => m.content).reverse();
+  return find(question) || earlier.map(find).find(Boolean) || fallback || null;
+}
 export function trimHistory(h, maxMessages = 12) { while (h.length > maxMessages) h.splice(0, 2); return h; }

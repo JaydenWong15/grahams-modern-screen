@@ -58,4 +58,14 @@ ok(readActionCard({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'no
 const h = []; for (let i = 0; i < 9; i++) { h.push({ role: 'user', content: 'q' + i }); h.push({ role: 'assistant', content: 'a' + i }); trimHistory(h); }
 ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history trimmed to the last 6 turns, starting on a user message');
 
+// Follow-ups: the stock is read correctly and the earlier question travels with the request
+{ const { detectFocus, buildChatRequest: bcr, buildChatSystem: bcs } = await import('../app/analyst.mjs');
+  const T = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/app/tickers.json', import.meta.url))).tickers;
+  const conv = [{ role: 'user', content: 'Any headline news about NVDA?' }, { role: 'assistant', content: 'Nvidia reported…' }];
+  ok(detectFocus('how about AAPL?', conv, T) === 'AAPL' && detectFocus('how about aapl?', conv, T) === 'AAPL', 'follow-up "how about AAPL?" focuses on AAPL (caps or lower case)');
+  ok(detectFocus('is it a buy now?', conv, T) === 'NVDA' && detectFocus('what about its P/E?', conv, T) === 'NVDA', 'plain words (it, a, P/E) are not read as tickers; falls back to the stock just discussed');
+  const req = bcr(bcs({ insights: {}, policy: null, results: {}, searched: null, focus: 'AAPL' }), [...conv, { role: 'user', content: 'how about AAPL?' }]);
+  ok(req.messages.length === 3 && req.messages[0].content.includes('headline news') && req.web_search, 'the earlier "headline news" question is sent with the follow-up, web search on');
+  ok(/how about AAPL\?.*headline news/s.test(req.system), 'system prompt tells the AI a "how about X?" follow-up repeats the previous question'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

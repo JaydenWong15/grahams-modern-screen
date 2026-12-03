@@ -526,7 +526,7 @@ import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_M
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
 const weakHtml = sc => { const w = weakest(sc); return w ? `<div class="weak-note${w.v < 80 ? ' lo' : ''}">weakest: ${esc(w.label)} ${Math.round(w.v)}</div>` : ''; };
-import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory } from './app/analyst.mjs';
+import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
 const qs = new URLSearchParams(location.search);
@@ -1054,8 +1054,8 @@ async function ask(q) {
   $('cq').value = '';
   addMsg('u', q);
   const wait = addMsg('a', '…');
+  const focus = detectFocus(q, chatHistory, state.data?.tickers || {}, state.selected || state.searched?.ticker);
   chatHistory.push({ role: 'user', content: q });
-  const focus = (q.toUpperCase().match(/\b[A-Z]{1,5}\b/g) || []).find(t => state.data?.tickers[t]) || state.selected || state.searched?.ticker;
   const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, sheetIssues: state.sheet?.issues });
   try {
     let resp = await askAI(buildChatRequest(system, chatHistory));
