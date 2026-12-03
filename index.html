@@ -191,6 +191,33 @@ dialog{border:1px solid var(--line);border-radius:16px;max-width:440px;backgroun
 dialog input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
 dialog ul{padding-left:18px;font-size:13.5px}
 
+/* tabs + extra pages */
+.tabs{position:absolute;left:20px;top:16px;display:inline-flex;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow);z-index:6}
+.tabs button{border:0;background:none;border-radius:999px;padding:6px 16px;font:600 13px var(--sans);color:var(--muted);cursor:pointer;transition:background .3s,color .3s}
+.tabs button:hover{color:var(--brown-d)}
+.tabs button[aria-selected=true]{background:var(--brown);color:var(--on-brown)}
+.page{max-width:1200px;margin:20px auto;padding:0 20px;display:flex;flex-direction:column;gap:24px}
+.lede{padding:0 22px 14px;color:var(--muted);font-size:14px;max-width:820px}
+.rk{font:600 22px var(--serif);color:var(--muted);width:48px}
+.mini{display:flex;gap:3px}
+.mini span{width:32px;text-align:center;font-size:11.5px;padding:3px 0;border-radius:6px;background:var(--beige);font-variant-numeric:tabular-nums}
+.mini span.lo{background:transparent;color:var(--avoid);box-shadow:inset 0 0 0 1px var(--avoid)}
+th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;color:var(--muted);padding:0}
+.add.sm{padding:4px 11px;font-size:12px}
+.onlist{font-size:12px;color:var(--muted)}
+.prose{padding:0 22px 22px;font-size:14.5px;max-width:900px}
+.prose p{margin:0 0 10px}.prose ul{margin:0 0 10px;padding-left:20px}.prose li{margin:4px 0}
+.bands{display:flex;flex-wrap:wrap;gap:10px;padding:2px 22px 18px}
+.bands div{flex:1 1 220px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:13.5px}
+.bands b{display:block;font:600 22px var(--serif)}
+.bands .bi b{color:var(--invest)}.bands .bw b{color:var(--watch)}.bands .ba b{color:var(--avoid)}.bands .bn b{color:var(--none)}
+.crx{margin:0 22px 14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.crx h3{margin:0;padding:12px 16px;background:var(--beige);font:600 21px var(--serif);color:var(--brown-d)}
+.crx h3 small{font:500 12px var(--sans);color:var(--muted);margin-left:8px}
+.crx .cols{display:grid;grid-template-columns:1fr 1.35fr 1.2fr}
+.crx .cols div{padding:12px 16px;font-size:13.5px;border-right:1px solid var(--line)}.crx .cols div:last-child{border-right:0}
+.crx .cols b{display:block;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.srct td{white-space:normal;vertical-align:top;font-size:13.5px}.srct td:first-child{font-weight:600;white-space:nowrap}
 @keyframes portrait{from{opacity:0;transform:scale(1.03)}}
 @keyframes glide{from{opacity:0;transform:translateY(14px)}}
 @keyframes fill{from{width:0}}
@@ -198,6 +225,10 @@ dialog ul{padding-left:18px;font-size:13.5px}
 @media (max-width:760px){
   .hero{padding:54px 16px 30px}.hero h1{font-size:34px}.hero .tag{font-size:18px;margin-bottom:20px}.portrait{right:-30%;height:115%}
   .toggle{top:12px;right:12px}
+  .tabs{position:relative;left:auto;top:auto;margin:0 0 16px}
+  .crx .cols{grid-template-columns:1fr}.crx .cols div{border-right:0;border-bottom:1px solid var(--line)}
+  .t10 th:nth-child(5),.t10 td:nth-child(5){display:none}
+  .srct td:first-child{white-space:normal}
   main{grid-template-columns:minmax(0,1fr);margin-top:20px;gap:18px}
   .wl{display:flex;overflow-x:auto;gap:8px;padding:4px 14px 10px;scroll-snap-type:x mandatory}
   .wl li{flex:none;flex-direction:column;align-items:flex-start;background:var(--beige);scroll-snap-align:start;min-width:120px}
@@ -288,6 +319,11 @@ dialog ul{padding-left:18px;font-size:13.5px}
   <path d="M276,430 L304,424 L300,436 L280,440Z" fill="#E8DFD0"/>
 </svg>
   <button class="toggle" id="themeBtn" aria-label="Switch light or dark mode">☾ Dark</button>
+  <nav class="tabs" role="tablist" aria-label="Pages">
+    <button role="tab" id="tab-overview" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" id="tab-top10" data-tab="top10" aria-selected="false">Top 10</button>
+    <button role="tab" id="tab-sources" data-tab="sources" aria-selected="false">Data source</button>
+  </nav>
   <h1 id="title">Graham's modern screen</h1>
   <div class="tag">Value, patiently.</div>
   <div class="searchwrap" id="searchwrap">
@@ -323,9 +359,100 @@ dialog ul{padding-left:18px;font-size:13.5px}
   </section>
 </main>
 
+<section class="page" id="top10" hidden role="tabpanel" aria-labelledby="tab-top10">
+  <div class="card glide">
+    <h2>Top 10</h2>
+    <div class="lede" id="t10lede">Loading last night's scores…</div>
+    <div class="tablewrap"><table class="t10"><thead><tr><th>#</th><th>Stock</th><th>Score</th><th>Rating</th>
+      <th><span class="mini"><span title="Adequate size">Size</span><span title="Strong financial condition">Fin</span><span title="Earnings stability">Stab</span><span title="Shareholder returns">Ret</span><span title="Earnings growth">Grow</span><span title="Moderate price to earnings">P/E</span><span title="Moderate price to assets">P/B</span></span></th><th></th></tr></thead>
+      <tbody id="t10body"></tbody></table></div>
+    <div class="foot" id="t10foot"></div>
+  </div>
+</section>
+
+<section class="page" id="sources" hidden role="tabpanel" aria-labelledby="tab-sources">
+  <div class="card glide">
+    <h2>Where the data comes from</h2>
+    <div class="lede">Every number on a stock page traces back to one of these sources. Nothing is typed in by hand except the watchlist and budget in the Google Sheet.</div>
+    <div class="tablewrap"><table class="srct"><thead><tr><th>Source</th><th>What we use it for</th><th>How fresh</th></tr></thead><tbody>
+      <tr><td>SEC EDGAR (XBRL company facts)</td><td>Every company figure: revenue, earnings, one-off charges, balance sheet, dividends, buybacks, share counts. Annual (10-K) and quarterly (10-Q) filings.</td><td>Fetched live when you open or search a stock; full refresh every night</td></tr>
+      <tr><td>Finnhub</td><td>Today's share price, and the S&amp;P 500 (SPY) to scale sector valuations to today's market.</td><td>Once a day for the watchlist; live for searches</td></tr>
+      <tr><td>Twelve Data</td><td>Price history for the stock charts: every 5 minutes (1D, 1W), daily (1M–5Y), weekly (MAX).</td><td>Daily; 1D and 1W every 10 minutes</td></tr>
+      <tr><td>SimFin</td><td>Historical year-end share prices, used to build sector P/E and P/B medians and the stored reference scores (Top 10).</td><td>Loaded on the analyst's machine; raw prices are never published (licence)</td></tr>
+      <tr><td>US Bureau of Labor Statistics</td><td>Consumer prices (CPI-U), to inflate Graham's size bar and to measure growth after inflation.</td><td>Each release</td></tr>
+      <tr><td>Google Sheet</td><td>The analyst's watchlist, holdings, caps and quarterly budget.</td><td>Read every time Today's action runs</td></tr>
+      <tr><td>Anthropic Claude (Haiku 5.5)</td><td>Plain-English explanations and the chat. It can search the web for news and cites its sources. It never sets a score or rating.</td><td>On request</td></tr>
+      <tr><td>Portfolio chart</td><td>Illustrative sample data, not real holdings.</td><td>n/a</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <div class="card glide" style="animation-delay:.08s">
+    <h2>How a stock is rated</h2>
+    <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights).</p>
+      <p>The rating follows Graham's own logic: a defensive stock must pass <i>every</i> test, so one weak area can't be hidden by strength elsewhere.</p></div>
+    <div class="bands">
+      <div class="bi"><b>Invest</b>All seven criteria score 80 or more.</div>
+      <div class="bw"><b>Watch</b>Average of 60 or more, but at least one criterion below 80.</div>
+      <div class="ba"><b>Avoid</b>Average below 60.</div>
+      <div class="bn"><b>Not rated</b>No price, a foreign filer (20-F), or not listed on NYSE, Nasdaq, Cboe or the Texas exchange.</div>
+    </div>
+    <div class="prose"><p><b>Today's action</b> then splits the quarter's budget across Invest-rated watchlist stocks in proportion to their score, capped at 25% of the budget each (less anything already held), in whole $1,000s. A Sheet note containing "hold" keeps the rating but withholds money until a person clears it. The tool advises; the Finance Business Manager decides.</p></div>
+  </div>
+
+  <div class="card glide" style="animation-delay:.16s">
+    <h2>The seven criteria</h2>
+    <div class="lede">Graham set these rules in <i>The Intelligent Investor</i> (1973) for the defensive investor. Each one is kept in spirit, with changes where today's companies or accounts would otherwise mislead.</div>
+
+    <div class="crx"><h3>1 · Adequate size</h3><div class="cols">
+      <div><b>Graham</b>Annual sales of at least $100 million (industrial companies).</div>
+      <div><b>Ours</b>The same $100 million in 1971 dollars, raised with US inflation: about <strong>$775 million</strong> of revenue for FY2024. One bar for every sector.</div>
+      <div><b>Score</b>80 at the bar. Above it, rises on a log scale to 100 for the largest US company. Below it, falls on a log scale to 0 at $1 million.</div></div></div>
+
+    <div class="crx"><h3>2 · Strong financial condition</h3><div class="cols">
+      <div><b>Graham</b>Current assets at least twice current liabilities, and long-term debt no larger than net current assets (working capital).</div>
+      <div><b>Ours</b>Deferred revenue (customer prepayments, which are not cash owed) is taken out of current liabilities first. The bar is a 2.0 ratio, or the sector's top quarter if that is lower. The debt test uses the same adjusted figures, from the latest quarterly balance sheet. Banks, insurers, brokers and REITs have no current/non-current split, so they are judged on equity ÷ total assets against their own group.</div>
+      <div><b>Score</b>Average of two parts. <i>Liquidity:</i> 50 at the sector median, 80 at the bar, 100 at the sector's top 10%. <i>Debt:</i> 100 with no long-term debt; 80–100 when debt is below working capital; falling in proportion above it; 0 if working capital is negative.</div></div></div>
+
+    <div class="crx"><h3>3 · Earnings stability</h3><div class="cols">
+      <div><b>Graham</b>Some earnings in each of the past 10 years.</div>
+      <div><b>Ours</b>A longer test: profit in each of the last 15 years (from FY2010), on adjusted earnings. One-off charges are added back, unless they recur in 3 or more of the 15 years, in which case they are a normal cost of business. A loss in a market-wide shock year (2020, found in the data) is excused if it was milder than the sector's and earnings recovered within about two years.</div>
+      <div><b>Score</b>80 × the share of years with a profit. A full 15-year record scores 80–100, ranked against large companies by how steady earnings were.</div></div></div>
+
+    <div class="crx"><h3>4 · Shareholder returns <small>Graham: dividend record</small></h3><div class="cols">
+      <div><b>Graham</b>Uninterrupted dividends for at least the past 20 years.</div>
+      <div><b>Ours</b>Today many companies return cash through buybacks instead of dividends. A year counts if the company paid a dividend, bought back shares (its share count fell), or kept its earnings and earned at least 10% on equity. 15 years rather than 20, because machine-readable SEC filings start in 2009–10.</div>
+      <div><b>Score</b>80 × the share of qualifying years. A full record scores 80–100, ranked against large companies by how fast cash returned per share grew after inflation.</div></div></div>
+
+    <div class="crx"><h3>5 · Earnings growth</h3><div class="cols">
+      <div><b>Graham</b>Earnings per share up by at least one-third over 10 years, comparing 3-year averages at the start and the end.</div>
+      <div><b>Ours</b>Earnings per share after inflation (FY2012–2024), on adjusted earnings, measured with a trend line through every year instead of two endpoints. Same bar: one-third over 10 years. A flag shows when most of the growth came from buying back shares rather than from the business.</div>
+      <div><b>Score</b>80 at the bar, up to 100 for the fastest-growing 10% of large companies; below the bar in proportion; 0 with no growth. Reduced if fewer years are on record.</div></div></div>
+
+    <div class="crx"><h3>6 · Moderate price to earnings</h3><div class="cols">
+      <div><b>Graham</b>Price no more than 15 times average earnings of the past 3 years.</div>
+      <div><b>Ours</b>Price ÷ 3-year average adjusted earnings, rolled forward to the latest quarter. Compared with the sector's median P/E instead of a fixed 15, because fair multiples differ widely between industries. Sector medians come from FY2024 and move with the S&amp;P 500 since 31 Dec 2024.</div>
+      <div><b>Score</b>Against the sector median: half or less = 100; three-quarters = 80; equal = 50; 1.5 times or more = 0. No positive earnings = 0.</div></div></div>
+
+    <div class="crx"><h3>7 · Moderate price to assets</h3><div class="cols">
+      <div><b>Graham</b>Price no more than 1.5 times book value (or P/E × price-to-book no more than 22.5).</div>
+      <div><b>Ours</b>Book value is understated for modern companies, which build value through research, software and brands that accounts expense immediately. So past R&amp;D and 30% of selling and admin costs (last 4 years, written down 20% a year) are added back as assets. Compared with the sector's median price-to-book. Graham's 22.5 product is not used.</div>
+      <div><b>Score</b>Three-quarters of the sector median = 80, rising evenly to 100 only at zero; equal to the median = 50; 1.5 times or more = 0.</div></div></div>
+  </div>
+
+  <div class="card glide" style="animation-delay:.24s">
+    <h2>Limits</h2>
+    <div class="prose"><ul>
+      <li>Company figures update only when the company files with the SEC (every quarter).</li>
+      <li>Stored scores, used in Top 10 and when live searches run out, value criteria 6–7 at a reference price (<span id="refDate">the last price load</span>). Live scores use today's price.</li>
+      <li>Fifteen years of history is the most the SEC's machine-readable data allows; Graham asked for 20 years of dividends.</li>
+      <li>A screen, not advice. AI explanations can be wrong; the scores and ratings come from code, and a person makes the decision.</li>
+    </ul></div>
+  </div>
+</section>
+
 <footer>
   <span>AI can make mistakes; you make the final decision.</span>
-  <a href="#" id="srcLink">Sources</a><a href="#" id="logLink">Decision log</a><a href="#" id="keyLink">Own API key</a>
+  <a href="#data-source" id="srcLink">Data source</a><a href="#" id="logLink">Decision log</a><a href="#" id="keyLink">Own API key</a>
 </footer>
 
 <div class="chat" id="chat" role="dialog" aria-label="Ask the Analyst">
@@ -336,19 +463,6 @@ dialog ul{padding-left:18px;font-size:13.5px}
 </div>
 <button class="fab" id="avatar" aria-label="Ask the Analyst" title="Ask the Analyst"><svg viewBox="105 70 190 190" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"> <defs> <radialGradient id="skin" cx="45%" cy="40%" r="65%"> <stop offset="0" stop-color="#E9CFB4"/><stop offset=".7" stop-color="#D6B394"/><stop offset="1" stop-color="#B98F6E"/> </radialGradient> <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#22170F"/> </linearGradient> <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#3A2C21"/><stop offset="1" stop-color="#1E1610"/> </linearGradient> <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5A3B26" stop-opacity=".28"/> </linearGradient> </defs> <path d="M20,500 C26,420 70,388 140,372 L200,360 L260,372 C330,388 374,420 380,500Z" fill="url(#coat)"/> <path d="M150,372 L188,470 L170,500 L118,500 C122,440 132,400 150,372Z" fill="#2A1F17"/> <path d="M250,372 L212,470 L230,500 L282,500 C278,440 268,400 250,372Z" fill="#2A1F17"/> <path d="M150,372 L188,470 M250,372 L212,470" stroke="#4E3D2F" stroke-width="2" fill="none"/> <path d="M170,388 L200,500 L230,388 L218,383 L200,430 L182,383Z" fill="#46362A"/> <path d="M168,352 L200,404 L232,352 L222,346 L200,372 L178,346Z" fill="#F4EEE4"/> <path d="M168,352 L186,392 L176,398 L160,362Z M232,352 L214,392 L224,398 L240,362Z" fill="#E6DED1"/> <path d="M193,378 L207,378 L211,392 L200,396 L189,392Z" fill="#6E2C2C"/> <path d="M190,394 L210,394 L216,470 L200,488 L184,470Z" fill="#7C3434"/> <path d="M196,410 L204,410 M194,440 L206,440" stroke="#5E2626" stroke-width="2"/> <path d="M172,318 C172,334 171,345 168,352 L200,372 L232,352 C229,345 228,334 228,318Z" fill="#C9A281"/> <path d="M178,338 C190,348 212,348 222,338" stroke="#A7805F" stroke-width="2" fill="none" opacity=".6"/> <g transform="translate(-16,10) scale(1.08)"> <path d="M128,206 C116,200 110,222 116,240 C120,254 130,258 136,252Z" fill="#D3AE8E"/> <path d="M272,206 C284,200 290,222 284,240 C280,254 270,258 264,252Z" fill="#C79F7E"/> <path d="M132,170 C130,118 162,92 200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 186,322 172,310 C142,282 132,232 132,170Z" fill="url(#skin)"/> <path d="M200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 200,322 200,322Z" fill="url(#shade)"/> <path d="M128,182 C118,118 150,70 204,68 C254,66 284,104 274,180 C268,150 262,134 250,124 C228,112 198,112 172,116 C160,120 150,130 144,146 C138,158 134,170 128,182Z" fill="url(#hair)"/> <path d="M168,84 C196,78 230,80 256,98" stroke="#6A4D37" stroke-width="2" fill="none" opacity=".7"/> <path d="M160,96 C190,90 226,92 252,110" stroke="#6A4D37" stroke-width="1.5" fill="none" opacity=".5"/> <path d="M166,82 C160,96 152,110 146,128" stroke="#1A120B" stroke-width="2" fill="none" opacity=".6"/> <path d="M152,170 C162,162 178,160 190,166" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/> <path d="M210,166 C222,160 238,162 248,170" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/> <path d="M158,188 C166,181 180,181 188,188 C180,193 166,193 158,188Z" fill="#F6EFE6"/> <path d="M212,188 C220,181 234,181 242,188 C234,193 220,193 212,188Z" fill="#F6EFE6"/> <circle cx="173" cy="187.5" r="4.6" fill="#3B2A1C"/><circle cx="227" cy="187.5" r="4.6" fill="#3B2A1C"/> <path d="M158,188 C166,181 180,181 188,188 M212,188 C220,181 234,181 242,188" stroke="#4A3424" stroke-width="1.8" fill="none"/> <g fill="none" stroke="#2E2116" stroke-width="2.4"> <circle cx="173" cy="188" r="18"/><circle cx="227" cy="188" r="18"/> <path d="M191,186 C195,182 205,182 209,186"/> <path d="M155,184 L134,180 M245,184 L266,180"/> </g> <path d="M202,196 C204,214 208,230 212,240 C206,246 196,246 190,242" stroke="#9C7456" stroke-width="2.2" fill="none" stroke-linecap="round"/> <path d="M180,268 C192,274 208,274 220,268" stroke="#8A5A44" stroke-width="2.6" fill="none" stroke-linecap="round"/> <path d="M186,278 C196,282 206,282 214,278" stroke="#B98F6E" stroke-width="1.6" fill="none" opacity=".7"/> <path d="M146,236 C152,270 166,296 184,312" stroke="#B68C6B" stroke-width="3" fill="none" opacity=".35"/> <path d="M254,236 C248,270 234,296 216,312" stroke="#9E7656" stroke-width="3" fill="none" opacity=".4"/> </g> <path d="M276,430 L304,424 L300,436 L280,440Z" fill="#E8DFD0"/> </svg></button>
 
-<dialog id="srcDlg"><form method="dialog">
-  <p><b>Sources</b></p>
-  <ul>
-    <li>Company filings: SEC EDGAR XBRL company facts (public domain), fetched live.</li>
-    <li>Prices: Finnhub quotes; watchlist prices fetched once a day.</li>
-    <li>Stock price charts: Twelve Data closing prices (every 5 minutes for 1D and 1W, daily up to 5Y, weekly for MAX).</li>
-    <li>Inflation: US CPI-U, Bureau of Labor Statistics.</li>
-    <li>Sector benchmarks: computed from 15 years of SEC filings (FY2010–2024).</li>
-    <li>Watchlist and budget: the analyst's Google Sheet (values fictional).</li>
-    <li>Portfolio chart: illustrative sample data.</li>
-  </ul>
-  <p style="text-align:right"><button class="ghost">Close</button></p>
-</form></dialog>
 <dialog id="keyDlg"><form method="dialog">
   <p><b>Use your own Anthropic API key</b><br><small class="muted">Optional. Stored only in this browser and sent straight to Anthropic.</small></p>
   <label class="sr" for="ownKey">API key</label><input id="ownKey" type="password" autocomplete="off" placeholder="Paste your key">
@@ -419,9 +533,10 @@ async function loadData() {
   const [tickers, bench, insights] = await Promise.all([get('./data/app/tickers.json'), get('./data/app/benchmarks.json'), get('./data/app/insights.json')]);
   state.data = { tickers: tickers.tickers, bench, insights };
 }
-let scoresIdx = null;
+let scoresJson = null, scoresIdx = null;
+const getScores = () => scoresJson ??= fetch('./data/app/scores.json').then(r => r.json());
 async function nightlyScore(ticker) {
-  scoresIdx ??= fetch('./data/app/scores.json').then(r => r.json()).then(j => new Map(j.stocks.flatMap(s => s.tickers.map(t => [t, s]))));
+  scoresIdx ??= getScores().then(j => new Map(j.stocks.flatMap(s => s.tickers.map(t => [t, s]))));
   return (await scoresIdx).get(ticker);
 }
 
@@ -470,7 +585,7 @@ function renderWatchlistShell() {
     <div><div class="tk">${esc(r.ticker)}${r.hold ? ' <span class="note" title="Sheet note says hold">⚑</span>' : ''}${r.origin === 'browser' ? '<span class="badge" title="Added in this browser">yours</span>' : ''}</div><div class="co">${esc(titleCase(r.company))}</div></div>
     <div class="r"><div><div class="px" id="px-${esc(r.ticker)}">${state.quotes[r.ticker] ? '$' + state.quotes[r.ticker].close.toFixed(2) : '…'}</div><div class="chg" id="ch-${esc(r.ticker)}">${changeHtml(state.quotes[r.ticker])}</div></div>
     <button class="x" data-x="${esc(r.ticker)}" title="Remove ${esc(r.ticker)} from your watchlist" aria-label="Remove ${esc(r.ticker)}">×</button></div></li>`).join('') || '<li class="small">Your watchlist is empty. Use + Add.</li>';
-  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => openRow(li.dataset.t); li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => { state.returnTo = null; openRow(li.dataset.t); }; li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
   ul.querySelectorAll('.x').forEach(b => b.onclick = e => { e.stopPropagation(); removeStock(b.dataset.x); });
   const edited = state.local.added.length || state.local.removed.length;
   $('wnote').innerHTML = `${list.length} of ${WATCHLIST_MAX}${edited ? ' · <a href="#" id="resetWl">Reset to Sheet</a>' : ''}`;
@@ -574,18 +689,22 @@ function renderResults() {
     </tbody></table></div>
     ${p.hidden_by_manager.length ? `<div class="foot">Avoided by you: ${p.hidden_by_manager.map(esc).join(', ')} · <a href="#" id="restore">restore</a></div>` : ''}
     <div class="foot">${dateOf(state.runAt)}, ${timeOf(state.runAt)} · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) : 'n/a'} scales sector P/E and P/B to today's market.</div>`;
-  $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openRow(tr.dataset.t); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => { state.returnTo = null; openRow(tr.dataset.t); }; tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
   const rs = $('restore'); if (rs) rs.onclick = e => { e.preventDefault(); for (const t of p.hidden_by_manager) delete state.decisions[t]; saveDecisions(); renderResults(); renderWatchlistShell(); };
 }
 
 // ---------------------------------------------------------------- views: overview <-> stock page
 function showOverview() {
   $('stock').hidden = true; $('overview').hidden = false; state.selected = null; renderWatchlistShell();
+  if (state.returnTo === 'top10') { state.returnTo = null; return showTab('top10'); }   // back from a Top 10 stock
+  setTabUi('overview');
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 function showStockShell(html) {
+  setTabUi(state.returnTo === 'top10' ? 'top10' : 'overview'); document.querySelector('main').hidden = false; $('top10').hidden = true; $('sources').hidden = true;
   $('overview').hidden = true; const s = $('stock'); s.hidden = false; s.classList.remove('glide'); void s.offsetWidth; s.classList.add('glide');
-  s.innerHTML = html; window.scrollTo({ top: $('stock').offsetTop - 20, behavior: reduced ? 'auto' : 'smooth' });
+  s.innerHTML = html; if (state.returnTo === 'top10' && $('backBtn')) $('backBtn').textContent = '← Top 10';
+  window.scrollTo({ top: $('stock').offsetTop - 20, behavior: reduced ? 'auto' : 'smooth' });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stock').hidden && !document.querySelector('dialog[open]')) showOverview(); });
 async function openRow(ticker) {
@@ -630,12 +749,12 @@ function renderStock(r, kind, quiet) {
     <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${reason ? '' : `<div class="small">${kind === 'search' && r.aiReason === undefined ? 'Writing a fuller explanation…' : 'Summary computed by code.'}</div>`}</div></div>
-    ${listed && kind !== 'nightly' ? `<div class="decide" role="group" aria-label="Your decision">
+    ${listed && !['nightly', 'stored'].includes(kind) ? `<div class="decide" role="group" aria-label="Your decision">
       <button class="b-i" data-d="Invest" aria-pressed="${dec?.decision === 'Invest'}">Invest</button>
       <button class="b-w" data-d="Watch" aria-pressed="${dec?.decision === 'Watch'}">Watch</button>
       <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
       <span class="small">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} · ${dateOf(dec.at)}` : ''}</span></div><div id="allocBox"></div>`
-      : `<div class="decide small">${kind === 'nightly' ? `Live searches are used up today, so this is last night's stored score (reference price ${esc(r.ref_price_date || 'n/a')}).` : 'Add it to your watchlist to decide and include it in Today’s action.'}</div>`}
+      : `<div class="decide small">${kind === 'nightly' ? `Live searches are used up today, so this is last night's stored score (reference price ${esc(r.ref_price_date || 'n/a')}).` : kind === 'stored' ? `Stored score from the nightly refresh, at the reference price of ${esc(dateOf(r.ref_price_date) || 'n/a')}. Search ${esc(r.ticker)} above to score it live with today's price, or add it to your watchlist.` : 'Add it to your watchlist to decide and include it in Today’s action.'}</div>`}
     <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, ${s.price.date}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''}</div>`;
   if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
   $('backBtn').onclick = showOverview;
@@ -712,6 +831,7 @@ function pick(t, raw) {
 document.addEventListener('click', e => { if (!e.target.closest('.searchwrap') && !e.target.closest('#addBtn')) { $('sugg').style.display = 'none'; if (adding() && !$('q').value) endAddMode(); } });
 $('searchForm').onsubmit = e => { e.preventDefault(); const raw = $('q').value.trim(); if (!raw) return; pick(findTicker(raw, state.data.tickers)[0], raw); };
 async function liveSearch(ticker, raw) {
+  state.returnTo = null;
   if (!ticker) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">"${esc(raw)}" is not covered: only NYSE, Nasdaq, Cboe and Texas exchange companies that file 10-K reports are rated. No search was used.</div>`); $('backBtn').onclick = showOverview; return; }
   state.selected = ticker; renderWatchlistShell();
   if (state.results[ticker]) return renderStock(state.results[ticker], 'watchlist');
@@ -741,14 +861,14 @@ async function explainSearch(r) {
   } catch { r.aiReason = null; }
   if (state.selected === r.ticker && !$('stock').hidden) renderStock(r, 'search', true);
 }
-async function showNightly(ticker, msg) {
+async function showNightly(ticker, msg, kind = 'nightly') {
   const s = await nightlyScore(ticker);
   if (!s) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div>`); $('backBtn').onclick = showOverview; return; }
   const r = { ok: true, ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
-    working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: 'Stored nightly score; search again tomorrow for the live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
+    working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: kind === 'stored' ? 'Stored nightly score; search this stock to see the live working.' : 'Stored nightly score; search again tomorrow for the live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
   r.aiReason = null;
-  renderStock(r, 'nightly');
+  renderStock(r, kind);
 }
 
 // ---------------------------------------------------------------- illustrative portfolio chart with time ranges
@@ -886,7 +1006,51 @@ async function ask(q) {
 function addMsg(who, text) { const m = document.createElement('div'); m.className = 'm ' + who; m.textContent = text; $('msgs').append(m); $('msgs').scrollTop = 1e9; return m; }
 $('keyLink').onclick = e => { e.preventDefault(); $('ownKey').value = ''; $('keyDlg').showModal(); };
 $('keyDlg').onclose = () => { const v = $('keyDlg').returnValue; if (v === 'save' && $('ownKey').value.trim()) localStorage.setItem('gms.ownKey', $('ownKey').value.trim()); if (v === 'clear') localStorage.removeItem('gms.ownKey'); };
-$('srcLink').onclick = e => { e.preventDefault(); $('srcDlg').showModal(); };
+$('srcLink').onclick = e => { e.preventDefault(); showTab('sources'); };
+
+// ---------------------------------------------------------------- tabs: Overview · Top 10 · Data source
+const TABS = { overview: 'main', top10: 'top10', sources: 'sources' };
+function setTabUi(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  for (const [t, id] of Object.entries(TABS)) document.querySelector(id === 'main' ? 'main' : '#' + id).hidden = t !== name;
+}
+function showTab(name, { push = true } = {}) {
+  if (name === 'overview') { state.returnTo = null; setTabUi('overview'); showOverview(); }
+  else { setTabUi(name); if (name === 'top10') renderTop10(); else fillRefDate(); }
+  if (push) history.replaceState(null, '', location.pathname + location.search + (name === 'overview' ? '' : '#' + (name === 'sources' ? 'data-source' : name)));
+  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+async function refDateOf() { const j = await getScores(), d = {}; for (const s of j.stocks) if (s.ref_price_date) d[s.ref_price_date] = (d[s.ref_price_date] || 0) + 1; return Object.entries(d).sort((a, b) => b[1] - a[1])[0]?.[0]; }
+async function fillRefDate() { const d = await refDateOf(); if (d && $('refDate')) $('refDate').textContent = 'closing prices of ' + dateOf(d); }
+const cleanName = n => titleCase(n).replace(/\s*\/[a-z]{2,3}\/?$/i, '');
+// Top 10: Invest by score; if fewer than 10, topped up with the highest-scoring Watch stocks. Stored nightly scores.
+async function renderTop10() {
+  const j = await getScores();
+  const rank = s => s.band === 'Invest' ? 0 : 1;
+  const pool = j.stocks.filter(s => (s.band === 'Invest' || s.band === 'Watch') && s.scores.total != null);
+  const nInvest = pool.filter(s => s.band === 'Invest').length;
+  const top = pool.sort((a, b) => rank(a) - rank(b) || b.scores.total - a.scores.total).slice(0, 10);
+  const dates = {}; for (const s of j.stocks) if (s.ref_price_date) dates[s.ref_price_date] = (dates[s.ref_price_date] || 0) + 1;
+  const refDate = Object.entries(dates).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if ($('refDate')) $('refDate').textContent = 'closing prices of ' + dateOf(refDate);
+  $('t10lede').innerHTML = `${nInvest} US-listed ${nInvest === 1 ? 'company passes' : 'companies pass'} all seven criteria today${nInvest >= 10 ? '; here are the ten with the highest scores' : `; the list is topped up with the ${10 - nInvest} highest-scoring Watch stocks`}.`;
+  $('t10body').innerHTML = top.map((s, i) => `<tr data-t="${esc(s.ticker)}" tabindex="0">
+    <td class="rk">${i + 1}</td>
+    <td><b>${esc(s.ticker)}</b> ${esc(cleanName(s.name))}<div class="small">${esc(state.data.insights?.sector_names?.[s.sector] || s.sector)}</div></td>
+    <td><span class="bar"><i style="width:${Math.max(0, Math.min(100, s.scores.total))}%"></i></span>${s.scores.total.toFixed(1)}</td>
+    <td>${pill(s.band)}</td>
+    <td><span class="mini">${CRITERIA.map(([k, l]) => `<span class="${s.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${s.scores[k]}">${Math.round(s.scores[k])}</span>`).join('')}</span></td>
+    <td>${onList(s.ticker) ? '<span class="onlist">On your list</span>' : `<button class="add sm" data-add="${esc(s.ticker)}" title="Add ${esc(s.ticker)} to your watchlist">+ Watchlist</button>`}</td></tr>`).join('');
+  $('t10foot').textContent = `Stored scores from the nightly refresh (${dateOf(j.generated)}). Criteria 6–7 use reference closing prices of ${dateOf(refDate)}; open a stock and search it to score it live with today's price.`;
+  $('t10body').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openStored(tr.dataset.t); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  $('t10body').querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); addStock(b.dataset.add); renderTop10(); });
+}
+function openStored(t) {
+  state.returnTo = 'top10';
+  if (onList(t)) openRow(t); else { state.selected = t; renderWatchlistShell(); showNightly(t, null, 'stored'); }
+}
 
 // ---------------------------------------------------------------- start
 $('actionBtn').onclick = todaysAction;
@@ -894,6 +1058,9 @@ drawChart('YTD');
 countUp($('pfv'), END, { dec: 0, prefix: '$', ms: 1600 });
 loadData().then(async () => {
   refreshStatus(); await renderWatchlist();
+  const h = location.hash.slice(1), tab = qs.get('tab') || (h === 'data-source' ? 'sources' : h);
+  if (tab === 'top10' || tab === 'sources') showTab(tab, { push: false });
+  if (qs.get('stored')) { await renderTop10(); openStored(qs.get('stored')); }
   // preview hooks for automated screenshots
   if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open')); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
   if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
