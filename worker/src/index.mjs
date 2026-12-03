@@ -6,8 +6,10 @@
 //   GET  /quote?symbol=NUE&mode=watch  -> watchlist price: first request of the day fetches live, then cached for the day
 //   GET  /quote?symbol=XOM&mode=mine   -> a stock the visitor added in their browser: cached for the day, 60 new ones a day in total
 //   GET  /quote?symbol=SPY&mode=spy    -> SPY for market scaling, cached for the day
+//   GET  /history?symbol=NUE&kind=daily|intraday -> closing prices for the stock-page chart (Twelve Data):
+//        daily = about 5 years of daily closes, cached for the UTC day; intraday = last 5 trading days of 5-minute closes, cached 10 min
 //   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
-// Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, FINNHUB_KEY (prices; Alpha Vantage
+// Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, TWELVE_DATA_KEY (price history), FINNHUB_KEY (prices; Alpha Vantage
 // via ALPHA_VANTAGE_KEY is the fallback, but it refuses requests from Cloudflare's shared servers, F13), SEC_USER_AGENT.
 // Vars (wrangler.toml): ALLOWED_ORIGIN, SHEET_WATCHLIST_CSV. KV binding: BUDGET.
 
@@ -15,6 +17,7 @@ export const DAILY_SEARCH_LIMIT = 10;
 export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
 export const DAILY_FINNHUB_LIMIT = 300;
 export const DAILY_MINE_LIMIT = 60;        // uncached prices for stocks visitors add in their own browser    // Finnhub free tier is 60/minute; this only bounds a runaway day
+export const DAILY_HISTORY_LIMIT = 700;   // Twelve Data free plan: 800 credits a day, 8 a minute; keep 100 spare
 const HOURLY_AI_LIMIT = 20;
 const ALLOWED_MODELS = ['claude-haiku-5-5'];
 const MAX_TOKENS = 16000;
@@ -115,6 +118,30 @@ async function quote(env, symbol, mode) {
   return { status: 400, body: { error: 'mode must be search, watch, mine or spy' } };
 }
 
+// Price history for the stock-page chart. Keeps only [time, close] pairs so the page gets a small reply.
+export async function history(env, symbol, kind) {
+  if (!env.TWELVE_DATA_KEY) return { status: 503, body: { error: 'Price history has not been set up yet.' } };
+  const intraday = kind === 'intraday';
+  const slot = intraday ? Math.floor(Date.now() / 600_000) : today();
+  const key = `h:${kind}:${symbol}:${slot}`;
+  const hit = await env.BUDGET.get(key, 'json');
+  if (hit) return { status: 200, body: { ...hit, cached: true } };
+  if (await counter(env, 'td:' + today()) >= DAILY_HISTORY_LIMIT) return { status: 429, body: { error: 'Price charts are used up for today; they return after 00:00 UTC.' } };
+  const q = new URLSearchParams({ symbol, interval: intraday ? '5min' : '1day', outputsize: intraday ? '390' : '1260', order: 'asc', timezone: 'America/New_York' });
+  const r = await fetch('https://api.twelvedata.com/time_series?' + q, { headers: { Authorization: 'apikey ' + env.TWELVE_DATA_KEY } });
+  await bump(env, 'td:' + today(), 2 * 86400);
+  const j = await r.json().catch(() => ({}));
+  if (j.status !== 'ok' || !Array.isArray(j.values)) {
+    const code = j.code || r.status;
+    const msg = code === 429 ? 'The chart service is busy; please try again in a minute.' : code === 404 || code === 400 ? 'No price history for this stock.' : 'The chart service is unavailable just now.';
+    return { status: code === 429 ? 429 : code === 404 || code === 400 ? 404 : 502, body: { error: msg } };
+  }
+  const body = { symbol, kind, tz: j.meta?.exchange_timezone || 'America/New_York', source: 'Twelve Data time_series', fetched_at: new Date().toISOString(),
+    points: j.values.map(v => [v.datetime, +v.close]).filter(p => p[1] > 0) };
+  await env.BUDGET.put(key, JSON.stringify(body), { expirationTtl: intraday ? 900 : 2 * 86400 });
+  return { status: 200, body: { ...body, cached: false } };
+}
+
 async function ask(env, origin, request) {
   if (!env.ANTHROPIC_API_KEY) return json(env, origin, { error: { message: 'The AI key has not been set up yet.' } }, 503);
   const raw = await request.text();
@@ -163,6 +190,12 @@ export default {
         if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(symbol)) return json(env, origin, { error: 'bad symbol' }, 400);
         const { status, body } = await quote(env, symbol, url.searchParams.get('mode'));
         return json(env, origin, body, status, { 'x-searches-left': String(await searchesLeft(env)) });
+      }
+      if (url.pathname === '/history' && request.method === 'GET') {
+        const symbol = (url.searchParams.get('symbol') || '').toUpperCase(), kind = url.searchParams.get('kind');
+        if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol) || !['daily', 'intraday'].includes(kind)) return json(env, origin, { error: 'bad symbol or kind' }, 400);
+        const { status, body } = await history(env, symbol, kind);
+        return json(env, origin, body, status);
       }
       if (url.pathname === '/ask' && request.method === 'POST') return ask(env, origin, request);
       return json(env, origin, { error: 'Not found.' }, 404);

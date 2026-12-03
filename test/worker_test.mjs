@@ -59,4 +59,24 @@ ok(fh.close === 161.2 && fh.change_pct === 1.0975 && fh.prev_close === 159.45 &&
 const m1 = await req('/quote?symbol=TSLA&mode=mine'), m2 = await req('/quote?symbol=TSLA&mode=mine');
 ok(m1.status === 200 && (await m2.json()).cached && (await (await req('/status')).json()).searches_left === 10, 'browser-added stock: priced once, cached, no search used');
 ok((await req('/quote?symbol=bad!!&mode=mine')).status === 400, 'mine mode rejects an invalid ticker');
+// price history (Twelve Data): key in the Authorization header only; daily cached for the day; errors mapped
+ok((await req('/history?symbol=NUE&kind=daily')).status === 503, 'history without TWELVE_DATA_KEY says it is not set up (503)');
+env.TWELVE_DATA_KEY = 'test-td'; calls.td = [];
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (!u.includes('twelvedata.com')) return realFetch(url, init);
+  calls.td.push({ u, auth: init.headers?.Authorization });
+  if (u.includes('symbol=NOPE')) return Response.json({ code: 404, message: 'not found', status: 'error' });
+  const intra = u.includes('interval=5min');
+  return Response.json({ meta: { symbol: 'NUE', exchange_timezone: 'America/New_York' }, status: 'ok',
+    values: intra ? [{ datetime: '2026-12-02 09:30:00', close: '160.10' }, { datetime: '2026-12-02 09:35:00', close: '160.40' }] : [{ datetime: '2026-11-30', close: '158.00' }, { datetime: '2026-12-01', close: '161.20' }] });
+};
+const h1 = await (await req('/history?symbol=NUE&kind=daily')).json(), h2 = await (await req('/history?symbol=NUE&kind=daily')).json();
+ok(h1.points.length === 2 && h1.points[1][1] === 161.2 && !h1.cached && h2.cached && calls.td.length === 1, 'daily history: compact [date, close] points, fetched once then cached');
+ok(calls.td[0].auth === 'apikey test-td' && !calls.td[0].u.includes('test-td') && calls.td[0].u.includes('order=asc'), 'Twelve Data key sent in the header, never in the URL');
+const hi = await (await req('/history?symbol=NUE&kind=intraday')).json();
+ok(hi.kind === 'intraday' && hi.points[0][0] === '2026-12-02 09:30:00' && calls.td.at(-1).u.includes('interval=5min'), 'intraday history uses 5-minute closes');
+ok((await req('/history?symbol=NOPE&kind=daily')).status === 404, 'unknown stock: friendly 404');
+ok((await req('/history?symbol=NUE&kind=weekly')).status === 400, 'only daily or intraday are accepted');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -22,6 +22,13 @@ const stubFetch = async (url, init = {}) => {
     const s = new URL(u).searchParams.get('symbol'); const [p, c] = PRICES[s] || [100, 0];
     return Response.json({ 'Global Quote': { '05. price': String(p), '07. latest trading day': '2026-12-01', '08. previous close': String(p / (1 + c / 100)), '09. change': '0', '10. change percent': c + '%' } });
   }
+  if (u.includes('twelvedata.com')) {   // STUB price history: a deterministic random walk ending at the stub price
+    const q = new URL(u).searchParams, [p] = PRICES[q.get('symbol')] || [100, 0], intra = q.get('interval') === '5min', n = intra ? 390 : 1260;
+    let seed = [...q.get('symbol')].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const v = [p]; for (let i = 1; i < n; i++) v.unshift(v[0] / (1 + (intra ? 0 : 0.0004) + (rnd() - 0.5) * (intra ? 0.004 : 0.03)));
+    const values = v.map((c, i) => { const d = new Date(Date.UTC(2026, 11, 1)); if (intra) { const day = 4 - Math.floor((n - 1 - i) / 78), k = (n - 1 - i) % 78; d.setUTCDate(d.getUTCDate() - (4 - day)); return { datetime: d.toISOString().slice(0, 10) + ' ' + String(9 + Math.floor((30 + (77 - k) * 5) / 60)).padStart(2, '0') + ':' + String((30 + (77 - k) * 5) % 60).padStart(2, '0') + ':00', close: c.toFixed(2) }; } d.setUTCDate(d.getUTCDate() - Math.round((n - 1 - i) * 1.45)); return { datetime: d.toISOString().slice(0, 10), close: c.toFixed(2) }; });
+    return Response.json({ meta: { symbol: q.get('symbol'), exchange_timezone: 'America/New_York' }, values, status: 'ok' });
+  }
   if (u.startsWith('http://localhost:8787/')) return new Response(fs.readFileSync(path.join(ROOT, new URL(u).pathname)));
   if (u.includes('api.anthropic.com')) {
     fs.writeFileSync(path.join(ROOT, 'data/test/last_ask.json'), init.body);
@@ -40,7 +47,7 @@ globalThis.fetch = stubFetch;
 const kv = new Map();
 const env = {
   ALLOWED_ORIGIN: 'http://localhost:8787', SHEET_WATCHLIST_CSV: 'http://localhost:8787/data/sample/watchlist.csv',
-  ALPHA_VANTAGE_KEY: 'dev', SEC_USER_AGENT: 'dev', ANTHROPIC_API_KEY: 'dev',
+  ALPHA_VANTAGE_KEY: 'dev', SEC_USER_AGENT: 'dev', ANTHROPIC_API_KEY: 'dev', TWELVE_DATA_KEY: 'dev',
   BUDGET: { get: async (k, t) => kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null, put: async (k, v) => kv.set(k, v) },
 };
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.csv': 'text/csv', '.png': 'image/png', '.svg': 'image/svg+xml' };

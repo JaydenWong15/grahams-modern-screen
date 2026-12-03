@@ -52,7 +52,7 @@ a{color:inherit}
 .sugg button:hover,.sugg button:focus{background:var(--beige);outline:none}
 .sugg small{color:var(--muted)}
 .left{position:relative;margin-top:9px;font-size:12.5px;color:var(--muted)}
-.toggle{position:absolute;right:20px;top:18px;border:1px solid var(--line);background:var(--panel);color:var(--brown-d);border-radius:999px;padding:6px 14px;font:500 12.5px var(--sans);box-shadow:var(--shadow);cursor:pointer;z-index:6}
+.toggle{position:fixed;right:20px;top:16px;border:1px solid var(--line);background:var(--panel);color:var(--brown-d);border-radius:999px;padding:6px 14px;font:500 12.5px var(--sans);box-shadow:var(--shadow);cursor:pointer;z-index:40}
 
 /* layout */
 main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;max-width:1200px;margin:20px auto;padding:0 20px;align-items:start}
@@ -94,6 +94,8 @@ h2{margin:0;padding:20px 22px 8px;font:600 28px var(--serif);color:var(--brown-d
 .big .v{font:600 44px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
 .chartbox{position:relative;padding:6px 10px 0}
 svg.chart{width:100%;height:clamp(130px,calc(100vh - 470px),240px);display:block}
+svg.chart.s{height:220px}
+.pchart{margin:8px 0 0}.pchart .pfh{padding:0 22px;align-items:center}.pchart .msg{padding:60px 22px;text-align:center;color:var(--muted);font:italic 500 18px var(--serif)}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:var(--shadow);display:none;white-space:nowrap}
 .action{text-align:center;padding:6px 0 18px}
 .primary{border:0;background:var(--brown);color:var(--on-brown);border-radius:999px;padding:13px 38px;font:600 15px var(--sans);box-shadow:0 6px 18px rgba(107,79,53,.25);cursor:pointer;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -339,6 +341,7 @@ dialog ul{padding-left:18px;font-size:13.5px}
   <ul>
     <li>Company filings: SEC EDGAR XBRL company facts (public domain), fetched live.</li>
     <li>Prices: Finnhub quotes; watchlist prices fetched once a day.</li>
+    <li>Stock price charts: Twelve Data closing prices (daily, and every 5 minutes for 1D and 1W).</li>
     <li>Inflation: US CPI-U, Bureau of Labor Statistics.</li>
     <li>Sector benchmarks: computed from 15 years of SEC filings (FY2010–2024).</li>
     <li>Watchlist and budget: the analyst's Google Sheet (values fictional).</li>
@@ -621,6 +624,9 @@ function renderStock(r, kind, quiet) {
         <div class="track" aria-hidden="true"><i id="marker" style="left:0%;border-color:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[r.band] || 'none'})"></i></div>
         <div class="ticks"><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest 80</span></div>
         <div class="vline">${esc(VERDICT_LINE[r.band] || '')} <b>${esc(nextBand(r))}</b></div></div></div>
+    <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
+      <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
+      <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
     <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${reason ? '' : `<div class="small">${kind === 'search' && r.aiReason === undefined ? 'Writing a fuller explanation…' : 'Summary computed by code.'}</div>`}</div></div>
@@ -634,6 +640,7 @@ function renderStock(r, kind, quiet) {
   if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
   $('backBtn').onclick = showOverview;
   $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
+  drawStockChart(r.ticker, state.sRange, !quiet);
   $('stock').querySelectorAll('.decide button[data-d]').forEach(b => b.onclick = () => decide(r, b.dataset.d));
   if (r.total != null) {
     if (quiet) $('marker').style.left = Math.max(0, Math.min(100, r.total)) + '%';
@@ -760,32 +767,84 @@ function labelFor(code, i, n) {
   const days = { '1M': 1.4, '3M': 1.4, YTD: 7, '1Y': 7, All: 30 }[code];
   d.setDate(now.getDate() - Math.round(back * days)); return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: code === 'All' ? '2-digit' : undefined });
 }
+// one line chart: vals (numbers) with a label per point; crosshair + tooltip on hover
+function plotLine(svg, tip, vals, labelAt, fmtVal, animate = true) {
+  const n = vals.length;
+  if (n < 2) { svg.innerHTML = ''; return; }
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15 || Math.abs(hi) * 0.01 || 1;
+  const x = i => 12 + i * (776 / (n - 1)), y = v => 184 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * 170;
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
+  const css = getComputedStyle(document.documentElement), brown = css.getPropertyValue('--brown').trim(), line = css.getPropertyValue('--line').trim();
+  const len = 2000, anim = animate && !reduced;
+  svg.innerHTML = `<path d="M${pts} L${x(n - 1)},200 L${x(0)},200Z" fill="${brown}" opacity=".08"/>
+    <path d="M${pts}" fill="none" stroke="${brown}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${anim ? `stroke-dasharray="${len}" stroke-dashoffset="${len}"` : ''}>${anim ? `<animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="1.6s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/>` : ''}</path>
+    <line class="xh" y1="8" y2="200" stroke="${line}" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+    <rect x="0" y="0" width="800" height="200" fill="transparent" class="hit"/>`;
+  const xh = svg.querySelector('.xh'), hit = svg.querySelector('.hit');
+  hit.onmousemove = e => {
+    const rect = svg.getBoundingClientRect(), vx = (e.clientX - rect.left) / rect.width * 800;
+    const i = Math.max(0, Math.min(n - 1, Math.round((vx - 12) / (776 / (n - 1)))));
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display = '';
+    tip.style.display = 'block'; tip.innerHTML = `<b>${fmtVal(vals[i])}</b> <span class="muted">${esc(labelAt(i))}</span>`;
+    const px = x(i) / 800 * rect.width + 14; tip.style.left = Math.min(px, rect.width - 190) + 'px'; tip.style.top = Math.max(0, y(vals[i]) / 200 * rect.height - 30) + 'px';
+  };
+  hit.onmouseleave = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
+}
+const diffText = (a, b, words, f) => { const d = b - a, p = d / a * 100; return [d >= 0 ? 'up' : 'down', `${d >= 0 ? '▲' : '▼'} ${f(Math.abs(d))} (${Math.abs(p).toFixed(1)}%) ${words}`]; };
 function drawChart(code = 'YTD') {
   state.range = code;
   $('ranges').innerHTML = RANGES.map(([c]) => `<button aria-pressed="${c === code}" data-r="${c}">${c}</button>`).join('');
   $('ranges').querySelectorAll('button').forEach(b => b.onclick = () => drawChart(b.dataset.r));
   const [, words, n] = RANGES.find(r => r[0] === code), vals = series(code, n);
-  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15 || 1000;
-  const x = i => 12 + i * (776 / (n - 1)), y = v => 184 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * 170;
-  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
-  const css = getComputedStyle(document.documentElement), brown = css.getPropertyValue('--brown').trim(), line = css.getPropertyValue('--line').trim();
-  const len = 2000;
-  $('chart').innerHTML = `<path d="M${pts} L${x(n - 1)},200 L${x(0)},200Z" fill="${brown}" opacity=".08"/>
-    <path d="M${pts}" fill="none" stroke="${brown}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${reduced ? '' : `stroke-dasharray="${len}" stroke-dashoffset="${len}"`}>${reduced ? '' : `<animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="1.6s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/>`}</path>
-    <line id="xh" y1="8" y2="200" stroke="${line}" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
-    <rect x="0" y="0" width="800" height="200" fill="transparent" id="hit"/>`;
-  const diff = END - vals[0], pct = diff / vals[0] * 100;
-  $('pfd').className = diff >= 0 ? 'up' : 'down';
-  $('pfd').textContent = `${diff >= 0 ? '▲' : '▼'} ${money(Math.abs(diff))} (${Math.abs(pct).toFixed(1)}%) ${words}`;
-  const tip = $('tip'), xh = $('xh');
-  $('hit').onmousemove = e => {
-    const rect = $('chart').getBoundingClientRect(), vx = (e.clientX - rect.left) / rect.width * 800;
-    const i = Math.max(0, Math.min(n - 1, Math.round((vx - 12) / (776 / (n - 1)))));
-    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display = '';
-    tip.style.display = 'block'; tip.innerHTML = `<b>${money(vals[i])}</b> <span class="muted">${labelFor(code, i, n)}</span>`;
-    const px = x(i) / 800 * rect.width + 14; tip.style.left = Math.min(px, rect.width - 170) + 'px'; tip.style.top = Math.max(0, y(vals[i]) / 200 * rect.height - 30) + 'px';
-  };
-  $('hit').onmouseleave = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
+  plotLine($('chart'), $('tip'), vals, i => labelFor(code, i, n), money);
+  [$('pfd').className, $('pfd').textContent] = diffText(vals[0], END, words, money);
+}
+
+// ---------------------------------------------------------------- stock price chart (Twelve Data via the Worker)
+const S_RANGES = [['1D', 'on the day', 'intraday'], ['1W', 'over the week', 'intraday'], ['1M', 'over 1 month', 'daily'], ['3M', 'over 3 months', 'daily'], ['YTD', 'this year', 'daily'], ['1Y', 'over 1 year', 'daily'], ['5Y', 'over 5 years', 'daily']];
+state.hist = {}; state.sRange = '1Y';
+function getHistory(t, kind) {
+  const k = t + ':' + kind, c = state.hist[k];
+  if (c && (kind === 'daily' || Date.now() - c.at < 600000)) return c.p;
+  const p = api(`/history?symbol=${encodeURIComponent(t)}&kind=${kind}`).then(r => r.body);
+  state.hist[k] = { p, at: Date.now() }; p.catch(() => delete state.hist[k]);
+  return p;
+}
+function sliceRange(points, code) {
+  if (!points.length) return points;
+  const last = points.at(-1)[0];
+  if (code === '1D') return points.filter(p => p[0].slice(0, 10) === last.slice(0, 10));
+  if (code === '1W' || code === '5Y') return points;
+  const d = new Date(last.slice(0, 10) + 'T00:00:00Z');
+  if (code === 'YTD') d.setUTCMonth(0, 1); else d.setUTCMonth(d.getUTCMonth() - { '1M': 1, '3M': 3, '1Y': 12 }[code]);
+  const from = d.toISOString().slice(0, 10);
+  return points.filter(p => p[0].slice(0, 10) >= from);
+}
+function pointLabel(dt, intraday) {
+  const d = new Date(dt.replace(' ', 'T') + (intraday ? '' : 'T00:00:00'));
+  return intraday ? d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + dt.slice(11, 16) + ' ET'
+    : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+}
+async function drawStockChart(t, code = state.sRange, animate = true) {
+  state.sRange = code;
+  const box = $('sRanges'); if (!box) return;
+  box.innerHTML = S_RANGES.map(([c]) => `<button aria-pressed="${c === code}" data-r="${c}">${c}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => drawStockChart(t, b.dataset.r));
+  const [, words, kind] = S_RANGES.find(r => r[0] === code);
+  const svg = $('sChart'), msg = $('sMsg');
+  try {
+    const h = await getHistory(t, kind);
+    if (state.selected !== t || state.sRange !== code || !$('sChart')) return;
+    const pts = sliceRange(h.points, code);
+    if (pts.length < 2) throw new Error('Not enough price history for this range yet.');
+    msg.hidden = true; svg.style.display = '';
+    plotLine(svg, $('sTip'), pts.map(p => p[1]), i => pointLabel(pts[i][0], kind === 'intraday'), v => '$' + v.toFixed(2), animate);
+    [$('sDiff').className, $('sDiff').textContent] = diffText(pts[0][1], pts.at(-1)[1], words, v => '$' + v.toFixed(2));
+    $('sSrc').textContent = `Closing prices${kind === 'intraday' ? ', every 5 minutes (New York time)' : ''}: Twelve Data, to ${pointLabel(pts.at(-1)[0], kind === 'intraday')}`;
+  } catch (e) {
+    if (state.selected !== t || !$('sChart')) return;
+    svg.style.display = 'none'; msg.hidden = false; msg.textContent = e.message; $('sDiff').textContent = ''; $('sSrc').textContent = '';
+  }
 }
 
 // ---------------------------------------------------------------- chat with the Analyst
