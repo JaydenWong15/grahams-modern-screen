@@ -18,3 +18,4 @@ prediction-log.md
 data/results/scores_fy2024.csv
 data/results/*.log
 design-preview/
+data/results/archive-*/

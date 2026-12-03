@@ -43,8 +43,10 @@ function scoreHigher(x, med, bar, top) {
   if (bar > med && x >= med) return 50 + 30 * (x - med) / (bar - med);
   return med > 0 ? clamp(50 * x / med, 0, 50) : 0;
 }
-// price multiple relative to sector median (lower is better)
-function scoreMultiple(r) {
+// price multiple relative to sector median (lower is better). C6 uses the original curve (100 at half the median or less).
+// C7 (amendment A2): above the bar the score rises evenly from 80 at 3/4 of the median to 100 only at zero, so 100 is not a pass mark.
+function scoreMultiple(r, evenTo0 = false) {
+  if (evenTo0 && r != null && isFinite(r) && r > 0 && r <= 0.75) return 80 + 20 * (0.75 - r) / 0.75;
   if (r == null || !isFinite(r) || r <= 0) return 0;
   if (r <= 0.5) return 100;
   if (r <= 0.75) return 80 + 20 * (0.75 - r) / 0.25;
@@ -103,6 +105,12 @@ export function measures(ctx, cik, E, price, opts = {}) {
     if (a > 0 && x.equity > 0 && a / x.equity >= 0.10) return 'ret';
     return 0;
   });
+  // C4 strength (A2): real growth a year in cash returned per share (dividends + buybacks), first 3 vs last 3 years of the window
+  const cps = W.map(fy => { const x = rows.get(fy); if (!x || !(x.shares_diluted_adj > 0)) return null;
+    const div = x.dividends_paid ?? (x.dps_declared_adj > 0 ? x.dps_declared_adj * x.shares_diluted_adj : 0);
+    return ((div || 0) + (x.buybacks || 0)) / x.shares_diluted_adj * cpi[E] / cpi[fy]; });
+  const cpsOk = cps.filter(v => v != null);
+  if (cpsOk.length >= 6) { const c0 = mean(cpsOk.slice(0, 3)), c1 = mean(cpsOk.slice(-3)); m.c4_g = c0 > 0 && c1 > 0 ? (c1 / c0) ** (1 / (cpsOk.length - 3)) - 1 : null; }
   // C5: real adjusted EPS (in year-E dollars)
   const eps = W5.map(fy => { const x = rows.get(fy), a = adj.get(fy); return x && a != null && x.shares_diluted_adj > 0 ? a / x.shares_diluted_adj * cpi[E] / cpi[fy] : null; });
   const yrs = W5.filter((_, i) => eps[i] != null), ev = eps.filter(v => v != null);
@@ -167,6 +175,7 @@ export function benchmarks(ctx, ms, E) {
     b.shock[sy] = Object.fromEntries(Object.entries(o).map(([s, a]) => [s, median(a)]));
   }
   b.cv_all = large.filter(m => m.c3_ok.every(v => v === 1)).map(m => m.c3_cv).filter(v => v != null).sort((x, y) => x - y);
+  b.c4_all = large.filter(m => m.c4.every(Boolean)).map(m => m.c4_g).filter(v => v != null && isFinite(v)).sort((x, y) => x - y);
   b.g90 = quantile(large.map(m => m.c5_g).filter(v => v != null && v > 0), 0.9);
   return b;
 }
@@ -208,8 +217,10 @@ export function score(ctx, m, b) {
   s.c3_years = `${k3}/${m.W}`;
   // C4
   const k4 = m.c4.filter(Boolean).length;
-  s.c4 = k4 < m.W ? 80 * k4 / m.W : 80 + (m.c4.every(v => v === 'div') ? 20 : m.c4.every(v => v === 'div' || v === 'bb') ? 10 : 0);
-  s.c4_detail = { dividend: m.c4.filter(v => v === 'div').length, buyback: m.c4.filter(v => v === 'bb').length, retained_well: m.c4.filter(v => v === 'ret').length, years: m.W };
+  // pass = cash returned (or well retained) every year = 80; above that, rank of real per-share growth in cash returned among large passers (A2)
+  if (k4 < m.W) s.c4 = 80 * k4 / m.W;
+  else { const a = b.c4_all || []; s.c4 = a.length && m.c4_g != null ? 80 + 20 * a.filter(v => v < m.c4_g).length / a.length : 80; }
+  s.c4_detail = { dividend: m.c4.filter(v => v === 'div').length, buyback: m.c4.filter(v => v === 'bb').length, retained_well: m.c4.filter(v => v === 'ret').length, years: m.W, growth: m.c4_g ?? null };
   // C5
   if (m.c5_avail < 5) { s.c5 = 0; flags.push('earnings record too short for growth test'); }
   else if (!(m.c5_base > 0)) s.c5 = m.c5_end > 0 ? 40 : 0;
@@ -222,7 +233,7 @@ export function score(ctx, m, b) {
   // C6 / C7
   if (m.mcap) {
     s.c6 = m.pe ? scoreMultiple(m.pe / sb.pe_med) : 0;
-    s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med) : 0;
+    s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med, true) : 0;
     if (!m.pe) flags.push('no positive 3-year earnings (P/E undefined)');
   } else { s.c6 = null; s.c7 = null; flags.push('no price'); }
   const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);

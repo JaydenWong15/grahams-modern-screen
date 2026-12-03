@@ -143,7 +143,7 @@ const benchOut = {
   generated: new Date().toISOString(), benchmark_year: 2024,
   note: 'Sector benchmarks from FY2024 large firms (SEC XBRL + SimFin prices at each fiscal year-end). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.',
   spy_ref_date: '2024-12-31', cpi: ctx.cpi, size_bar_year: 2024, size_bar: B.size_bar, s_max: B.s_max, shock_years: ctx.shock,
-  shock: B.shock, cv_all: B.cv_all.map(v => +v.toFixed(4)), g90: B.g90,
+  shock: B.shock, cv_all: B.cv_all.map(v => +v.toFixed(4)), c4_all: B.c4_all.map(v => +v.toFixed(4)), g90: B.g90,
   sector: Object.fromEntries(Object.entries(B.sector).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, b == null ? null : +(+b).toFixed(4)]))])),
 };
 fs.writeFileSync(D('app/benchmarks.json'), JSON.stringify(benchOut, null, 1));

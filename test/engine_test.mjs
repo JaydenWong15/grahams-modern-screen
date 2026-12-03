@@ -18,12 +18,13 @@ const scoreT = (t, close, spy = spy0) => { const [cik, name, sector] = tickers[t
 
 // 1. Engine reproduces the earlier verified live score (Nucor 90.4 at $159.45, SPY at reference)
 const nue = scoreT('NUE', 159.45);
-ok(nue.ok && nue.total === 90.4 && nue.band === 'Invest', `NUE at $159.45 → ${nue.total} ${nue.band} (expected 90.4 Invest)`);
+ok(nue.ok && nue.total === 88.9 && nue.band === 'Invest', `NUE at $159.45 → ${nue.total} ${nue.band} (expected 88.9 Invest after A5; 90.4 before)`);
 const nue200 = scoreT('NUE', 200);
-ok(nue200.total === 86.5, `NUE at $200 → ${nue200.total} (expected 86.5)`);
+ok(nue200.total === 85.9, `NUE at $200 → ${nue200.total} (expected 85.9; 86.5 before A5)`);
 const nueMkt = scoreT('NUE', 200, { close: 680, date: 'TEST' });
-ok(nueMkt.total === 89.3, `NUE at $200 with SPY 680 → ${nueMkt.total} (expected 89.3)`);
+ok(nueMkt.total === 88.2, `NUE at $200 with SPY 680 → ${nueMkt.total} (expected 88.2; 89.3 before A5)`);
 ok(Object.values(nue.working).every(w => w.what && w.source), 'every criterion has a plain-English number and a source line');
+ok(nue.scores.c4 > 80 && nue.scores.c4 < 100 && nue.scores.c7 < 100, `A5: 100 is not a pass mark (NUE C4 ${nue.scores.c4.toFixed(1)}, C7 ${nue.scores.c7.toFixed(1)})`);
 const xom = scoreT('XOM', 117.85);
 ok(xom.ok && xom.total != null, `XOM (ticker fallback) scores: ${xom.total} ${xom.band}`);
 
