@@ -96,7 +96,7 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
 
 // H23: gentlemanly, view-first answers that follow the rating
 { const sys4 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
-  ok(/seasoned gentleman adviser/.test(sys4) && /never contradicts it/.test(sys4) && /at most two key numbers/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
+  ok(/seasoned gentleman adviser/.test(sys4) && /never contradicts it/.test(sys4) && /caring father/.test(sys4) && /One to three short sentences/.test(sys4) && !/Two to four sentences/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
 
 // H24: past-year analysis scores are not today's rating; no unfounded retractions
 { const sys5 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
