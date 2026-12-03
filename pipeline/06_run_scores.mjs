@@ -150,6 +150,8 @@ function validate(sc, totalKey, from, to, b0, b1, yrs) {
 }
 const Y14 = runYear(2014, { withPrice: false });
 R.P38_validation_fy2014_c1to5 = validate(Y14.sc, 'total5', 2015, 2024, [2012, 2013, 2014], [2022, 2023, 2024], 10);
+// For independent recounts (PowerShell): the FY2014 band of each non-financial firm on criteria 1–5
+fs.writeFileSync(D('results/backtest_fy2014_bands.csv'), 'cik,band\n' + Y14.sc.filter(({ m, s }) => !m.fin).map(({ m, s }) => { const ks = ['c1', 'c2', 'c3', 'c4', 'c5'], t = mean(ks.map(k => s[k])); return t == null ? null : `${m.cik},${bandOf(ks.map(k => s[k]), t)}`; }).filter(Boolean).join('\n'));
 const Y20 = runYear(2020);
 R.P38_amended_fy2020_all7 = validate(Y20.sc.filter(x => x.m.mcap), 'total', 2021, 2024, [2018, 2019, 2020], [2022, 2023, 2024], 4);
 
