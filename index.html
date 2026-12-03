@@ -51,6 +51,19 @@ a{color:inherit}
 .sugg button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:11px 18px;cursor:pointer}
 .sugg button:hover,.sugg button:focus{background:var(--beige);outline:none}
 .sugg small{color:var(--muted)}
+.sugg button.all{border-top:1px solid var(--line);color:var(--brown);font-weight:600}
+.unrated{margin:14px 22px 6px;padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--none) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--none) 35%,transparent);border-left:6px solid var(--none)}
+.unrated p{margin:8px 0 0;line-height:1.55}
+.urbadge{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);color:var(--brown-d)}
+.urbadge span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--none);color:var(--panel);font:700 17px var(--sans)}
+.ufacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:14px 22px 4px}
+.ufacts div{background:var(--beige);border-radius:12px;padding:10px 12px}
+.ufacts span{display:block;font:500 11.5px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ufacts b{font:600 15px var(--sans);color:var(--ink);word-break:break-word}.ufacts a{color:inherit}
+.lkres{display:flex;flex-direction:column;margin:12px 22px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lkres button{display:flex;justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--line);background:var(--panel);padding:12px 16px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.lkres button:first-child{border-top:0}.lkres button:hover{background:var(--beige)}
+.lkres small{color:var(--muted)}.lkres small.rated{color:var(--invest);font-weight:600}
 .left{position:relative;margin-top:9px;font-size:12.5px;color:var(--muted)}
 .toggle{position:fixed;right:20px;top:16px;border:1px solid var(--line);background:var(--panel);color:var(--brown-d);border-radius:999px;padding:6px 14px;font:500 12.5px var(--sans);box-shadow:var(--shadow);cursor:pointer;z-index:40}
 
@@ -875,8 +888,10 @@ $('q').oninput = () => {
   const list = state.data ? findTicker($('q').value, state.data.tickers) : [];
   const s = $('sugg');
   s.innerHTML = list.map(t => `<button type="button" role="option" data-t="${t}"><span><b>${t}</b> ${esc(titleCase(state.data.tickers[t][1]))}</span><small>${adding() ? (onList(t) ? 'on your list' : '+ add') : esc(state.data.tickers[t][2])}</small></button>`).join('');
-  s.style.display = list.length ? 'block' : 'none';
-  s.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.t));
+  const raw = $('q').value.trim();
+  if (!adding() && raw.length >= 2 && /^[A-Za-z0-9][A-Za-z0-9 .&',-]{0,39}$/.test(raw)) s.insertAdjacentHTML('beforeend', `<button type="button" role="option" class="all" data-all="1"><span>Not here? Look up “${esc(raw)}” among all US stocks</span><small>no search used</small></button>`);
+  s.style.display = s.children.length ? 'block' : 'none';
+  s.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.all ? ($('sugg').style.display = 'none', lookupAll(raw)) : pick(b.dataset.t));
 };
 function pick(t, raw) {
   $('sugg').style.display = 'none';
@@ -887,7 +902,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.searchwrap') &
 $('searchForm').onsubmit = e => { e.preventDefault(); const raw = $('q').value.trim(); if (!raw) return; pick(findTicker(raw, state.data.tickers)[0], raw); };
 async function liveSearch(ticker, raw) {
   state.returnTo = null;
-  if (!ticker) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">"${esc(raw)}" is not covered: only NYSE, Nasdaq, Cboe and Texas exchange companies that file 10-K reports are rated. No search was used.</div>`); $('backBtn').onclick = showOverview; return; }
+  if (!ticker) return lookupAll(raw);
   state.selected = ticker; renderWatchlistShell();
   if (state.results[ticker]) return renderStock(state.results[ticker], 'watchlist');
   const [cik, name, sector] = state.data.tickers[ticker];
@@ -937,6 +952,70 @@ async function showNightly(ticker, msg, kind = 'nightly') {
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
   r.aiReason = null;
   renderStock(r, kind);
+}
+
+// ---------------------------------------------------------------- stocks the screen does not rate (yet)
+// Any US-listed stock can be opened: price, chart and company basics, plus a plain reason why there is no score.
+// Uses the Worker's look-up and profile allowance and the cached daily price, never the 10 live searches.
+const RATED_EXCHANGE = /NYSE|NEW YORK|NASDAQ|CBOE|TEXAS/i;
+const shortExchange = x => !x ? null : /NEW YORK|NYSE/i.test(x) ? 'NYSE' : /NASDAQ/i.test(x) ? 'Nasdaq' : /CBOE/i.test(x) ? 'Cboe' : /TEXAS/i.test(x) ? 'Texas Stock Exchange' : /OTC/i.test(x) ? 'Over the counter (OTC)' : titleCase(x);
+const fixCaps = x => x.replace(/\b(Etf|Adr|Reit|Spdr|Usa)\b/g, m => m.toUpperCase());
+const countryName = c => { try { return c ? new Intl.DisplayNames(['en'], { type: 'region' }).of(c) : null; } catch { return c; } };
+const bigUsd = x => x == null ? null : x >= 1e12 ? `$${(x / 1e12).toFixed(2)} trillion` : x >= 1e9 ? `$${(x / 1e9).toFixed(1)} billion` : `$${Math.round(x / 1e6)} million`;
+function unratedReason(sym, name, type, p) {
+  const who = name || sym, monthsListed = p?.ipo ? (Date.now() - Date.parse(p.ipo)) / 2.63e9 : null;
+  if (/ETP|ETF|FUND|TRUST UNIT/i.test(type || '')) return ['A fund, not a company', `${who} is a fund that holds many companies. Graham's seven tests read one company's own accounts, so funds are not rated.`];
+  if (/WARRANT|RIGHT|UNIT/i.test(type || '')) return ['Not an ordinary share', `${sym} is a ${type.toLowerCase()}, not an ordinary share, so it is not rated.`];
+  if (/ADR/i.test(type || '') || (p?.country && p.country !== 'US')) return ['Reports from abroad', `${who} is based outside the US${p?.country ? ` (${countryName(p.country)})` : ''} and reports to the SEC on foreign-company forms (such as the 20-F), not the US annual report (10-K) the screen reads.`];
+  if (p?.exchange && !RATED_EXCHANGE.test(p.exchange)) return ['Not on a major exchange', `${sym} trades ${/OTC/i.test(p.exchange) ? 'over the counter' : 'on ' + shortExchange(p.exchange)}. The screen rates companies on NYSE, Nasdaq, Cboe and the Texas Stock Exchange only.`];
+  if (monthsListed != null && monthsListed < 18) return ['Newly listed', `${who} listed on ${dateOf(p.ipo)}. A score needs its reports in the SEC's data: the first quarterly report (10-Q) brings a first score the next night, and each new report adds to it. Prospectus (S-1) figures generally are not in the SEC's machine-readable data, so they cannot be used. Graham also wanted many years of history, so young companies will score low on stability and growth at first.`];
+  return ['No reports in our data yet', `${who} has no US annual or quarterly reports in the SEC data the screen reads yet. It will be scored automatically once they appear.`];
+}
+async function lookupAll(raw) {
+  state.returnTo = null;
+  showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">Looking up “${esc(raw)}” among all US stocks…</div>`); $('backBtn').onclick = showOverview;
+  let res;
+  try { res = (await api('/lookup?q=' + encodeURIComponent(raw))).body.results; }
+  catch (e) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(e.message)}</div>`); $('backBtn').onclick = showOverview; return; }
+  if (!res.length) return showNoShares(raw);
+  const exact = res.find(r => r.symbol === raw.trim().toUpperCase());
+  if (exact || res.length === 1) { const r = exact || res[0]; return state.data.tickers[r.symbol] ? pick(r.symbol) : showUnrated(r.symbol, r.name, r.type); }
+  showStockShell(`<button class="back" id="backBtn">← Overview</button>
+    <div class="sh"><div><div class="tick">Look-up</div><div class="name">Results for “${esc(raw)}”</div></div></div>
+    <div class="lkres">${res.map(r => `<button data-s="${esc(r.symbol)}"><span><b>${esc(r.symbol)}</b> ${esc(fixCaps(titleCase(r.name)))}</span><small class="${state.data.tickers[r.symbol] ? 'rated' : ''}">${state.data.tickers[r.symbol] ? 'Rated' : 'Not rated'}${r.type ? ' · ' + esc(r.type) : ''}</small></button>`).join('')}</div>
+    <div class="srcs">Finnhub symbol search, US listings. Looking stocks up does not use your live searches.</div>`);
+  $('backBtn').onclick = showOverview;
+  $('stock').querySelectorAll('.lkres button').forEach(b => b.onclick = () => { const r = res.find(x => x.symbol === b.dataset.s); state.data.tickers[r.symbol] ? pick(r.symbol) : showUnrated(r.symbol, r.name, r.type); });
+}
+function showNoShares(raw) {
+  showStockShell(`<button class="back" id="backBtn">← Overview</button>
+    <div class="sh"><div><div class="tick">Not listed</div><div class="name">${esc(titleCase(raw))}</div></div></div>
+    <div class="unrated"><div class="urbadge"><span>?</span>No public shares found</div>
+      <p>No US-listed shares match “${esc(raw)}”. It may be a <b>private company</b>: private companies do not trade on a stock exchange, so there is no share price, no chart, and no public SEC reports to score.</p>
+      <p class="small">If it lists in future, it can be looked up here straight away, and it is scored once its first quarterly report reaches the SEC. Check the spelling, or try the ticker. No live search was used.</p></div>`);
+  $('backBtn').onclick = showOverview;
+}
+async function showUnrated(sym, name, type) {
+  state.selected = sym; state.searched = null; renderWatchlistShell();
+  showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">Loading ${esc(sym)}…</div>`); $('backBtn').onclick = showOverview;
+  const [pr, qr] = await Promise.allSettled([api('/profile?symbol=' + encodeURIComponent(sym)).then(x => x.body), state.quotes[sym] ? state.quotes[sym] : getQuote(sym, 'mine')]);
+  if (state.selected !== sym) return;
+  const p = pr.status === 'fulfilled' && pr.value.found ? pr.value : null, q = qr.status === 'fulfilled' ? qr.value : null;
+  if (q) state.quotes[sym] = q;
+  const nm = p?.name || fixCaps(titleCase(name || sym)), [title, why] = unratedReason(sym, nm, type, p);
+  const facts = [['Exchange', shortExchange(p?.exchange)], ['Based in', countryName(p?.country)], ['Listed since', p?.ipo ? dateOf(p.ipo) : null], ['Industry', p?.industry], ['Market value', bigUsd(p?.market_cap_usd)], ['Type', type || null]].filter(([, v]) => v);
+  showStockShell(`<button class="back" id="backBtn">← Overview</button>
+    <div class="sh"><div><div class="tick">${esc(sym)}${p?.industry ? ` <span class="sec">· ${esc(p.industry)}</span>` : ''}</div><div class="name">${esc(nm)}</div></div>
+      <div class="pr"><div class="price">${q ? '$' + q.close.toFixed(2) : '–'}</div><div>${q ? changeHtml(q) + ' <span class="small">today</span>' : `<span class="small">${esc(qr.reason?.message || 'No price available')}</span>`}</div></div></div>
+    <div class="unrated"><div class="urbadge"><span>–</span>Not rated yet · ${esc(title)}</div><p>${esc(why)}</p></div>
+    <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
+      <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(sym)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
+      <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
+    ${facts.length ? `<div class="ufacts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}${p?.weburl ? `<div><span>Website</span><b><a href="${esc(p.weburl)}" target="_blank" rel="noopener">${esc(p.weburl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></b></div>` : ''}</div>` : ''}
+    <div class="decide small">Only rated stocks can join the watchlist and Today's action. No live search was used.</div>
+    <div class="srcs">Price: ${q ? esc(`${q.source}, ${q.date}`) : 'n/a'} · Company details: Finnhub company profile</div>`);
+  $('backBtn').onclick = showOverview;
+  drawStockChart(sym, state.sRange, true);
 }
 
 // ---------------------------------------------------------------- illustrative portfolio chart with time ranges
@@ -1149,6 +1228,7 @@ loadData().then(async () => {
   if (tab === 'top10' || tab === 'sources') showTab(tab, { push: false });
   if (qs.get('stored')) { await renderTop10(); openStored(qs.get('stored')); }
   // preview hooks for automated screenshots
+  if (qs.get('lookup')) await lookupAll(qs.get('lookup'));
   if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open')); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
   if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
   if (qs.get('auto') === 'add') { $('addBtn').click(); addStock(qs.get('t')); endAddMode(); }

@@ -29,6 +29,18 @@ const stubFetch = async (url, init = {}) => {
     const values = v.map((c, i) => { const d = new Date(Date.UTC(2026, 11, 1)); if (intra) { const day = 4 - Math.floor((n - 1 - i) / 78), k = (n - 1 - i) % 78; d.setUTCDate(d.getUTCDate() - (4 - day)); return { datetime: d.toISOString().slice(0, 10) + ' ' + String(9 + Math.floor((30 + (77 - k) * 5) / 60)).padStart(2, '0') + ':' + String((30 + (77 - k) * 5) % 60).padStart(2, '0') + ':00', close: c.toFixed(2) }; } d.setUTCDate(d.getUTCDate() - Math.round((n - 1 - i) * 1.45)); return { datetime: d.toISOString().slice(0, 10), close: c.toFixed(2) }; });
     return Response.json({ meta: { symbol: q.get('symbol'), exchange_timezone: 'America/New_York' }, values, status: 'ok' });
   }
+  if (u.includes('finnhub.io/api/v1/search')) {   // STUB look-up: a foreign ADR, a fund, a new listing; nothing for private names
+    const q = new URL(u).searchParams.get('q').toLowerCase();
+    const all = [{ symbol: 'TSM', description: 'TAIWAN SEMICONDUCTOR-SP ADR', type: 'ADR' }, { symbol: 'VOO', description: 'VANGUARD S&P 500 ETF', type: 'ETP' }, { symbol: 'NEWCO', description: 'NEWCO HOLDINGS INC', type: 'Common Stock' }, { symbol: 'NUE', description: 'NUCOR CORP', type: 'Common Stock' }];
+    return Response.json({ result: all.filter(r => (r.symbol + ' ' + r.description).toLowerCase().includes(q)) });
+  }
+  if (u.includes('finnhub.io/api/v1/stock/profile2')) {
+    const s = new URL(u).searchParams.get('symbol');
+    const P = { TSM: { name: 'Taiwan Semiconductor Manufacturing', country: 'TW', exchange: 'NEW YORK STOCK EXCHANGE, INC.', ipo: '1997-10-09', finnhubIndustry: 'Semiconductors', marketCapitalization: 1150000, weburl: 'https://www.tsmc.com' },
+      NEWCO: { name: 'Newco Holdings Inc', country: 'US', exchange: 'NASDAQ NMS - GLOBAL MARKET', ipo: '2026-10-15', finnhubIndustry: 'Technology', marketCapitalization: 8200 }, VOO: {} };
+    return Response.json(P[s] || {});
+  }
+  if (u.includes('finnhub.io/api/v1/quote')) { const s = new URL(u).searchParams.get('symbol'); const [p, c] = PRICES[s] || [100, 0]; return Response.json({ c: p, d: p * c / 100, dp: c, pc: p / (1 + c / 100), t: 1764633600 }); }
   if (u.startsWith('http://localhost:8787/')) return new Response(fs.readFileSync(path.join(ROOT, new URL(u).pathname)));
   if (u.includes('api.anthropic.com')) {
     fs.writeFileSync(path.join(ROOT, 'data/test/last_ask.json'), init.body);
@@ -47,7 +59,7 @@ globalThis.fetch = stubFetch;
 const kv = new Map();
 const env = {
   ALLOWED_ORIGIN: 'http://localhost:8787', SHEET_WATCHLIST_CSV: 'http://localhost:8787/data/sample/watchlist.csv',
-  ALPHA_VANTAGE_KEY: 'dev', SEC_USER_AGENT: 'dev', ANTHROPIC_API_KEY: 'dev', TWELVE_DATA_KEY: 'dev',
+  ALPHA_VANTAGE_KEY: 'dev', FINNHUB_KEY: 'dev', SEC_USER_AGENT: 'dev', ANTHROPIC_API_KEY: 'dev', TWELVE_DATA_KEY: 'dev',
   BUDGET: { get: async (k, t) => kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null, put: async (k, v) => kv.set(k, v) },
 };
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.csv': 'text/csv', '.png': 'image/png', '.svg': 'image/svg+xml' };

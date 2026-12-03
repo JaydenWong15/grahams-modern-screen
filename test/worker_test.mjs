@@ -81,4 +81,23 @@ ok((await req('/history?symbol=NOPE&kind=daily')).status === 404, 'unknown stock
 ok((await req('/history?symbol=NUE&kind=weekly')).status === 400, 'only daily, intraday or max are accepted');
 const hm = await (await req('/history?symbol=NUE&kind=max')).json();
 ok(hm.kind === 'max' && hm.points.length === 2 && calls.td.at(-1).u.includes('interval=1week') && calls.td.at(-1).u.includes('outputsize=5000'), 'MAX uses weekly closes, as far back as available');
+// Stocks the screen does not rate: look-up and company profile (Finnhub), no live search used, cached for the day
+{ const before = globalThis.fetch; calls.lk = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.includes('finnhub.io/api/v1/search')) { calls.lk.push({ u, tok: init.headers?.['X-Finnhub-Token'] }); return Response.json({ count: u.includes('anthropic') ? 0 : 1, result: u.includes('anthropic') ? [] : [{ symbol: 'TSM', description: 'TAIWAN SEMICONDUCTOR-SP ADR', type: 'ADR' }] }); }
+    if (u.includes('finnhub.io/api/v1/stock/profile2')) { calls.lk.push({ u, tok: init.headers?.['X-Finnhub-Token'] }); return Response.json({ name: 'Taiwan Semiconductor', country: 'TW', exchange: 'NEW YORK STOCK EXCHANGE, INC.', ipo: '1997-10-09', finnhubIndustry: 'Semiconductors', marketCapitalization: 1000000 }); }
+    return before(url, init);
+  };
+  const left0 = (await (await req('/status')).json()).searches_left;
+  const l1 = await (await req('/lookup?q=taiwan%20semi')).json(), l2 = await (await req('/lookup?q=Taiwan%20Semi')).json();
+  ok(l1.results[0].symbol === 'TSM' && l1.results[0].type === 'ADR' && l2.cached && calls.lk.length === 1, 'look-up finds a stock outside the rated list, then is cached for the day');
+  ok(calls.lk[0].tok === 'test-fh' && !calls.lk[0].u.includes('test-fh') && calls.lk[0].u.includes('exchange=US'), 'look-up key in the header, US stocks only');
+  ok((await (await req('/lookup?q=anthropic')).json()).results.length === 0, 'a private company (no shares) returns no results');
+  const p = await (await req('/profile?symbol=TSM')).json();
+  ok(p.found && p.country === 'TW' && p.ipo === '1997-10-09' && p.market_cap_usd === 1e12, 'profile: country, listing date, size in dollars');
+  ok((await (await req('/status')).json()).searches_left === left0, 'look-ups and profiles do not use the 10 live searches');
+  ok((await req('/lookup?q=%3Cscript%3E')).status === 400 && (await req('/profile?symbol=bad!!')).status === 400, 'look-up rejects odd input');
+  globalThis.fetch = before; }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

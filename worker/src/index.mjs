@@ -9,6 +9,8 @@
 //   GET  /history?symbol=NUE&kind=daily|intraday|max -> closing prices for the stock-page chart (Twelve Data):
 //        daily = about 5 years of daily closes and max = weekly closes as far back as available (both cached for the UTC day);
 //        intraday = last 5 trading days of 5-minute closes, cached 10 min
+//   GET  /lookup?q=anthropic           -> any US-listed stock by name or ticker (Finnhub symbol search), cached for the day; no live search used
+//   GET  /profile?symbol=CRWV          -> company basics (exchange, country, listing date, industry, size) for stocks the screen does not rate
 //   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
 // Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, TWELVE_DATA_KEY (price history), FINNHUB_KEY (prices; Alpha Vantage
 // via ALPHA_VANTAGE_KEY is the fallback, but it refuses requests from Cloudflare's shared servers, F13), SEC_USER_AGENT.
@@ -18,6 +20,7 @@ export const DAILY_SEARCH_LIMIT = 10;
 export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
 export const DAILY_FINNHUB_LIMIT = 300;
 export const DAILY_MINE_LIMIT = 60;        // uncached prices for stocks visitors add in their own browser    // Finnhub free tier is 60/minute; this only bounds a runaway day
+export const DAILY_LOOKUP_LIMIT = 150;    // Finnhub symbol searches + company profiles for stocks the screen does not rate
 export const DAILY_HISTORY_LIMIT = 700;   // Twelve Data free plan: 800 credits a day, 8 a minute; keep 100 spare
 const HOURLY_AI_LIMIT = 20;
 const ALLOWED_MODELS = ['claude-haiku-5-5'];
@@ -144,6 +147,34 @@ export async function history(env, symbol, kind) {
   return { status: 200, body: { ...body, cached: false } };
 }
 
+// Stocks outside the rated list: find them and describe them. Free Finnhub endpoints, cached for the UTC day.
+async function finnhubJson(env, path) {
+  if (!env.FINNHUB_KEY) throw new Error('Company look-up has not been set up yet.');
+  if (await counter(env, 'lk:' + today()) >= DAILY_LOOKUP_LIMIT || await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT) throw Object.assign(new Error('Company look-ups are used up for today; they return after 00:00 UTC.'), { status: 429 });
+  await bump(env, 'lk:' + today(), 2 * 86400); await bump(env, 'fh:' + today(), 2 * 86400);
+  const r = await fetch('https://finnhub.io/api/v1/' + path, { headers: { 'X-Finnhub-Token': env.FINNHUB_KEY } });
+  if (r.status === 429) throw Object.assign(new Error('The look-up service is busy; please try again in a minute.'), { status: 429 });
+  if (!r.ok) throw new Error(`Look-up service returned HTTP ${r.status}`);
+  return r.json();
+}
+export async function lookup(env, q) {
+  const key = `lk:q:${q.toLowerCase()}:${today()}`, hit = await env.BUDGET.get(key, 'json');
+  if (hit) return { ...hit, cached: true };
+  const j = await finnhubJson(env, 'search?exchange=US&q=' + encodeURIComponent(q));
+  const body = { q, results: (j.result || []).filter(r => /^[A-Z][A-Z0-9.-]{0,9}$/.test(r.symbol || '')).slice(0, 8).map(r => ({ symbol: r.symbol, name: r.description || r.symbol, type: r.type || '' })), source: 'Finnhub symbol search' };
+  await env.BUDGET.put(key, JSON.stringify(body), { expirationTtl: 2 * 86400 });
+  return { ...body, cached: false };
+}
+export async function profile(env, symbol) {
+  const key = `lk:p:${symbol}:${today()}`, hit = await env.BUDGET.get(key, 'json');
+  if (hit) return { ...hit, cached: true };
+  const p = await finnhubJson(env, 'stock/profile2?symbol=' + encodeURIComponent(symbol));
+  const body = { symbol, found: !!p?.name, name: p?.name || null, exchange: p?.exchange || null, country: p?.country || null, ipo: p?.ipo || null,
+    industry: p?.finnhubIndustry || null, market_cap_usd: p?.marketCapitalization ? p.marketCapitalization * 1e6 : null, weburl: p?.weburl || null, source: 'Finnhub company profile' };
+  await env.BUDGET.put(key, JSON.stringify(body), { expirationTtl: 2 * 86400 });
+  return { ...body, cached: false };
+}
+
 async function ask(env, origin, request) {
   if (!env.ANTHROPIC_API_KEY) return json(env, origin, { error: { message: 'The AI key has not been set up yet.' } }, 503);
   const raw = await request.text();
@@ -198,6 +229,16 @@ export default {
         if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol) || !['daily', 'intraday', 'max'].includes(kind)) return json(env, origin, { error: 'bad symbol or kind' }, 400);
         const { status, body } = await history(env, symbol, kind);
         return json(env, origin, body, status);
+      }
+      if (url.pathname === '/lookup' && request.method === 'GET') {
+        const q = (url.searchParams.get('q') || '').trim();
+        if (!/^[A-Za-z0-9][A-Za-z0-9 .&',-]{0,39}$/.test(q)) return json(env, origin, { error: 'Type a company name or ticker (letters and numbers).' }, 400);
+        try { return json(env, origin, await lookup(env, q)); } catch (e) { return json(env, origin, { error: e.message }, e.status || 502); }
+      }
+      if (url.pathname === '/profile' && request.method === 'GET') {
+        const symbol = (url.searchParams.get('symbol') || '').toUpperCase();
+        if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) return json(env, origin, { error: 'bad symbol' }, 400);
+        try { return json(env, origin, await profile(env, symbol)); } catch (e) { return json(env, origin, { error: e.message }, e.status || 502); }
       }
       if (url.pathname === '/ask' && request.method === 'POST') return ask(env, origin, request);
       return json(env, origin, { error: 'Not found.' }, 404);
