@@ -98,4 +98,8 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
 { const sys4 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
   ok(/seasoned gentleman adviser/.test(sys4) && /never contradicts it/.test(sys4) && /at most two key numbers/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
 
+// H24: past-year analysis scores are not today's rating; no unfounded retractions
+{ const sys5 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
+  ok(/they are not today's rating and do not contradict it/.test(sys5) && /Never take back an earlier answer unless the data now in front of you shows it was wrong/.test(sys5), 'H24: FY2024 analysis score is not today\'s rating; no retracting correct earlier answers'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
