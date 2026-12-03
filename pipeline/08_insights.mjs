@@ -48,7 +48,7 @@ const insights = [
     id: 'I5', title: 'The modern screen is selective',
     question: 'How many large firms does the screen rate Invest?',
     answer: `FY2024: Invest ${p(sc.P36_invest_pct)}, Watch ${p(sc.P37.watch_pct)}, Avoid ${p(sc.P37.avoid_pct)} of large non-financial firms with prices (n=${sc.fy2024.large_nonfin_priced}). Typical (median) total score ${sc.criterion_medians_large_priced.total}.`,
-    so_what: 'An Invest rating is rare (about 1 in 14), so it carries information.',
+    so_what: `An Invest rating is rare (about ${Math.round(sc.P36_invest_pct / 100 * sc.fy2024.large_nonfin_priced)} of ${sc.fy2024.large_nonfin_priced.toLocaleString("en-US")} large firms), so it carries information.`,
     kind: 'threshold from the data', source: 'data/results/scoring_results.json (P36–P37)',
   },
   {
