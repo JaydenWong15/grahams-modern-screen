@@ -76,4 +76,11 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
   ok(blk.rating === nv.band && sys.includes('"asked_about_stock"') && sys.includes(`NVDA (${nv.name})`), `NVDA's stored rating (${nv.band}) is in the chat data, no live search needed`);
   ok(sys.includes('ANT (Anthropic, PBC): listed on Nasdaq') && sys.includes('does NOT use one of the 10 live searches') && /Never guess that it may be foreign/.test(sys), 'H17: ANT is described from the SEC listing (Anthropic, Nasdaq, likely Too new), opening it uses no live search, and the AI may not guess 20-F'); }
 
+// H18–H19: unrated names in lower case / by company name; no home-made figures
+{ const { unratedMentions: um2 } = await import('../app/analyst.mjs');
+  const L = [['ANT', 'Anthropic, PBC', 'Nasdaq'], ['BIXI', 'Bitcoin Fund X', 'Nasdaq'], ['CHKP', 'Check Point Software', 'Nasdaq']];
+  ok(um2('how about ant?', tickers, L)[0] === 'ANT' && um2('what about anthropic', tickers, L)[0] === 'ANT', 'H18: "how about ant?" and "what about anthropic" both find ANT on the SEC listing');
+  ok(um2('Should I put some of the budget into Bitcoin?', tickers, L).length === 0 && um2('What is the first thing to check today', tickers, L).length === 0, 'ordinary words ("Bitcoin", "check") do not pull in unrelated listings');
+  ok(/Never work out new figures from them yourself/.test(buildChatSystem({ insights: {}, policy: null, results: {}, searched: null })), 'H19: the AI is told not to derive its own figures (e.g. "one in fourteen")'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

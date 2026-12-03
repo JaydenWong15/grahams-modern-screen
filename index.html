@@ -1230,8 +1230,8 @@ async function ask(q) {
   const wait = addMsg('a', '…');
   const focus = detectFocus(q, chatHistory, state.data?.tickers || {}, state.selected || state.searched?.ticker);
   const focusStored = focus && !state.results?.[focus] && state.searched?.ticker !== focus ? storedBlock(focus, await nightlyScore(focus).catch(() => null)) : null;
-  const um = unratedMentions(q, state.data?.tickers || {});
-  if (um.length && !state.listed) await loadListed();
+  if (!state.listed) await loadListed();
+  const um = unratedMentions(q, state.data?.tickers || {}, state.listed);
   const unrated = um.map(t => { const L = state.listed?.find(r => r[0] === t); return L ? { ticker: t, name: L[1], exchange: L[2] } : { ticker: t }; });
   chatHistory.push({ role: 'user', content: q });
   const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, focusStored, unrated, sheetIssues: state.sheet?.issues });
