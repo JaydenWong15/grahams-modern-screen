@@ -56,6 +56,8 @@ a{color:inherit}
 .unrated p{margin:8px 0 0;line-height:1.55}
 .urbadge{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);color:var(--brown-d)}
 .urbadge span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--none);color:var(--panel);font:700 17px var(--sans)}
+.biz{padding:12px 22px 0;font-size:15px;line-height:1.55;color:var(--ink);min-height:1.55em}
+.bizsrc{font-size:12px;color:var(--muted);margin-left:4px}.bizsrc a{color:inherit}
 .ufacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:14px 22px 4px}
 .ufacts div{background:var(--beige);border-radius:12px;padding:10px 12px}
 .ufacts span{display:block;font:500 11.5px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -821,6 +823,7 @@ function renderStock(r, kind, quiet) {
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
+    <div id="sBiz" class="biz"></div>
     <div id="sFacts"></div>
     <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
@@ -836,7 +839,7 @@ function renderStock(r, kind, quiet) {
   $('backBtn').onclick = showOverview;
   $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
   drawStockChart(r.ticker, state.sRange, !quiet);
-  fillFacts(r.ticker);
+  fillFacts(r.ticker, titleCase(r.name), r.sector);
   $('stock').querySelectorAll('.decide button[data-d]').forEach(b => b.onclick = () => decide(r, b.dataset.d));
   if (r.total != null) {
     if (quiet) $('marker').style.left = Math.max(0, Math.min(100, r.total)) + '%';
@@ -981,6 +984,55 @@ function unratedReason(sym, name, type, p) {
   if (monthsListed != null && monthsListed < 18) return ['Newly listed', `${who} listed on ${dateOf(p.ipo)}. A score needs its reports in the SEC's data: the first quarterly report (10-Q) brings a first score the next night, and each new report adds to it. Prospectus (S-1) figures generally are not in the SEC's machine-readable data, so they cannot be used. Graham also wanted many years of history, so young companies will score low on stability and growth at first.`];
   return ['No reports in our data yet', `${who} has no US annual or quarterly reports in the SEC data the screen reads yet. It will be scored automatically once they appear.`];
 }
+// One-line business overview: the first sentence of the company's English Wikipedia article (CC BY-SA),
+// found by its stock ticker on Wikidata (NYSE or Nasdaq listing), or by a guarded name search.
+// Cached in this browser for 30 days. Falls back to the industry when no safe match exists.
+const BIZ_COMPANY = /company|corporation|manufacturer|bank|firm|retailer|holding|provider|business|conglomerate|maker|producer|insurer|operator|developer|supplier|chain|group|trust|utility|airline|brand|investment|financial|services/i;
+const wikiJson = url => fetch(url, { headers: { 'Api-User-Agent': 'GrahamsModernScreen/1.0 (class project)' } }).then(r => r.ok ? r.json() : null).catch(() => null);
+function firstSentence(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(.{40,}?[a-z0-9)\]]\.)(\s|$)/);
+  let s = m ? m[1] : t;
+  if (s.length > 200) s = s.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+  return s;
+}
+async function wikiTitleByTicker(sym) {
+  const q = `SELECT ?article WHERE { ?item p:P414 ?st . ?st ps:P414 ?ex ; pq:P249 "${sym.replace(/[^A-Z0-9.-]/g, '')}" . VALUES ?ex { wd:Q13677 wd:Q82059 } . ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } LIMIT 1`;
+  const j = await wikiJson('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q));
+  const url = j?.results?.bindings?.[0]?.article?.value;
+  return url ? decodeURIComponent(url.split('/wiki/')[1]) : null;
+}
+async function wikiTitleByName(name) {
+  const clean = String(name || '').replace(/,?\s+(inc|corp|corporation|co|company|ltd|plc|holdings?|group|n\.?v|s\.?a)\.?$/i, '').trim();
+  if (!clean) return null;
+  const j = await wikiJson('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=' + encodeURIComponent(clean + ' company'));
+  const title = j?.query?.search?.[0]?.title;
+  const first = w => String(w || '').toLowerCase().replace(/[^a-z0-9]/g, ' ').trim().split(' ')[0];
+  return title && first(title) === first(clean) ? title : null;
+}
+async function businessLine(sym, name, industry) {
+  const key = 'gms.biz.' + sym;
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < (c.url ? 30 : 1) * 864e5) return c; } catch {}
+  let out = null;
+  for (const [how, find] of [['ticker', () => wikiTitleByTicker(sym)], ['name', () => wikiTitleByName(name)]]) {
+    const title = await find(); if (!title) continue;
+    const p = await wikiJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+    if (!p?.extract || p.type === 'disambiguation') continue;
+    if (how === 'name' && !BIZ_COMPANY.test(p.description || '')) continue;
+    out = { text: firstSentence(p.extract), url: p.content_urls?.desktop?.page || 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title), src: 'Wikipedia' };
+    break;
+  }
+  if (!out) out = { text: industry && !/^other$/i.test(industry) ? `${name} is a US-listed company in ${industry.toLowerCase()}.` : `${name} is a US-listed company.`, url: null, src: 'industry only' };
+  if (out) { out.at = Date.now(); try { localStorage.setItem(key, JSON.stringify(out)); } catch {} }
+  return out;
+}
+async function fillBusiness(sym, name, industry) {
+  const box = $('sBiz'); if (!box) return;
+  const b = await businessLine(sym, name, industry);
+  if (!$('sBiz') || state.selected !== sym) return;
+  $('sBiz').innerHTML = b ? `${esc(b.text)} <span class="bizsrc">${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">Wikipedia</a>` : 'no Wikipedia summary found'}</span>` : '';
+}
+
 // Company facts tiles (Finnhub profile), shown on every stock page
 function factsHtml(p, type) {
   const facts = [['Exchange', shortExchange(p?.exchange)], ['Based in', countryName(p?.country)], ['Listed since', p?.ipo ? dateOf(p.ipo) : null], ['Industry', p?.industry], ['Market value', bigUsd(p?.market_cap_usd)], ['Type', type || null]].filter(([, v]) => v);
@@ -992,10 +1044,11 @@ async function getProfile(sym) {
   if (!(sym in state.profiles)) state.profiles[sym] = api('/profile?symbol=' + encodeURIComponent(sym)).then(x => x.body.found ? x.body : null).catch(() => null);
   return state.profiles[sym];
 }
-async function fillFacts(sym) {
+async function fillFacts(sym, name, sector) {
   const p = await getProfile(sym), box = $('sFacts');
   if (!box || state.selected !== sym) return;
   box.innerHTML = factsHtml(p);
+  fillBusiness(sym, p?.name || name, p?.industry || sector);
 }
 async function lookupAll(raw) {
   state.returnTo = null;
@@ -1036,11 +1089,13 @@ async function showUnrated(sym, name, type) {
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(sym)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
+    <div id="sBiz" class="biz"></div>
     ${factsHtml(p, type)}
     <div class="decide small">Only rated stocks can join the watchlist and Today's action. No live search was used.</div>
     <div class="srcs">Price: ${q ? esc(`${q.source}, ${q.date}`) : 'n/a'} · Company details: Finnhub company profile</div>`);
   $('backBtn').onclick = showOverview;
   drawStockChart(sym, state.sRange, true);
+  fillBusiness(sym, nm, p?.industry);
 }
 
 // ---------------------------------------------------------------- illustrative portfolio chart with time ranges
