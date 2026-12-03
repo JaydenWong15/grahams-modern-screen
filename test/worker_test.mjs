@@ -11,6 +11,7 @@ const calls = { av: 0, sec: [], anthropic: [] };
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   if (u.startsWith('https://sheet.test')) return new Response('ticker,company,notes\nNUE,Nucor,\nKO,"Coca-Cola, Inc",x\n');
+  if (u.includes('finnhub.io')) { calls.fh = (calls.fh || 0) + 1; return init?.headers?.['X-Finnhub-Token'] === 'test-fh' && !u.includes('test-fh') ? Response.json({ c: 161.2, d: 1.75, dp: 1.0975, pc: 159.45, t: 1764633600 }) : new Response('{}', { status: 401 }); }
   if (u.includes('alphavantage')) { calls.av++; return Response.json({ 'Global Quote': { '05. price': '161.20', '07. latest trading day': '2026-12-01', '08. previous close': '159.45', '09. change': '1.75', '10. change percent': '1.0975%' } }); }
   if (u.includes('data.sec.gov')) { calls.sec.push(init.headers?.['User-Agent']); return Response.json({ cik: 73309, facts: {} }); }
   if (u.includes('api.anthropic.com')) { calls.anthropic.push(JSON.parse(init.body)); return Response.json({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn' }); }
@@ -51,4 +52,8 @@ const sent = calls.anthropic.at(-1);
 ok(a1.status === 200 && sent.tools?.length === 1 && sent.tools[0].type === 'web_search_20250305' && sent.tools[0].max_uses === 2, 'web search added by the Worker (max 2 uses); page-supplied tools ignored');
 for (let i = 0; i < 19; i++) await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) });
 ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) })).status === 429, '21st AI question in the hour refused (429)');
+// Finnhub (preferred when its key is set): key goes in a header, never in the URL
+kv.clear(); env.FINNHUB_KEY = 'test-fh'; const avNow = calls.av;
+const fh = await (await req('/quote?symbol=NUE&mode=watch')).json();
+ok(fh.close === 161.2 && fh.change_pct === 1.0975 && fh.prev_close === 159.45 && fh.source === 'Finnhub quote' && calls.fh === 1 && calls.av === avNow, 'Finnhub used when FINNHUB_KEY is set (key in header, Alpha Vantage untouched)');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

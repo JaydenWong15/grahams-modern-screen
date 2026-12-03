@@ -6,11 +6,13 @@
 //   GET  /quote?symbol=NUE&mode=watch  -> watchlist price: first request of the day fetches live, then cached for the day
 //   GET  /quote?symbol=SPY&mode=spy    -> SPY for market scaling, cached for the day
 //   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
-// Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, ALPHA_VANTAGE_KEY, SEC_USER_AGENT.
+// Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, FINNHUB_KEY (prices; Alpha Vantage
+// via ALPHA_VANTAGE_KEY is the fallback, but it refuses requests from Cloudflare's shared servers, F13), SEC_USER_AGENT.
 // Vars (wrangler.toml): ALLOWED_ORIGIN, SHEET_WATCHLIST_CSV. KV binding: BUDGET.
 
 export const DAILY_SEARCH_LIMIT = 10;
 export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
+export const DAILY_FINNHUB_LIMIT = 300;    // Finnhub free tier is 60/minute; this only bounds a runaway day
 const HOURLY_AI_LIMIT = 20;
 const ALLOWED_MODELS = ['claude-haiku-5-5'];
 const MAX_TOKENS = 16000;
@@ -36,6 +38,20 @@ async function counter(env, key) { return +(await env.BUDGET.get(key)) || 0; }
 async function bump(env, key, ttl) { const n = (await counter(env, key)) + 1; await env.BUDGET.put(key, String(n), { expirationTtl: ttl }); return n; }
 export async function searchesLeft(env) { return Math.max(0, DAILY_SEARCH_LIMIT - await counter(env, 'searches:' + today())); }
 
+async function finnhub(env, symbol) {
+  if (await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
+  await bump(env, 'fh:' + today(), 2 * 86400);
+  const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}`, { headers: { 'X-Finnhub-Token': env.FINNHUB_KEY } });
+  if (r.status === 429) throw new Error('The price service is busy; please try again in a minute.');
+  if (!r.ok) throw new Error(`Price service returned HTTP ${r.status}`);
+  const q = await r.json();
+  if (!q || !(q.c > 0)) throw new Error(`No price found for ${symbol}.`);
+  return {
+    symbol, close: +q.c, date: q.t ? new Date(q.t * 1000).toISOString().slice(0, 10) : today(), prev_close: +q.pc || null,
+    change: +q.d || 0, change_pct: +q.dp || 0, source: 'Finnhub quote', fetched_at: new Date().toISOString(),
+  };
+}
+const priceQuote = (env, symbol) => env.FINNHUB_KEY ? finnhub(env, symbol) : alphaVantage(env, symbol);
 async function alphaVantage(env, symbol) {
   if (!env.ALPHA_VANTAGE_KEY) throw new Error('The price service key has not been set up yet.');
   if (await counter(env, 'av:' + today()) >= DAILY_AV_LIMIT) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
@@ -68,7 +84,7 @@ async function quote(env, symbol, mode) {
   if (mode === 'search') {
     const key = 'searches:' + today();
     if (await counter(env, key) >= DAILY_SEARCH_LIMIT) return { status: 429, body: { error: `Today's ${DAILY_SEARCH_LIMIT} live searches are used up. They reset at 00:00 UTC; meanwhile you can see last night's score.` } };
-    const q = await alphaVantage(env, symbol);               // only count the search once the price arrived
+    const q = await priceQuote(env, symbol);               // only count the search once the price arrived
     await bump(env, key, 3 * 86400);
     await env.BUDGET.put(`q:${symbol}:${today()}`, JSON.stringify(q), { expirationTtl: 2 * 86400 });
     return { status: 200, body: { ...q, cached: false } };
@@ -79,7 +95,7 @@ async function quote(env, symbol, mode) {
     const key = `q:${symbol}:${today()}`;
     const hit = await env.BUDGET.get(key, 'json');
     if (hit) return { status: 200, body: { ...hit, cached: true } };
-    const q = await alphaVantage(env, symbol);
+    const q = await priceQuote(env, symbol);
     await env.BUDGET.put(key, JSON.stringify(q), { expirationTtl: 2 * 86400 });
     return { status: 200, body: { ...q, cached: false } };
   }
