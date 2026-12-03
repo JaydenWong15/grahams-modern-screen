@@ -109,4 +109,8 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
   const sys7 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
   ok(/rated Watch, score 84.2/.test(blk7.rows[0].rehearsal_what_if) && /A what-if result never shows that an earlier live answer was wrong/.test(sys7), 'H27: rehearsal rows carry the live rating; what-if results never trigger a retraction'); }
 
+// H31: data that changed mid-conversation (rehearsal cleared) is not a reason to correct an earlier answer
+{ const sys8 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
+  ok(/An earlier answer that matched the data at the time was right; never correct it/.test(sys8), 'H31: Sheet changes mid-conversation never trigger a correction of earlier answers'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
