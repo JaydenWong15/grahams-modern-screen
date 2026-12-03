@@ -19,10 +19,11 @@
 export const DAILY_SEARCH_LIMIT = 10;
 export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
 export const DAILY_FINNHUB_LIMIT = 300;
+export const WATCHLIST_RESERVE = 50;     // Finnhub calls only the Sheet watchlist and SPY may use: searches and look-ups stop at 250, so they can never block Today's action
 export const DAILY_MINE_LIMIT = 60;        // uncached prices for stocks visitors add in their own browser    // Finnhub free tier is 60/minute; this only bounds a runaway day
 export const DAILY_LOOKUP_LIMIT = 150;    // Finnhub symbol searches + company profiles for stocks the screen does not rate
 export const DAILY_HISTORY_LIMIT = 700;   // Twelve Data free plan: 800 credits a day, 8 a minute; keep 100 spare
-const HOURLY_AI_LIMIT = 20;
+const HOURLY_AI_LIMIT = 60;               // per visitor; raised from 20 (Victor's feedback: the marker must not be cut off)
 const ALLOWED_MODELS = ['claude-haiku-5-5'];
 const MAX_TOKENS = 16000;
 const MAX_BODY_BYTES = 200_000;
@@ -47,8 +48,8 @@ async function counter(env, key) { return +(await env.BUDGET.get(key)) || 0; }
 async function bump(env, key, ttl) { const n = (await counter(env, key)) + 1; await env.BUDGET.put(key, String(n), { expirationTtl: ttl }); return n; }
 export async function searchesLeft(env) { return Math.max(0, DAILY_SEARCH_LIMIT - await counter(env, 'searches:' + today())); }
 
-async function finnhub(env, symbol) {
-  if (await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
+async function finnhub(env, symbol, reserved = false) {
+  if (await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT - (reserved ? 0 : WATCHLIST_RESERVE)) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
   await bump(env, 'fh:' + today(), 2 * 86400);
   const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}`, { headers: { 'X-Finnhub-Token': env.FINNHUB_KEY } });
   if (r.status === 429) throw new Error('The price service is busy; please try again in a minute.');
@@ -60,7 +61,7 @@ async function finnhub(env, symbol) {
     change: +q.d || 0, change_pct: +q.dp || 0, source: 'Finnhub quote', fetched_at: new Date().toISOString(),
   };
 }
-const priceQuote = (env, symbol) => env.FINNHUB_KEY ? finnhub(env, symbol) : alphaVantage(env, symbol);
+const priceQuote = (env, symbol, reserved = false) => env.FINNHUB_KEY ? finnhub(env, symbol, reserved) : alphaVantage(env, symbol);
 async function alphaVantage(env, symbol) {
   if (!env.ALPHA_VANTAGE_KEY) throw new Error('The price service key has not been set up yet.');
   if (await counter(env, 'av:' + today()) >= DAILY_AV_LIMIT) throw new Error("Today's price allowance is used up; prices refresh after 00:00 UTC.");
@@ -115,7 +116,7 @@ async function quote(env, symbol, mode) {
     const key = `q:${symbol}:${today()}`;
     const hit = await env.BUDGET.get(key, 'json');
     if (hit) return { status: 200, body: { ...hit, cached: true } };
-    const q = await priceQuote(env, symbol);
+    const q = await priceQuote(env, symbol, true);         // may use the watchlist reserve
     await env.BUDGET.put(key, JSON.stringify(q), { expirationTtl: 2 * 86400 });
     return { status: 200, body: { ...q, cached: false } };
   }
@@ -150,7 +151,7 @@ export async function history(env, symbol, kind) {
 // Stocks outside the rated list: find them and describe them. Free Finnhub endpoints, cached for the UTC day.
 async function finnhubJson(env, path) {
   if (!env.FINNHUB_KEY) throw new Error('Company look-up has not been set up yet.');
-  if (await counter(env, 'lk:' + today()) >= DAILY_LOOKUP_LIMIT || await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT) throw Object.assign(new Error('Company look-ups are used up for today; they return after 00:00 UTC.'), { status: 429 });
+  if (await counter(env, 'lk:' + today()) >= DAILY_LOOKUP_LIMIT || await counter(env, 'fh:' + today()) >= DAILY_FINNHUB_LIMIT - WATCHLIST_RESERVE) throw Object.assign(new Error('Company look-ups are used up for today; they return after 00:00 UTC.'), { status: 429 });
   await bump(env, 'lk:' + today(), 2 * 86400); await bump(env, 'fh:' + today(), 2 * 86400);
   const r = await fetch('https://finnhub.io/api/v1/' + path, { headers: { 'X-Finnhub-Token': env.FINNHUB_KEY } });
   if (r.status === 429) throw Object.assign(new Error('The look-up service is busy; please try again in a minute.'), { status: 429 });

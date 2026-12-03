@@ -23,7 +23,7 @@ const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} 
 
 ok((await req('/status', { origin: 'https://evil.test' })).status === 403, 'other origins are refused (403)');
 const st = await (await req('/status')).json();
-ok(st.searches_left === 10 && st.ai_left === 20, `status: ${st.searches_left} searches, ${st.ai_left} AI questions`);
+ok(st.searches_left === 10 && st.ai_left === 60, `status: ${st.searches_left} searches, ${st.ai_left} AI questions`);
 const sec = await req('/sec?cik=73309');
 ok(sec.status === 200 && calls.sec[0] === 'test agent' && sec.headers.get('x-fetched-at'), 'SEC relay sends the contact User-Agent and a fetched-at time');
 ok((await req('/sec?cik=abc')).status === 400, 'SEC relay rejects a non-numeric CIK');
@@ -45,13 +45,13 @@ ok((await (await req('/status')).json()).searches_left === 10, 'watchlist prices
 await req('/quote?symbol=SPY&mode=spy'); await req('/quote?symbol=SPY&mode=spy');
 ok(calls.av === 3, 'SPY cached for the day');
 
-// AI: model allowlist, web search injected by the Worker, 20/hour limit
+// AI: model allowlist, web search injected by the Worker, 60/hour limit
 ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-opus-5-5', messages: [{ role: 'user', content: 'hi' }] }) })).status === 400, 'only Haiku 5.5 is allowed');
 const a1 = await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', system: 'S', messages: [{ role: 'user', content: 'news?' }], web_search: true, tools: [{ type: 'bash' }] }) });
 const sent = calls.anthropic.at(-1);
 ok(a1.status === 200 && sent.tools?.length === 1 && sent.tools[0].type === 'web_search_20250305' && sent.tools[0].max_uses === 2, 'web search added by the Worker (max 2 uses); page-supplied tools ignored');
-for (let i = 0; i < 19; i++) await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) });
-ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) })).status === 429, '21st AI question in the hour refused (429)');
+for (let i = 0; i < 59; i++) await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) });
+ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'q' }] }) })).status === 429, '61st AI question in the hour refused (429)');
 // Finnhub (preferred when its key is set): key goes in a header, never in the URL
 kv.clear(); env.FINNHUB_KEY = 'test-fh'; const avNow = calls.av;
 const fh = await (await req('/quote?symbol=NUE&mode=watch')).json();
@@ -59,6 +59,10 @@ ok(fh.close === 161.2 && fh.change_pct === 1.0975 && fh.prev_close === 159.45 &&
 const m1 = await req('/quote?symbol=TSLA&mode=mine'), m2 = await req('/quote?symbol=TSLA&mode=mine');
 ok(m1.status === 200 && (await m2.json()).cached && (await (await req('/status')).json()).searches_left === 10, 'browser-added stock: priced once, cached, no search used');
 ok((await req('/quote?symbol=bad!!&mode=mine')).status === 400, 'mine mode rejects an invalid ticker');
+{ const d = new Date().toISOString().slice(0, 10); kv.set('fh:' + d, '250');   // searches/look-ups have used everything outside the watchlist reserve
+  const blocked = await req('/quote?symbol=AMZN&mode=mine'), watch = await req('/quote?symbol=KO&mode=watch');
+  ok(blocked.status >= 400 && watch.status === 200 && (await watch.json()).close === 161.2, 'watchlist reserve: at 250 Finnhub calls added stocks are refused but watchlist prices still load');
+  kv.delete('fh:' + d); }
 // price history (Twelve Data): key in the Authorization header only; daily cached for the day; errors mapped
 ok((await req('/history?symbol=NUE&kind=daily')).status === 503, 'history without TWELVE_DATA_KEY says it is not set up (503)');
 env.TWELVE_DATA_KEY = 'test-td'; calls.td = [];

@@ -631,7 +631,7 @@ async function askAI(body) {
     r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': own, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(rest) });
   } else {
     r = await fetch(CONFIG.worker + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const left = r.headers.get('x-ai-left'); if (left !== null) $('aiLeft').textContent = left + ' of 20 questions left this hour · AI can make mistakes';
+    const left = r.headers.get('x-ai-left'); if (left !== null) $('aiLeft').textContent = left + ' of 60 questions left this hour · AI can make mistakes';
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error?.message || (typeof j.error === 'string' ? j.error : 'AI service returned HTTP ' + r.status));
@@ -769,7 +769,7 @@ function renderResults() {
       <td>${l.notes ? `<span class="note" title="${l.injection ? 'Looks like an instruction; treated as plain text' : 'Sheet note'}">⚑ ${esc(l.notes)}</span>` : ''}${l.band === 'Invest' && l.excluded_reason ? `<div class="small">${esc(l.excluded_reason)}</div>` : ''}</td></tr>`).join('')}
     </tbody></table></div>
     ${p.hidden_by_manager.length ? `<div class="foot">Avoided by you: ${p.hidden_by_manager.map(esc).join(', ')} · <a href="#" id="restore">restore</a></div>` : ''}
-    <div class="foot">${dateOf(state.runAt)}, ${timeOf(state.runAt)} · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) : 'n/a'} scales sector P/E and P/B to today's market.</div>`;
+    <div class="foot">${dateOf(state.runAt)}, ${timeOf(state.runAt)} · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) : 'n/a'} scales sector P/E and P/B to today's market.${(() => { const t = (state.policy?.lines || []).map(l => state.quotes[l.ticker]?.fetched_at).filter(Boolean).sort()[0]; return t ? ` Prices as of ${t.slice(11, 16)} UTC ${t.slice(0, 10)}, cached for the day so repeat questions use no allowance.` : ''; })()}</div>`;
   $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => { state.returnTo = null; openRow(tr.dataset.t); }; tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
   const rs = $('restore'); if (rs) rs.onclick = e => { e.preventDefault(); for (const t of p.hidden_by_manager) delete state.decisions[t]; saveDecisions(); renderResults(); renderWatchlistShell(); };
 }
@@ -838,7 +838,7 @@ function renderStock(r, kind, quiet) {
       <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
       <span class="small">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} · ${dateOf(dec.at)}` : ''}</span></div><div id="allocBox"></div>`
       : `<div class="decide small">${kind === 'nightly' ? `Live searches are used up today, so this is last night's stored score (reference price ${esc(r.ref_price_date || 'n/a')}).` : kind === 'stored' ? `Stored score from the nightly refresh, at the reference price of ${esc(dateOf(r.ref_price_date) || 'n/a')}. Search ${esc(r.ticker)} above to score it live with today's price, or add it to your watchlist.` : 'Add it to your watchlist to decide and include it in Today’s action.'}</div>`}
-    <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, ${s.price.date}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''} · Company details: Finnhub company profile</div>`;
+    <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, trading day ${s.price.date}${s.price.fetched_at ? `, as of ${s.price.fetched_at.slice(11, 16)} UTC ${s.price.fetched_at.slice(0, 10)} (cached for the day)` : ''}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''} · Company details: Finnhub company profile</div>`;
   if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
   $('backBtn').onclick = showOverview;
   $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
