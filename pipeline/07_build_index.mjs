@@ -61,6 +61,7 @@ for (const [cik, c0] of ctx.companies) {
   stocks.push({
     cik, ticker: tks[0] || '', tickers: tks, name: c.name, sector: m.sector, fy: E, asof: m.asof,
     scores: { c1: r1(s.c1), c2: r1(s.c2), c3: r1(s.c3), c4: r1(s.c4), c5: r1(s.c5), c6: r1(c6), c7: r1(c7), total: r1(total) }, band,
+    na: localPrices ? s.na : s.na.filter(k => k !== 'c6' && k !== 'c7').concat((prev.get(cik)?.na || []).filter(k => k === 'c6' || k === 'c7')),
     detail: { c2_method: s.c2_method || 'adjusted current ratio + debt test', c3_years: s.c3_years, c4: s.c4_detail, revenue: m.revenue, adj_cr: r3(m.adj_cr), buyback_driven: !!m.buyback_driven },
     ref_price_date: priceDate, flags,
   });

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T10:41:23.859Z",
+ "generated": "2026-12-03T11:01:03.046Z",
  "benchmark_year": 2024,
  "note": "Sector benchmarks from FY2024 large firms (SEC XBRL + SimFin prices at each fiscal year-end). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.",
  "spy_ref_date": "2024-12-31",

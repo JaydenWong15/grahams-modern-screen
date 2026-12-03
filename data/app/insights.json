@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T10:41:25.264Z",
+ "generated": "2026-12-03T11:01:04.469Z",
  "dataset": "SEC EDGAR XBRL company facts (companyfacts.zip): 123.9 million reported facts, cleaned to 116,230 company-year rows for 13,753 companies, FY2009–2026; large firms = revenue above $100m in 1971 dollars (FY2024 bar $775m).",
  "sector_names": {
   "NoDur": "Consumer non-durables",
@@ -59,7 +59,7 @@
    "id": "I5",
    "title": "The modern screen is selective",
    "question": "How many large firms does the screen rate Invest?",
-   "answer": "FY2024: Invest 0.8%, Watch 39.9%, Avoid 59.3% of large non-financial firms with prices (n=1328). Typical (median) total score 55.7.",
+   "answer": "FY2024: Invest 0.8%, Watch 49.2%, Avoid 49.9% of large non-financial firms with prices (n=1328). Typical (median) total score 60.",
    "so_what": "An Invest rating is rare (about 1 in 14), so it carries information.",
    "kind": "threshold from the data",
    "source": "data/results/scoring_results.json (P36–P37)"
@@ -68,7 +68,7 @@
    "id": "I6",
    "title": "Graham predicts safety, not growth",
    "question": "Did higher-rated firms in the past do better afterwards?",
-   "answer": "Rated on FY2014 data (criteria 1–5) and followed to FY2024: Invest firms had 10.3% loss years on average vs 69.6% for Avoid, and 1.1% failure exits vs 37%. But median real EPS growth was LOWER for Invest (4.9% a year) than for Avoid firms (7.4%, among the 265 whose growth could be measured).",
+   "answer": "Rated on FY2014 data (criteria 1–5) and followed to FY2024: Invest firms had 10.3% loss years on average vs 70.3% for Avoid, and 1.1% failure exits vs 37.5%. But median real EPS growth was LOWER for Invest (4.9% a year) than for Avoid firms (8.2%, among the 235 whose growth could be measured).",
    "so_what": "Use the screen to avoid losers and failures, not to pick the fastest growers.",
    "kind": "checked against later outcomes",
    "source": "data/results/scoring_results.json (P38)"
@@ -340,8 +340,8 @@
   "c3": 69.3,
   "c4": 69.3,
   "c5": 40,
-  "c6": 31.6,
-  "c7": 46,
-  "total": 55.7
+  "c6": 42.2,
+  "c7": 48.1,
+  "total": 60
  }
 }

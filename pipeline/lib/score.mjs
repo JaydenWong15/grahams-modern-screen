@@ -52,8 +52,7 @@ function scoreMultiple(r, evenTo0 = false) {
   if (r <= 0.5) return 100;
   if (r <= 0.75) return 80 + 20 * (0.75 - r) / 0.25;
   if (r <= 1) return 50 + 30 * (1 - r) / 0.25;
-  if (r <= 1.5) return 50 * (1.5 - r) / 0.5;
-  return 0;
+  return 50 / r;   // A7: above the sector median the score shrinks gradually (1.5× = 33, 2× = 25, 5× = 10) and never reaches 0
 }
 
 // ---- raw measures for one firm at evaluation year E ----
@@ -187,10 +186,11 @@ export const bandOf = (parts, total) => total == null ? 'Unpriced' : allPass(par
 
 // ---- scores ----
 export function score(ctx, m, b) {
-  const s = {}, flags = [];
+  const s = {}, flags = [], na = [];   // na: criteria that cannot be measured (scored 0, shown as 'not measurable')
   const sb = b.sector[m.sector] || {};
   // C1 size (log scale, Entry 5)
   const S = m.revenue, T = b.size_bar;
+  if (!(S > 0)) na.push('c1');
   s.c1 = !(S > 0) ? 0 : S >= T ? 80 + 20 * Math.log(S / T) / Math.log(b.s_max / T) : clamp(80 * Math.log(S / 1e6) / Math.log(T / 1e6), 0, 80);
   // C2
   if (m.adj_cr != null) {
@@ -204,7 +204,7 @@ export function score(ctx, m, b) {
     if (m.ltd_missing) flags.push('long-term debt not tagged (treated as 0)');
   } else if (m.eq_assets != null) {
     s.c2 = scoreHigher(m.eq_assets, sb.ea_med ?? 0.3, sb.ea_q3 ?? 0.4, sb.ea_q90 ?? 0.5); s.c2_method = m.c2_method;
-  } else { s.c2 = 0; flags.push('no balance sheet data'); }
+  } else { s.c2 = 0; na.push('c2'); flags.push('no balance sheet data'); }
   // C3
   const ok = m.c3_ok.map((v, i) => {
     if (v !== 'shock') return v;
@@ -227,24 +227,24 @@ export function score(ctx, m, b) {
   else { const a = b.c4_all || []; s.c4 = a.length && m.c4_g != null ? 80 + 20 * a.filter(v => v < m.c4_g).length / a.length : 80; }
   s.c4_detail = { dividend: m.c4.filter(v => v === 'div').length, buyback: m.c4.filter(v => v === 'bb').length, retained_well: m.c4.filter(v => v === 'ret').length, years: m.W, growth: m.c4_g ?? null };
   // C5
-  if (m.c5_avail < 5) { s.c5 = 0; flags.push('earnings record too short for growth test'); }
-  else if (!(m.c5_base > 0)) s.c5 = m.c5_end > 0 ? 40 : 0;
+  if (m.c5_avail < 5) { s.c5 = 0; na.push('c5'); flags.push('earnings record too short for growth test'); }
+  else if (!(m.c5_base > 0)) { s.c5 = m.c5_end > 0 ? 40 : 0; if (!(m.c5_end > 0)) na.push('c5'); }
   else {
     const bar = (1 / 3) / 10, g = m.c5_g;
-    s.c5 = g >= bar ? 80 + 20 * clamp((g - bar) / Math.max(1e-9, (b.g90 ?? bar * 3) - bar), 0, 1) : g > 0 ? 80 * g / bar : 0;
+    s.c5 = g >= bar ? 80 + 20 * clamp((g - bar) / Math.max(1e-9, (b.g90 ?? bar * 3) - bar), 0, 1) : g >= 0 ? 40 + 40 * g / bar : 40 * bar / (bar - g);   // A7: flat = 40, falling earnings shrink toward (never to) 0
     s.c5 *= m.c5_avail / m.c5_req;
   }
   if (m.buyback_driven) flags.push('EPS growth mostly from buybacks');
   // C6 / C7
   if (m.mcap) {
-    s.c6 = m.pe ? scoreMultiple(m.pe / sb.pe_med) : 0;
-    s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med, true) : 0;
+    s.c6 = m.pe ? scoreMultiple(m.pe / sb.pe_med) : 0; if (!m.pe || !(sb.pe_med > 0)) na.push('c6');
+    s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med, true) : 0; if (!m.pb_adj || !(sb.pb_med > 0)) na.push('c7');
     if (!m.pe) flags.push('no positive 3-year earnings (P/E undefined)');
   } else { s.c6 = null; s.c7 = null; flags.push('no price'); }
   const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);
   s.total = parts.every(v => v != null) ? mean(parts) : null;
   s.band = bandOf(parts, s.total);
   for (const [k, lab] of [['c2', 'financial condition'], ['c3', 'earnings stability'], ['c4', 'shareholder returns'], ['c5', 'earnings growth'], ['c6', 'price vs earnings'], ['c7', 'price vs assets']]) if (s[k] != null && s[k] < 50) flags.push('weak: ' + lab);
-  s.flags = flags;
+  s.flags = flags; s.na = na;
   return s;
 }

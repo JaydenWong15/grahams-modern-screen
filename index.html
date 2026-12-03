@@ -388,7 +388,7 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
 
   <div class="card glide" style="animation-delay:.08s">
     <h2>How a stock is rated</h2>
-    <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights).</p>
+    <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights). Neither end comes easily: 100 is reserved for the very best, and a weak result shrinks gradually rather than dropping to 0. A 0 appears only when a test can't be measured at all (for example, no earnings to value), and the stock page says so.</p>
       <p>The rating follows Graham's own logic: a defensive stock must pass <i>every</i> test, so one weak area can't be hidden by strength elsewhere.</p></div>
     <div class="bands">
       <div class="bi"><b>Invest</b>All seven criteria score 80 or more.</div>
@@ -426,17 +426,17 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
     <div class="crx"><h3>5 · Earnings growth</h3><div class="cols">
       <div><b>Graham</b>Earnings per share up by at least one-third over 10 years, comparing 3-year averages at the start and the end.</div>
       <div><b>Ours</b>Earnings per share after inflation (FY2012–2024), on adjusted earnings, measured with a trend line through every year instead of two endpoints. Same bar: one-third over 10 years. A flag shows when most of the growth came from buying back shares rather than from the business.</div>
-      <div><b>Score</b>80 at the bar, up to 100 for the fastest-growing 10% of large companies; below the bar in proportion; 0 with no growth. Reduced if fewer years are on record.</div></div></div>
+      <div><b>Score</b>80 at the bar, up to 100 for the fastest-growing 10% of large companies. Flat earnings = 40; falling earnings score lower the faster they fell, but never 0 (falling 3.3% a year = 20). Not measurable (0) with losses at both ends or under 5 years of history. Reduced if fewer years are on record.</div></div></div>
 
     <div class="crx"><h3>6 · Moderate price to earnings</h3><div class="cols">
       <div><b>Graham</b>Price no more than 15 times average earnings of the past 3 years.</div>
       <div><b>Ours</b>Price ÷ 3-year average adjusted earnings, rolled forward to the latest quarter. Compared with the sector's median P/E instead of a fixed 15, because fair multiples differ widely between industries. Sector medians come from FY2024 and move with the S&amp;P 500 since 31 Dec 2024.</div>
-      <div><b>Score</b>Against the sector median: half or less = 100; three-quarters = 80; equal = 50; 1.5 times or more = 0. No positive earnings = 0.</div></div></div>
+      <div><b>Score</b>Against the sector median: half or less = 100; three-quarters = 80; equal = 50; above it, 50 ÷ the multiple (1.5 times = 33, twice = 25), never 0. Not measurable (0) without positive earnings.</div></div></div>
 
     <div class="crx"><h3>7 · Moderate price to assets</h3><div class="cols">
       <div><b>Graham</b>Price no more than 1.5 times book value (or P/E × price-to-book no more than 22.5).</div>
       <div><b>Ours</b>Book value is understated for modern companies, which build value through research, software and brands that accounts expense immediately. So past R&amp;D and 30% of selling and admin costs (last 4 years, written down 20% a year) are added back as assets. Compared with the sector's median price-to-book. Graham's 22.5 product is not used.</div>
-      <div><b>Score</b>Three-quarters of the sector median = 80, rising evenly to 100 only at zero; equal to the median = 50; 1.5 times or more = 0.</div></div></div>
+      <div><b>Score</b>Three-quarters of the sector median = 80, rising evenly to 100 only at zero; equal to the median = 50; above it, 50 ÷ the multiple, never 0. Not measurable (0) if book value is zero or negative.</div></div></div>
   </div>
 
   <div class="card glide" style="animation-delay:.24s">
@@ -746,7 +746,7 @@ function renderStock(r, kind, quiet) {
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
-    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
+    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${reason ? '' : `<div class="small">${kind === 'search' && r.aiReason === undefined ? 'Writing a fuller explanation…' : 'Summary computed by code.'}</div>`}</div></div>
     ${listed && !['nightly', 'stored'].includes(kind) ? `<div class="decide" role="group" aria-label="Your decision">
@@ -864,7 +864,7 @@ async function explainSearch(r) {
 async function showNightly(ticker, msg, kind = 'nightly') {
   const s = await nightlyScore(ticker);
   if (!s) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div>`); $('backBtn').onclick = showOverview; return; }
-  const r = { ok: true, ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
+  const r = { ok: true, na: s.na || [], ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
     working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: kind === 'stored' ? 'Stored nightly score; search this stock to see the live working.' : 'Stored nightly score; search again tomorrow for the live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
   r.aiReason = null;
