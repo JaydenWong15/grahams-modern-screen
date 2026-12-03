@@ -67,6 +67,11 @@ ok(!p4.lines.some(l => l.ticker === 'KO') && p4.hidden_by_manager.includes('KO')
 // 6. Search
 ok(findTicker('nucor', tickers)[0] === 'NUE' && findTicker('nue', tickers)[0] === 'NUE', 'search finds NUE by ticker or name');
 ok(findTicker('zzzzqq', tickers).length === 0, 'unknown search returns nothing (no live search used)');
+{ const { myList } = await import('../app/engine.mjs');
+  const l = myList([{ ticker: 'NUE' }, { ticker: 'KO' }], { added: [{ ticker: 'xom', company: 'Exxon' }, { ticker: 'NUE' }], removed: ['KO'] }, { XOM: [1, 'EXXON', 'Enrgy'] });
+  ok(l.map(r => r.ticker).join() === 'NUE,XOM' && l[1].origin === 'browser' && l[1].covered && l[1].held_usd === 0, 'browser list: Sheet minus removed plus added (no duplicates), defaults applied');
+  const many = myList(Array.from({ length: 9 }, (_, i) => ({ ticker: 'S' + i })), { added: [{ ticker: 'A1' }, { ticker: 'A2' }] });
+  ok(many.length === 10, 'browser list never exceeds 10'); }
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

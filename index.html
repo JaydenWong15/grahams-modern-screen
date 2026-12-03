@@ -4,237 +4,397 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graham's modern screen</title>
-<meta name="description" content="Graham-style stock screen for the Finance Business Manager: live SEC filings and prices, scored against seven modernised Graham criteria.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%236B4F35'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23F1E7D8'%3EG%3C/text%3E%3C/svg%3E">
+<meta name="description" content="A Graham-style stock screen: live SEC filings and prices, scored on seven modernised Graham criteria.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22105%2070%20190%20190%22%20width%3D%2264%22%20height%3D%2264%22%3E%20%3Cdefs%3E%20%3CradialGradient%20id%3D%22skin%22%20cx%3D%2245%25%22%20cy%3D%2240%25%22%20r%3D%2265%25%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23E9CFB4%22%2F%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23D6B394%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23B98F6E%22%2F%3E%20%3C%2FradialGradient%3E%20%3ClinearGradient%20id%3D%22hair%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234A3424%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322170F%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22coat%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233A2C21%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E1610%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22shade%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235A3B26%22%20stop-opacity%3D%22.28%22%2F%3E%20%3C%2FlinearGradient%3E%20%3C%2Fdefs%3E%20%3Cpath%20d%3D%22M20%2C500%20C26%2C420%2070%2C388%20140%2C372%20L200%2C360%20L260%2C372%20C330%2C388%20374%2C420%20380%2C500Z%22%20fill%3D%22url(%23coat)%22%2F%3E%20%3Cpath%20d%3D%22M150%2C372%20L188%2C470%20L170%2C500%20L118%2C500%20C122%2C440%20132%2C400%20150%2C372Z%22%20fill%3D%22%232A1F17%22%2F%3E%20%3Cpath%20d%3D%22M250%2C372%20L212%2C470%20L230%2C500%20L282%2C500%20C278%2C440%20268%2C400%20250%2C372Z%22%20fill%3D%22%232A1F17%22%2F%3E%20%3Cpath%20d%3D%22M150%2C372%20L188%2C470%20M250%2C372%20L212%2C470%22%20stroke%3D%22%234E3D2F%22%20stroke-width%3D%222%22%20fill%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M170%2C388%20L200%2C500%20L230%2C388%20L218%2C383%20L200%2C430%20L182%2C383Z%22%20fill%3D%22%2346362A%22%2F%3E%20%3Cpath%20d%3D%22M168%2C352%20L200%2C404%20L232%2C352%20L222%2C346%20L200%2C372%20L178%2C346Z%22%20fill%3D%22%23F4EEE4%22%2F%3E%20%3Cpath%20d%3D%22M168%2C352%20L186%2C392%20L176%2C398%20L160%2C362Z%20M232%2C352%20L214%2C392%20L224%2C398%20L240%2C362Z%22%20fill%3D%22%23E6DED1%22%2F%3E%20%3Cpath%20d%3D%22M193%2C378%20L207%2C378%20L211%2C392%20L200%2C396%20L189%2C392Z%22%20fill%3D%22%236E2C2C%22%2F%3E%20%3Cpath%20d%3D%22M190%2C394%20L210%2C394%20L216%2C470%20L200%2C488%20L184%2C470Z%22%20fill%3D%22%237C3434%22%2F%3E%20%3Cpath%20d%3D%22M196%2C410%20L204%2C410%20M194%2C440%20L206%2C440%22%20stroke%3D%22%235E2626%22%20stroke-width%3D%222%22%2F%3E%20%3Cpath%20d%3D%22M172%2C318%20C172%2C334%20171%2C345%20168%2C352%20L200%2C372%20L232%2C352%20C229%2C345%20228%2C334%20228%2C318Z%22%20fill%3D%22%23C9A281%22%2F%3E%20%3Cpath%20d%3D%22M178%2C338%20C190%2C348%20212%2C348%20222%2C338%22%20stroke%3D%22%23A7805F%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20opacity%3D%22.6%22%2F%3E%20%3Cg%20transform%3D%22translate(-16%2C10)%20scale(1.08)%22%3E%20%3Cpath%20d%3D%22M128%2C206%20C116%2C200%20110%2C222%20116%2C240%20C120%2C254%20130%2C258%20136%2C252Z%22%20fill%3D%22%23D3AE8E%22%2F%3E%20%3Cpath%20d%3D%22M272%2C206%20C284%2C200%20290%2C222%20284%2C240%20C280%2C254%20270%2C258%20264%2C252Z%22%20fill%3D%22%23C79F7E%22%2F%3E%20%3Cpath%20d%3D%22M132%2C170%20C130%2C118%20162%2C92%20200%2C92%20C238%2C92%20270%2C118%20268%2C170%20C268%2C232%20258%2C282%20228%2C310%20C214%2C322%20186%2C322%20172%2C310%20C142%2C282%20132%2C232%20132%2C170Z%22%20fill%3D%22url(%23skin)%22%2F%3E%20%3Cpath%20d%3D%22M200%2C92%20C238%2C92%20270%2C118%20268%2C170%20C268%2C232%20258%2C282%20228%2C310%20C214%2C322%20200%2C322%20200%2C322Z%22%20fill%3D%22url(%23shade)%22%2F%3E%20%3Cpath%20d%3D%22M128%2C182%20C118%2C118%20150%2C70%20204%2C68%20C254%2C66%20284%2C104%20274%2C180%20C268%2C150%20262%2C134%20250%2C124%20C228%2C112%20198%2C112%20172%2C116%20C160%2C120%20150%2C130%20144%2C146%20C138%2C158%20134%2C170%20128%2C182Z%22%20fill%3D%22url(%23hair)%22%2F%3E%20%3Cpath%20d%3D%22M168%2C84%20C196%2C78%20230%2C80%20256%2C98%22%20stroke%3D%22%236A4D37%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20opacity%3D%22.7%22%2F%3E%20%3Cpath%20d%3D%22M160%2C96%20C190%2C90%20226%2C92%20252%2C110%22%20stroke%3D%22%236A4D37%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20opacity%3D%22.5%22%2F%3E%20%3Cpath%20d%3D%22M166%2C82%20C160%2C96%20152%2C110%20146%2C128%22%20stroke%3D%22%231A120B%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20opacity%3D%22.6%22%2F%3E%20%3Cpath%20d%3D%22M152%2C170%20C162%2C162%20178%2C160%20190%2C166%22%20stroke%3D%22%233A2819%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M210%2C166%20C222%2C160%20238%2C162%20248%2C170%22%20stroke%3D%22%233A2819%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M158%2C188%20C166%2C181%20180%2C181%20188%2C188%20C180%2C193%20166%2C193%20158%2C188Z%22%20fill%3D%22%23F6EFE6%22%2F%3E%20%3Cpath%20d%3D%22M212%2C188%20C220%2C181%20234%2C181%20242%2C188%20C234%2C193%20220%2C193%20212%2C188Z%22%20fill%3D%22%23F6EFE6%22%2F%3E%20%3Ccircle%20cx%3D%22173%22%20cy%3D%22187.5%22%20r%3D%224.6%22%20fill%3D%22%233B2A1C%22%2F%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%22187.5%22%20r%3D%224.6%22%20fill%3D%22%233B2A1C%22%2F%3E%20%3Cpath%20d%3D%22M158%2C188%20C166%2C181%20180%2C181%20188%2C188%20M212%2C188%20C220%2C181%20234%2C181%20242%2C188%22%20stroke%3D%22%234A3424%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%2F%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%232E2116%22%20stroke-width%3D%222.4%22%3E%20%3Ccircle%20cx%3D%22173%22%20cy%3D%22188%22%20r%3D%2218%22%2F%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%22188%22%20r%3D%2218%22%2F%3E%20%3Cpath%20d%3D%22M191%2C186%20C195%2C182%20205%2C182%20209%2C186%22%2F%3E%20%3Cpath%20d%3D%22M155%2C184%20L134%2C180%20M245%2C184%20L266%2C180%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M202%2C196%20C204%2C214%20208%2C230%20212%2C240%20C206%2C246%20196%2C246%20190%2C242%22%20stroke%3D%22%239C7456%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M180%2C268%20C192%2C274%20208%2C274%20220%2C268%22%20stroke%3D%22%238A5A44%22%20stroke-width%3D%222.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M186%2C278%20C196%2C282%20206%2C282%20214%2C278%22%20stroke%3D%22%23B98F6E%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20opacity%3D%22.7%22%2F%3E%20%3Cpath%20d%3D%22M146%2C236%20C152%2C270%20166%2C296%20184%2C312%22%20stroke%3D%22%23B68C6B%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20opacity%3D%22.35%22%2F%3E%20%3Cpath%20d%3D%22M254%2C236%20C248%2C270%20234%2C296%20216%2C312%22%20stroke%3D%22%239E7656%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20opacity%3D%22.4%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M276%2C430%20L304%2C424%20L300%2C436%20L280%2C440Z%22%20fill%3D%22%23E8DFD0%22%2F%3E%20%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme = localStorage.getItem('gms.theme') || 'light';</script>
 <style>
 :root{
-  --bg:#FAF6EF; --panel:#FFFFFF; --beige:#F1E7D8; --line:#E4D6C1;
-  --brown:#6B4F35; --brown-d:#4A3624; --ink:#2B2118; --muted:#7D6A56;
+  --bg:#F7F2EA; --panel:#FFFDF9; --beige:#EFE4D3; --line:#E7DCCB;
+  --brown:#6B4F35; --brown-d:#3F2E1F; --ink:#2B2118; --muted:#8A7763; --on-brown:#FFFDF9;
   --invest:#2F7A4A; --watch:#9A6416; --avoid:#B23A3A; --none:#8A8178;
-  --up:#2F7A4A; --down:#B23A3A;
+  --shadow:0 1px 2px rgba(63,46,31,.06),0 8px 24px rgba(63,46,31,.08);
+  --hero1:#F3EADC; --hero2:#E9DCC7; --portrait-op:.30;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Inter,"Segoe UI",system-ui,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#2B241E; --panel:#362D25; --beige:#43382D; --line:#4D4134;
+  --brown:#C9A77F; --brown-d:#EFE0CB; --ink:#EFE6DA; --muted:#B3A08A; --on-brown:#2B241E;
+  --invest:#6CBB88; --watch:#E0AA52; --avoid:#E8867E; --none:#A89C90;
+  --shadow:0 1px 2px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.22);
+  --hero1:#30281F; --hero2:#3C3127; --portrait-op:.26;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
-button{font:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-header{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
-.brand h1{margin:0;font:600 24px/1.1 Georgia,"Times New Roman",serif;color:var(--brown-d)}
-.brand span{color:var(--muted);font-size:13px}
-.searchwrap{position:relative;width:min(560px,100%)}
-.search{display:flex;border:1.5px solid var(--brown);border-radius:999px;overflow:hidden;background:#fff}
-.search input{flex:1;min-width:0;border:0;padding:11px 18px;font:inherit;outline:none;background:transparent}
-.search button{border:0;background:var(--brown);color:#fff;padding:0 22px;font-weight:600;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--hero1),var(--hero2));padding:56px 20px 40px;text-align:center}
+.portrait{position:absolute;right:max(2%,calc(50% - 600px));top:-10px;height:135%;opacity:var(--portrait-op);filter:sepia(.55) saturate(.7) contrast(.95);pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 42%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 60% 62% at 50% 42%,#000 35%,transparent 78%);animation:portrait 2.6s ease-out both}
+[data-theme=dark] .portrait{filter:sepia(.6) saturate(.6) brightness(.9)}
+.hero h1{position:relative;margin:0;font:600 54px/1.05 var(--serif);letter-spacing:.01em;color:var(--brown-d)}
+.hero .tag{position:relative;margin:10px 0 26px;font:italic 500 21px var(--serif);color:var(--muted)}
+.searchwrap{position:relative;margin:0 auto;width:min(580px,100%);z-index:5}
+.search{display:flex;background:var(--panel);border-radius:999px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:15px 22px;font:15px var(--sans);color:var(--ink);outline:none}
+.search button{border:0;background:var(--brown);color:var(--on-brown);border-radius:999px;margin:5px;padding:0 24px;font:600 14px var(--sans);cursor:pointer;white-space:nowrap}
 .search button:disabled{opacity:.6;cursor:wait}
-.search:focus-within{box-shadow:0 0 0 3px rgba(107,79,53,.18)}
-.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(74,54,36,.12);z-index:20;overflow:hidden;display:none}
-.sugg button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:9px 16px;text-align:left;cursor:pointer}
+.searchwrap.adding .search{border-color:var(--invest);box-shadow:0 0 0 3px rgba(47,122,74,.15),var(--shadow)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:none;text-align:left}
+.sugg button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:11px 18px;cursor:pointer}
 .sugg button:hover,.sugg button:focus{background:var(--beige);outline:none}
 .sugg small{color:var(--muted)}
-.left-count{font-size:12.5px;color:var(--muted);text-align:center}
-.left-count b{color:var(--brown-d)}
-main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;max-width:1180px;margin:20px auto;padding:0 16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.card h2{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;padding:16px 16px 10px;line-height:1.3}
-.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--beige);color:var(--brown-d);font-size:11px;letter-spacing:0;text-transform:none;font-weight:600;vertical-align:1px}
-.wl{list-style:none;margin:0;padding:0 8px 6px}
-.wl li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 8px;border-radius:9px;cursor:pointer}
-.wl li:hover,.wl li:focus{background:var(--beige);outline:none}
-.wl li.gone{opacity:.45}
-.tk{font-weight:700;letter-spacing:.02em}
-.co{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.px{text-align:right;font-variant-numeric:tabular-nums}
-.chg{font-size:12px;text-align:right;white-space:nowrap}
-.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
-.src{font-size:11.5px;color:var(--muted);padding:0 16px 14px}
-.src a{color:var(--muted)}
-.centre{display:flex;flex-direction:column;gap:20px;min-width:0}
-.hero{display:flex;gap:10px 28px;padding:0 18px 6px;align-items:baseline;flex-wrap:wrap}
-.hero .v{font:600 28px/1 Georgia,serif;color:var(--brown-d)}
-.hero .d{font-size:13px}
-.chartbox{position:relative;padding:0 8px}
-svg.chart{width:100%;height:220px;display:block}
-.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 4px 12px rgba(74,54,36,.12);display:none;white-space:nowrap}
-.action{display:flex;justify-content:center;padding:10px 16px 18px;text-align:center}
-.primary{background:var(--brown);color:#fff;border:0;border-radius:999px;padding:13px 34px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 2px 0 var(--brown-d)}
-.primary:disabled{opacity:.65;cursor:wait}
-.action small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
-.progress{font-size:13px;color:var(--muted);padding:0 18px 12px}
-.budget{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 18px 12px;font-size:13px;color:var(--muted)}
-.budget b{color:var(--ink)}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
-td{padding:10px 14px;border-bottom:1px solid #F0E7DA;font-variant-numeric:tabular-nums;vertical-align:middle}
-tbody tr{cursor:pointer}
-tbody tr:hover td,tbody tr.sel td{background:#FBF4E8}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
-.pill.Invest{background:var(--invest)} .pill.Watch{background:var(--watch)} .pill.Avoid{background:var(--avoid)} .pill.Not{background:var(--none)}
-.bar{height:6px;background:#EFE5D6;border-radius:3px;width:90px;display:inline-block;vertical-align:middle;margin-right:8px}
-.bar i{display:block;height:6px;border-radius:3px;background:var(--brown)}
-.flag{font-size:12px;color:var(--watch)}
-.warn{font-size:12.5px;color:var(--avoid)}
-.mgr{font-size:12px;color:var(--muted)}
-.issues{margin:0 18px 12px;padding:10px 14px;border-radius:10px;background:#FBF1E4;color:#7A4E12;font-size:12.5px}
-.issues ul{margin:4px 0 0;padding-left:18px}
-.detail{padding:18px}
-.detail h3{margin:0 0 2px;font:600 20px Georgia,serif;color:var(--brown-d);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.detail .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.c{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FFFDF9}
-.c .n{font-size:12px;color:var(--muted)}
-.c .s{font:600 20px Georgia,serif;color:var(--brown-d)}
-.c .w{font-size:12.5px}
-.c .f{font-size:11px;color:var(--muted);margin-top:4px}
-.flags{margin:12px 0 0;font-size:12.5px;color:var(--watch)}
-.ai{margin:14px 0;padding:12px 14px;background:var(--beige);border-radius:10px;font-size:14px}
-.ai b{color:var(--brown-d)}
-.decide{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.decide button{border:1.5px solid;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:#fff}
-.decide button[aria-pressed=true]{color:#fff!important}
-.b-i{border-color:var(--invest)!important;color:var(--invest)} .b-i[aria-pressed=true]{background:var(--invest)}
-.b-w{border-color:var(--watch)!important;color:var(--watch)} .b-w[aria-pressed=true]{background:var(--watch)}
-.b-a{border-color:var(--avoid)!important;color:var(--avoid)} .b-a[aria-pressed=true]{background:var(--avoid)}
-.alloc{margin-top:12px;padding:12px 14px;border:1px dashed var(--invest);border-radius:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.alloc input[type=range]{width:220px;max-width:100%;accent-color:var(--invest)}
-.alloc input[type=number]{width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
-.ghost{border:1.5px solid var(--brown);color:var(--brown);background:#fff;border-radius:999px;padding:6px 16px;font-weight:700;cursor:pointer}
-.empty{padding:6px 18px 18px;color:var(--muted);font-size:13.5px}
+.left{position:relative;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.toggle{position:absolute;right:20px;top:18px;border:1px solid var(--line);background:var(--panel);color:var(--brown-d);border-radius:999px;padding:6px 14px;font:500 12.5px var(--sans);box-shadow:var(--shadow);cursor:pointer;z-index:6}
+
+/* layout */
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;max-width:1200px;margin:28px auto;padding:0 20px;align-items:start}
+.card{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.glide{animation:glide .9s cubic-bezier(.2,.7,.2,1) both}
+h2{margin:0;padding:20px 22px 8px;font:600 28px var(--serif);color:var(--brown-d)}
+.muted{color:var(--muted)} .small{font-size:12.5px;color:var(--muted)}
+.up{color:var(--invest)} .down{color:var(--avoid)} .flat{color:var(--muted)}
 .err{color:var(--avoid)}
-footer{max-width:1180px;margin:10px auto 110px;padding:0 16px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* watchlist */
+.wlh{display:flex;justify-content:space-between;align-items:center;padding-right:16px}
+.add{border:1px solid var(--line);background:var(--bg);color:var(--brown-d);border-radius:999px;padding:5px 13px;font:600 13px var(--sans);cursor:pointer;transition:background .3s}
+.add:hover{background:var(--beige)} .add:disabled{opacity:.45;cursor:default}
+.wl{list-style:none;margin:0;padding:4px 10px 8px}
+.wl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .3s}
+.wl li:hover,.wl li.sel{background:var(--beige)}
+.wl li.gone{opacity:.45}
+.tk{font:600 15px var(--sans);letter-spacing:.03em}
+.co{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.r{display:flex;align-items:center}
+.px{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px}
+.chg{font-size:12px;text-align:right;white-space:nowrap}
+.x{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;margin-left:8px;padding:4px;cursor:pointer;opacity:.4;transition:opacity .3s}
+.wl li:hover .x,.x:focus{opacity:1}
+.badge{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:5px;vertical-align:2px}
+.wnote{font-size:12px;color:var(--muted);padding:0 22px 18px}
+.wnote a{color:var(--muted)}
+
+/* overview */
+.centre{display:flex;flex-direction:column;gap:24px;min-width:0}
+.pfh{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;padding-right:22px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--beige);color:var(--muted);font:500 11.5px var(--sans);vertical-align:6px}
+.ranges{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.ranges button{border:0;background:none;border-radius:999px;padding:4px 11px;font:600 12px var(--sans);color:var(--muted);cursor:pointer;transition:background .3s,color .3s}
+.ranges button[aria-pressed=true]{background:var(--brown);color:var(--on-brown)}
+.big{padding:2px 22px 0;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.big .v{font:600 44px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
+.chartbox{position:relative;padding:6px 10px 0}
+svg.chart{width:100%;height:200px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:var(--shadow);display:none;white-space:nowrap}
+.action{text-align:center;padding:8px 0 28px}
+.primary{border:0;background:var(--brown);color:var(--on-brown);border-radius:999px;padding:15px 42px;font:600 15px var(--sans);box-shadow:0 6px 18px rgba(107,79,53,.25);cursor:pointer;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.primary:hover{transform:translateY(-2px)} .primary:disabled{opacity:.65;cursor:wait;transform:none}
+.progress{padding:4px 22px 22px;color:var(--muted)}
+.summary{margin:4px 22px 16px;padding:16px 20px;border-radius:14px;background:var(--beige);font-size:14px}
+.summary .h{font:600 22px/1.2 var(--serif);color:var(--brown-d);display:block;margin-bottom:4px}
+.summary .ap{font-weight:600;margin-top:6px}
+.summary .wr{color:var(--watch);font-size:13px;margin-top:4px}
+.summary .fine{font-size:11.5px;color:var(--muted);margin-top:8px}
+.budget{display:flex;flex-wrap:wrap;gap:4px 22px;padding:0 22px 12px;font-size:13px;color:var(--muted)}
+.budget b{color:var(--ink);font-weight:600}
+.issues{margin:0 22px 12px;padding:10px 14px;border-radius:12px;background:var(--beige);color:var(--watch);font-size:12.5px}
+.issues ul{margin:4px 0 0;padding-left:18px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 22px;white-space:nowrap}
+td{white-space:nowrap;padding:14px 22px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .3s} tbody tr:hover td{background:var(--bg)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;font:600 12.5px var(--sans);color:#fff;white-space:nowrap}
+.pill.Invest{background:var(--invest)}.pill.Watch{background:var(--watch)}.pill.Avoid{background:var(--avoid)}.pill.Not{background:var(--none)}
+[data-theme=dark] .pill{color:#2B241E}
+.bar{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--beige);margin-right:10px;vertical-align:middle;overflow:hidden}
+.bar i{display:block;height:6px;background:var(--brown);border-radius:3px;animation:fill 1.6s cubic-bezier(.2,.7,.2,1) both}
+.note{font-size:12.5px;color:var(--watch);white-space:normal}
+.foot{padding:12px 22px 18px;font-size:12px;color:var(--muted)}
+
+/* stock page */
+.back{display:inline-block;margin:18px 22px 0;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0}
+.back:hover{color:var(--brown-d)}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;padding:10px 22px 4px}
+.sh .tick{font:600 13px var(--sans);color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.sh .sec{text-transform:none;letter-spacing:0;font-weight:500}
+.sh .name{font:600 46px/1.05 var(--serif);color:var(--brown-d)}
+.sh .pr{text-align:right}
+.sh .price{font:600 36px var(--serif);font-variant-numeric:lining-nums}
+.wbtn{border:1.5px solid var(--brown);color:var(--brown-d);background:transparent;border-radius:999px;padding:7px 16px;font:600 13px var(--sans);cursor:pointer;margin-top:8px;transition:background .3s}
+.wbtn:hover{background:var(--beige)}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:10px 36px;align-items:center;padding:18px 22px 10px}
+.score{font:600 120px/0.9 var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.score small{display:block;font:500 15px var(--sans);color:var(--muted);letter-spacing:0;margin-top:8px;text-align:center}
+.vw{font:700 64px/1 var(--serif);letter-spacing:.01em}
+.vw.Invest{color:var(--invest)}.vw.Watch{color:var(--watch)}.vw.Avoid{color:var(--avoid)}.vw.Not{color:var(--none)}
+.track{position:relative;height:10px;border-radius:5px;margin:20px 0 8px;background:linear-gradient(90deg,var(--avoid) 0 60%,var(--watch) 60% 80%,var(--invest) 80% 100%);opacity:.9}
+.track i{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:var(--panel);border:4px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.2);transition:left 1.6s cubic-bezier(.2,.7,.2,1)}
+.ticks{position:relative;height:16px;font-size:12px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)} .ticks span:first-child{transform:none}
+.vline{margin-top:12px;font-size:15px}
+.crit{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:16px 22px 6px}
+.c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.c .l{font-size:12px;color:var(--muted)} .c .s{font:600 32px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
+.c .w{font-size:12.5px} .c .f{font-size:11px;color:var(--muted);margin-top:4px}
+.c.weak .s{color:var(--avoid)}
+.flags{padding:4px 22px 0;font-size:12.5px;color:var(--watch)}
+.analyst{display:flex;gap:14px;margin:12px 22px;padding:16px 18px;border-radius:14px;background:var(--beige);font-size:14.5px}
+.analyst .av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--panel);border:1.5px solid var(--brown)}
+.analyst .who{font:600 17px var(--serif);color:var(--brown-d)}
+.decide{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 22px 8px}
+.decide button{border:1.5px solid;border-radius:999px;background:transparent;padding:11px 30px;font:600 14px var(--sans);cursor:pointer;transition:background .3s,color .3s}
+.b-i{color:var(--invest);border-color:var(--invest)!important}.b-w{color:var(--watch);border-color:var(--watch)!important}.b-a{color:var(--avoid);border-color:var(--avoid)!important}
+.b-i[aria-pressed=true]{background:var(--invest);color:var(--on-brown)}.b-w[aria-pressed=true]{background:var(--watch);color:var(--on-brown)}.b-a[aria-pressed=true]{background:var(--avoid);color:var(--on-brown)}
+.alloc{margin:8px 22px 0;padding:14px 16px;border:1px dashed var(--invest);border-radius:14px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.alloc input[type=range]{width:220px;max-width:100%;accent-color:var(--invest)}
+.alloc input[type=number]{width:120px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.ghost{border:1.5px solid var(--brown);color:var(--brown-d);background:transparent;border-radius:999px;padding:7px 18px;font-weight:600;cursor:pointer}
+.srcs{padding:14px 22px 22px;font-size:11.5px;color:var(--muted)}
+.loading{padding:40px 22px;color:var(--muted);font:italic 500 20px var(--serif)}
+
+footer{max-width:1200px;margin:0 auto 110px;padding:0 20px;font-size:12px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:var(--muted)}
-.fab{position:fixed;right:22px;bottom:22px;display:flex;align-items:flex-end;gap:10px;z-index:30}
-.bubble{background:#fff;border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13px;max-width:230px;box-shadow:0 4px 14px rgba(74,54,36,.12)}
-.avatar{width:66px;height:66px;border-radius:50%;background:var(--beige);border:2px solid var(--brown);overflow:hidden;box-shadow:0 4px 14px rgba(74,54,36,.25);cursor:pointer;flex:none;padding:0}
-.avatar:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
-.chat{position:fixed;right:22px;bottom:100px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100vh - 130px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(74,54,36,.2);display:none;flex-direction:column;z-index:31;overflow:hidden}
-.chat.open{display:flex}
-.chat header{flex-direction:row;justify-content:space-between;padding:12px 14px;gap:8px}
-.chat header b{font-family:Georgia,serif;color:var(--brown-d)}
+
+/* chat */
+.fab{position:fixed;right:24px;bottom:24px;width:68px;height:68px;border-radius:50%;overflow:hidden;border:2px solid var(--brown);box-shadow:var(--shadow);background:var(--beige);cursor:pointer;padding:0;z-index:30;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.fab:hover{transform:translateY(-3px)}
+.chat{position:fixed;right:24px;bottom:104px;width:min(380px,calc(100vw - 28px));height:min(560px,calc(100vh - 130px));border-radius:18px;background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--line);display:none;flex-direction:column;overflow:hidden;z-index:31}
+.chat.open{display:flex;animation:glide .5s cubic-bezier(.2,.7,.2,1)}
+.chat header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.chat header b{font:600 21px var(--serif);color:var(--brown-d)}
 .chat header button{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
-.msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.m{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
-.m.u{align-self:flex-end;background:var(--brown);color:#fff;border-bottom-right-radius:4px}
+.chat header a{font-size:12px;color:var(--muted);margin-right:8px}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--brown);color:var(--on-brown);border-bottom-right-radius:4px}
 .m.a{align-self:flex-start;background:var(--beige);border-bottom-left-radius:4px}
+.m.greet{font:italic 500 17px/1.45 var(--serif);max-width:100%}
 .m .cite{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
-.m .cite a{color:var(--brown)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
-.chips button{border:1px solid var(--line);background:#FFFDF9;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--brown-d)}
-.chatform{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
-.chatform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit}
-.chatform button{border:0;background:var(--brown);color:#fff;border-radius:999px;padding:0 16px;font-weight:600;cursor:pointer}
-.chatfoot{font-size:11px;color:var(--muted);padding:0 14px 8px;display:flex;justify-content:space-between}
-.chatfoot a{color:var(--muted)}
-dialog{border:1px solid var(--line);border-radius:14px;max-width:420px}
-dialog input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.chatform{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.chatform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font:14px var(--sans);background:var(--bg);color:var(--ink)}
+.chatform button{border:0;background:var(--brown);color:var(--on-brown);border-radius:999px;padding:0 18px;font-weight:600;cursor:pointer}
+.chatfoot{font-size:11px;color:var(--muted);padding:0 16px 10px}
+dialog{border:1px solid var(--line);border-radius:16px;max-width:440px;background:var(--panel);color:var(--ink)}
+dialog input{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+dialog ul{padding-left:18px;font-size:13.5px}
+
+@keyframes portrait{from{opacity:0;transform:scale(1.03)}}
+@keyframes glide{from{opacity:0;transform:translateY(14px)}}
+@keyframes fill{from{width:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:760px){
-  main{grid-template-columns:minmax(0,1fr)}
-  aside{order:2}
-  .bubble{display:none}
-  td,th{padding:8px 10px}
-  .bar{width:50px}
-  .hero .v{font-size:24px}
-  .co{max-width:200px}
+  .hero{padding:54px 16px 30px}.hero h1{font-size:34px}.hero .tag{font-size:18px;margin-bottom:20px}.portrait{right:-30%;height:115%}
+  .toggle{top:12px;right:12px}
+  main{grid-template-columns:minmax(0,1fr);margin-top:20px;gap:18px}
+  .wl{display:flex;overflow-x:auto;gap:8px;padding:4px 14px 10px;scroll-snap-type:x mandatory}
+  .wl li{flex:none;flex-direction:column;align-items:flex-start;background:var(--beige);scroll-snap-align:start;min-width:120px}
+  .wl li .r{width:100%;justify-content:space-between}.px{text-align:left}
+  th:nth-child(5),td:nth-child(5){display:none} td,th{padding:12px 14px}
+  .bar{width:46px}
+  .verdict{grid-template-columns:1fr;gap:6px}.score{font-size:92px}.score small{text-align:left}.vw{font-size:48px}
+  .sh .name{font-size:36px}.sh .pr{text-align:left}
+  .crit{grid-template-columns:1fr 1fr}.c .s{font-size:26px}
+  .decide button{padding:10px 20px}
+  .big .v{font-size:36px}
+  .pfh .ranges{margin-left:22px}.ranges button{padding:4px 8px}
 }
-@media (prefers-reduced-motion:no-preference){ .card{transition:box-shadow .2s} .chat.open{animation:pop .18s ease-out} @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}} }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><h1>Graham's modern screen</h1><span>Graham-style stock screen for the Finance Business Manager</span></div>
-  <div class="searchwrap">
+<section class="hero" aria-labelledby="title">
+  <svg class="portrait" viewBox="0 0 400 500" aria-hidden="true">
+  <!-- Original illustration: a young 1930s gentleman in a three-piece suit. Not traced from any photograph. -->
+  <defs>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#E9CFB4"/><stop offset=".7" stop-color="#D6B394"/><stop offset="1" stop-color="#B98F6E"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#22170F"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A2C21"/><stop offset="1" stop-color="#1E1610"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5A3B26" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <!-- shoulders and jacket -->
+  <path d="M20,500 C26,420 70,388 140,372 L200,360 L260,372 C330,388 374,420 380,500Z" fill="url(#coat)"/>
+  <!-- lapels -->
+  <path d="M150,372 L188,470 L170,500 L118,500 C122,440 132,400 150,372Z" fill="#2A1F17"/>
+  <path d="M250,372 L212,470 L230,500 L282,500 C278,440 268,400 250,372Z" fill="#2A1F17"/>
+  <path d="M150,372 L188,470 M250,372 L212,470" stroke="#4E3D2F" stroke-width="2" fill="none"/>
+  <!-- waistcoat -->
+  <path d="M170,388 L200,500 L230,388 L218,383 L200,430 L182,383Z" fill="#46362A"/>
+  <!-- shirt collar -->
+  <path d="M168,352 L200,404 L232,352 L222,346 L200,372 L178,346Z" fill="#F4EEE4"/>
+  <path d="M168,352 L186,392 L176,398 L160,362Z M232,352 L214,392 L224,398 L240,362Z" fill="#E6DED1"/>
+  <!-- tie -->
+  <path d="M193,378 L207,378 L211,392 L200,396 L189,392Z" fill="#6E2C2C"/>
+  <path d="M190,394 L210,394 L216,470 L200,488 L184,470Z" fill="#7C3434"/>
+  <path d="M196,410 L204,410 M194,440 L206,440" stroke="#5E2626" stroke-width="2"/>
+  <!-- neck -->
+  <path d="M172,318 C172,334 171,345 168,352 L200,372 L232,352 C229,345 228,334 228,318Z" fill="#C9A281"/>
+  <path d="M178,338 C190,348 212,348 222,338" stroke="#A7805F" stroke-width="2" fill="none" opacity=".6"/>
+  <g transform="translate(-16,10) scale(1.08)">
+  <!-- ears -->
+  <path d="M128,206 C116,200 110,222 116,240 C120,254 130,258 136,252Z" fill="#D3AE8E"/>
+  <path d="M272,206 C284,200 290,222 284,240 C280,254 270,258 264,252Z" fill="#C79F7E"/>
+  <!-- face -->
+  <path d="M132,170 C130,118 162,92 200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 186,322 172,310 C142,282 132,232 132,170Z" fill="url(#skin)"/>
+  <path d="M200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 200,322 200,322Z" fill="url(#shade)"/>
+  <!-- hair: neat side parting, combed back -->
+  <path d="M128,182 C118,118 150,70 204,68 C254,66 284,104 274,180 C268,150 262,134 250,124 C228,112 198,112 172,116 C160,120 150,130 144,146 C138,158 134,170 128,182Z" fill="url(#hair)"/>
+  <path d="M168,84 C196,78 230,80 256,98" stroke="#6A4D37" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="M160,96 C190,90 226,92 252,110" stroke="#6A4D37" stroke-width="1.5" fill="none" opacity=".5"/>
+  <path d="M166,82 C160,96 152,110 146,128" stroke="#1A120B" stroke-width="2" fill="none" opacity=".6"/>
+  <!-- brows -->
+  <path d="M152,170 C162,162 178,160 190,166" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M210,166 C222,160 238,162 248,170" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- eyes -->
+  <path d="M158,188 C166,181 180,181 188,188 C180,193 166,193 158,188Z" fill="#F6EFE6"/>
+  <path d="M212,188 C220,181 234,181 242,188 C234,193 220,193 212,188Z" fill="#F6EFE6"/>
+  <circle cx="173" cy="187.5" r="4.6" fill="#3B2A1C"/><circle cx="227" cy="187.5" r="4.6" fill="#3B2A1C"/>
+  <path d="M158,188 C166,181 180,181 188,188 M212,188 C220,181 234,181 242,188" stroke="#4A3424" stroke-width="1.8" fill="none"/>
+  <!-- round spectacles -->
+  <g fill="none" stroke="#2E2116" stroke-width="2.4">
+    <circle cx="173" cy="188" r="18"/><circle cx="227" cy="188" r="18"/>
+    <path d="M191,186 C195,182 205,182 209,186"/>
+    <path d="M155,184 L134,180 M245,184 L266,180"/>
+  </g>
+  <!-- nose -->
+  <path d="M202,196 C204,214 208,230 212,240 C206,246 196,246 190,242" stroke="#9C7456" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <!-- mouth: composed, faint smile -->
+  <path d="M180,268 C192,274 208,274 220,268" stroke="#8A5A44" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M186,278 C196,282 206,282 214,278" stroke="#B98F6E" stroke-width="1.6" fill="none" opacity=".7"/>
+  <!-- cheek and jaw shading -->
+  <path d="M146,236 C152,270 166,296 184,312" stroke="#B68C6B" stroke-width="3" fill="none" opacity=".35"/>
+  <path d="M254,236 C248,270 234,296 216,312" stroke="#9E7656" stroke-width="3" fill="none" opacity=".4"/>
+  </g>
+  <!-- pocket square -->
+  <path d="M276,430 L304,424 L300,436 L280,440Z" fill="#E8DFD0"/>
+</svg>
+  <button class="toggle" id="themeBtn" aria-label="Switch light or dark mode">☾ Dark</button>
+  <h1 id="title">Graham's modern screen</h1>
+  <div class="tag">Value, patiently.</div>
+  <div class="searchwrap" id="searchwrap">
     <form class="search" id="searchForm" role="search" autocomplete="off">
       <label class="sr" for="q">Search a US-listed stock</label>
-      <input id="q" placeholder="Search any US-listed stock, e.g. NUE or Nucor" aria-describedby="searchInfo" aria-controls="sugg">
+      <input id="q" placeholder="Search any US-listed stock" aria-controls="sugg">
       <button id="searchBtn" type="submit">Score live</button>
     </form>
     <div class="sugg" id="sugg" role="listbox"></div>
   </div>
-  <div class="left-count" id="searchInfo">Only <b>10 live searches a day</b> get fully live scoring (today's price and the latest SEC filings) · <span id="left">checking…</span> · other stocks show last night's score</div>
-</header>
+  <div class="left" id="left" title="Live searches use today's price and the latest SEC filings. After 10, last night's stored score is shown.">10 live searches a day</div>
+</section>
 
 <main>
-  <aside class="card" aria-labelledby="wlh">
-    <h2 id="wlh">Watchlist <span class="tag">from Google Sheet</span></h2>
-    <ul class="wl" id="wl"><li class="empty">Loading the Sheet…</li></ul>
-    <div class="src" id="wlsrc"></div>
+  <aside class="card glide" aria-labelledby="wlh">
+    <div class="wlh"><h2 id="wlh">Watchlist</h2><button class="add" id="addBtn" title="Add a stock to your watchlist">+ Add</button></div>
+    <ul class="wl" id="wl"><li class="small">Loading…</li></ul>
+    <div class="wnote" id="wnote"></div>
   </aside>
 
   <section class="centre">
-    <div class="card" aria-labelledby="pfh">
-      <h2 id="pfh">Portfolio value <span class="tag">Illustrative: sample portfolio, not real holdings</span></h2>
-      <div class="hero"><div class="v" id="pfv">$1,084,200</div><div class="d up" id="pfd">▲ $84,200 (8.4%) since 1 Jan</div><div class="d" style="color:var(--muted)" id="pfb">Quarter budget: loading…</div></div>
-      <div class="chartbox" id="chartbox"><svg class="chart" id="chart" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Illustrative portfolio value by month, January to December"></svg><div class="tip" id="tip"></div></div>
-      <div class="action"><div><button class="primary" id="actionBtn">Today's action</button><small>Scores every watchlist stock with today's prices and the latest SEC filings · does not use the 10 searches</small></div></div>
+    <div id="overview" class="centre">
+      <div class="card glide" style="animation-delay:.1s" aria-labelledby="pfh">
+        <div class="pfh"><h2 id="pfh">Portfolio <span class="chip" title="Sample portfolio for illustration, not real holdings">Illustrative</span></h2>
+          <div class="ranges" id="ranges" role="group" aria-label="Time range"></div></div>
+        <div class="big"><span class="v" id="pfv">$1,084,200</span><span id="pfd" class="up"></span><span class="small" id="pfb"></span></div>
+        <div class="chartbox" id="chartbox"><svg class="chart" id="chart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="Illustrative portfolio value"></svg><div class="tip" id="tip"></div></div>
+        <div class="action"><button class="primary" id="actionBtn" title="Scores every watchlist stock with today's prices and the latest SEC filings">Today's action</button></div>
+      </div>
+      <div class="card" id="results" hidden aria-live="polite"></div>
     </div>
-
-    <div class="card" id="results" hidden aria-live="polite"></div>
-    <div class="card" id="detail" hidden></div>
+    <div class="card" id="stock" hidden aria-live="polite"></div>
   </section>
 </main>
 
 <footer>
-  <span>AI can make mistakes; a person makes the final decision. Sheet values are fictional. Data: SEC EDGAR (public domain) · prices Alpha Vantage · CPI-U BLS · 15-year benchmarks computed from SEC XBRL (FY2010–2024).</span>
-  <span><a href="#" id="logLink">Decision log (CSV)</a> · <a href="#" id="keyLink">Use your own API key</a></span>
+  <span>AI can make mistakes; you make the final decision.</span>
+  <a href="#" id="srcLink">Sources</a><a href="#" id="logLink">Decision log</a><a href="#" id="keyLink">Own API key</a>
 </footer>
 
 <div class="chat" id="chat" role="dialog" aria-label="Ask the Analyst">
-  <header><b>The Analyst</b><span><a href="#" id="newChat" style="font-size:12px;color:var(--muted)">New conversation</a> <button id="closeChat" aria-label="Close chat">×</button></span></header>
+  <header><b>The Analyst</b><span><a href="#" id="newChat">New conversation</a><button id="closeChat" aria-label="Close chat">×</button></span></header>
   <div class="msgs" id="msgs" aria-live="polite"></div>
-  <div class="chips" id="chips"></div>
-  <form class="chatform" id="chatForm"><label class="sr" for="cq">Ask the Analyst</label><input id="cq" placeholder="Ask about a stock, the screen, or anything" autocomplete="off"><button>Ask</button></form>
-  <div class="chatfoot"><span id="aiLeft"></span><span>AI can make mistakes</span></div>
+  <form class="chatform" id="chatForm"><label class="sr" for="cq">Ask the Analyst</label><input id="cq" placeholder="Ask the Analyst…" autocomplete="off"><button>Ask</button></form>
+  <div class="chatfoot" id="aiLeft"></div>
 </div>
-<div class="fab">
-  <div class="bubble" id="bubble">Ask the Analyst: "Why is a stock at Watch?"</div>
-  <button class="avatar" id="avatar" aria-label="Ask the Analyst" title="Ask the Analyst">
-    <svg viewBox="0 0 66 66" width="62" height="62" aria-hidden="true">
-      <rect width="66" height="66" fill="#F1E7D8"/>
-      <path d="M6,66 C8,52 18,47 33,46 C48,47 58,52 60,66Z" fill="#3B2C20"/>
-      <path d="M26,47 L33,58 L40,47 L37,46 L33,49 L29,46Z" fill="#FFFFFF"/>
-      <path d="M31.5,50 L34.5,50 L35.5,53 L33,64 L30.5,53Z" fill="#7A2E2E"/>
-      <path d="M26,47 L31,58 L24,55Z M40,47 L35,58 L42,55Z" fill="#2A1F16"/>
-      <rect x="28.5" y="38" width="9" height="9" rx="3" fill="#E2BFA0"/>
-      <ellipse cx="33" cy="27" rx="11.5" ry="13.5" fill="#EBCBAE"/>
-      <ellipse cx="21.6" cy="28" rx="2" ry="3.2" fill="#E2BFA0"/><ellipse cx="44.4" cy="28" rx="2" ry="3.2" fill="#E2BFA0"/>
-      <path d="M21.5,26 C21,17 26,12.5 33,12.5 C40,12.5 45,17 44.5,26 C43.5,21 41.5,18.5 39,17.8 C36,19 30,19 27,17.8 C24.5,18.5 22.5,21 21.5,26Z" fill="#B9B2A8"/>
-      <g fill="none" stroke="#3A2B1E" stroke-width="1.2"><circle cx="28.3" cy="28" r="3.6"/><circle cx="37.7" cy="28" r="3.6"/><path d="M31.9,28 L34.1,28 M24.7,27.4 L22.3,26.8 M41.3,27.4 L43.7,26.8"/></g>
-      <circle cx="28.3" cy="28.2" r="0.9" fill="#3A2B1E"/><circle cx="37.7" cy="28.2" r="0.9" fill="#3A2B1E"/>
-      <path d="M25.6,23.4 Q28.3,22.3 31,23.4 M35,23.4 Q37.7,22.3 40.4,23.4" stroke="#8C8378" stroke-width="1" fill="none"/>
-      <path d="M33,29.5 L32,34 L34,34" stroke="#C99D7C" stroke-width="0.9" fill="none"/>
-      <path d="M29.8,36.4 Q33,38 36.2,36.4" stroke="#9A6B52" stroke-width="1" fill="none"/>
-    </svg>
-  </button>
-</div>
+<button class="fab" id="avatar" aria-label="Ask the Analyst" title="Ask the Analyst"><svg viewBox="105 70 190 190" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"> <defs> <radialGradient id="skin" cx="45%" cy="40%" r="65%"> <stop offset="0" stop-color="#E9CFB4"/><stop offset=".7" stop-color="#D6B394"/><stop offset="1" stop-color="#B98F6E"/> </radialGradient> <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#22170F"/> </linearGradient> <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#3A2C21"/><stop offset="1" stop-color="#1E1610"/> </linearGradient> <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"> <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5A3B26" stop-opacity=".28"/> </linearGradient> </defs> <path d="M20,500 C26,420 70,388 140,372 L200,360 L260,372 C330,388 374,420 380,500Z" fill="url(#coat)"/> <path d="M150,372 L188,470 L170,500 L118,500 C122,440 132,400 150,372Z" fill="#2A1F17"/> <path d="M250,372 L212,470 L230,500 L282,500 C278,440 268,400 250,372Z" fill="#2A1F17"/> <path d="M150,372 L188,470 M250,372 L212,470" stroke="#4E3D2F" stroke-width="2" fill="none"/> <path d="M170,388 L200,500 L230,388 L218,383 L200,430 L182,383Z" fill="#46362A"/> <path d="M168,352 L200,404 L232,352 L222,346 L200,372 L178,346Z" fill="#F4EEE4"/> <path d="M168,352 L186,392 L176,398 L160,362Z M232,352 L214,392 L224,398 L240,362Z" fill="#E6DED1"/> <path d="M193,378 L207,378 L211,392 L200,396 L189,392Z" fill="#6E2C2C"/> <path d="M190,394 L210,394 L216,470 L200,488 L184,470Z" fill="#7C3434"/> <path d="M196,410 L204,410 M194,440 L206,440" stroke="#5E2626" stroke-width="2"/> <path d="M172,318 C172,334 171,345 168,352 L200,372 L232,352 C229,345 228,334 228,318Z" fill="#C9A281"/> <path d="M178,338 C190,348 212,348 222,338" stroke="#A7805F" stroke-width="2" fill="none" opacity=".6"/> <g transform="translate(-16,10) scale(1.08)"> <path d="M128,206 C116,200 110,222 116,240 C120,254 130,258 136,252Z" fill="#D3AE8E"/> <path d="M272,206 C284,200 290,222 284,240 C280,254 270,258 264,252Z" fill="#C79F7E"/> <path d="M132,170 C130,118 162,92 200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 186,322 172,310 C142,282 132,232 132,170Z" fill="url(#skin)"/> <path d="M200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 200,322 200,322Z" fill="url(#shade)"/> <path d="M128,182 C118,118 150,70 204,68 C254,66 284,104 274,180 C268,150 262,134 250,124 C228,112 198,112 172,116 C160,120 150,130 144,146 C138,158 134,170 128,182Z" fill="url(#hair)"/> <path d="M168,84 C196,78 230,80 256,98" stroke="#6A4D37" stroke-width="2" fill="none" opacity=".7"/> <path d="M160,96 C190,90 226,92 252,110" stroke="#6A4D37" stroke-width="1.5" fill="none" opacity=".5"/> <path d="M166,82 C160,96 152,110 146,128" stroke="#1A120B" stroke-width="2" fill="none" opacity=".6"/> <path d="M152,170 C162,162 178,160 190,166" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/> <path d="M210,166 C222,160 238,162 248,170" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/> <path d="M158,188 C166,181 180,181 188,188 C180,193 166,193 158,188Z" fill="#F6EFE6"/> <path d="M212,188 C220,181 234,181 242,188 C234,193 220,193 212,188Z" fill="#F6EFE6"/> <circle cx="173" cy="187.5" r="4.6" fill="#3B2A1C"/><circle cx="227" cy="187.5" r="4.6" fill="#3B2A1C"/> <path d="M158,188 C166,181 180,181 188,188 M212,188 C220,181 234,181 242,188" stroke="#4A3424" stroke-width="1.8" fill="none"/> <g fill="none" stroke="#2E2116" stroke-width="2.4"> <circle cx="173" cy="188" r="18"/><circle cx="227" cy="188" r="18"/> <path d="M191,186 C195,182 205,182 209,186"/> <path d="M155,184 L134,180 M245,184 L266,180"/> </g> <path d="M202,196 C204,214 208,230 212,240 C206,246 196,246 190,242" stroke="#9C7456" stroke-width="2.2" fill="none" stroke-linecap="round"/> <path d="M180,268 C192,274 208,274 220,268" stroke="#8A5A44" stroke-width="2.6" fill="none" stroke-linecap="round"/> <path d="M186,278 C196,282 206,282 214,278" stroke="#B98F6E" stroke-width="1.6" fill="none" opacity=".7"/> <path d="M146,236 C152,270 166,296 184,312" stroke="#B68C6B" stroke-width="3" fill="none" opacity=".35"/> <path d="M254,236 C248,270 234,296 216,312" stroke="#9E7656" stroke-width="3" fill="none" opacity=".4"/> </g> <path d="M276,430 L304,424 L300,436 L280,440Z" fill="#E8DFD0"/> </svg></button>
 
+<dialog id="srcDlg"><form method="dialog">
+  <p><b>Sources</b></p>
+  <ul>
+    <li>Company filings: SEC EDGAR XBRL company facts (public domain), fetched live.</li>
+    <li>Prices: Finnhub quotes; watchlist prices fetched once a day.</li>
+    <li>Inflation: US CPI-U, Bureau of Labor Statistics.</li>
+    <li>Sector benchmarks: computed from 15 years of SEC filings (FY2010–2024).</li>
+    <li>Watchlist and budget: the analyst's Google Sheet (values fictional).</li>
+    <li>Portfolio chart: illustrative sample data.</li>
+  </ul>
+  <p style="text-align:right"><button class="ghost">Close</button></p>
+</form></dialog>
 <dialog id="keyDlg"><form method="dialog">
-  <p><b>Use your own Anthropic API key</b><br><small>Optional. Stored only in this browser and sent straight to Anthropic. Leave empty to use the shared service.</small></p>
+  <p><b>Use your own Anthropic API key</b><br><small class="muted">Optional. Stored only in this browser and sent straight to Anthropic.</small></p>
   <label class="sr" for="ownKey">API key</label><input id="ownKey" type="password" autocomplete="off" placeholder="Paste your key">
   <p style="display:flex;gap:8px;justify-content:flex-end"><button value="clear" class="ghost">Remove</button><button value="save" class="ghost">Save</button></p>
 </form></dialog>
 
 <script type="module">
-import { scoreFromFacts, readSheet, applyPolicy, findTicker, CRITERIA, fmt, SPY_REF } from './app/engine.mjs';
+import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_MAX, CRITERIA, fmt, SPY_REF } from './app/engine.mjs';
 import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
 const qs = new URLSearchParams(location.search);
+const SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub';
 const CONFIG = {
   worker: qs.get('worker') || 'https://graham-screen.jaydenwong15.workers.dev',
-  sheetWatch: qs.get('sheet') === 'sample' ? './data/sample/watchlist.csv' : 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub?gid=0&single=true&output=csv',
-  sheetBudget: qs.get('sheet') === 'sample' ? './data/sample/budget.csv' : 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSreYq0n8bn0i-79o2Z1DwxF8Y5aVIHz7cxn6edEvW-fNLPDzMWb4ZpKGp8sUndOwD3DcY_--e06zKx/pub?gid=1&single=true&output=csv',
-  model: 'claude-haiku-5-5',
+  sheetWatch: qs.get('sheet') === 'sample' ? './data/sample/watchlist.csv' : SHEET + '?gid=0&single=true&output=csv',
+  sheetBudget: qs.get('sheet') === 'sample' ? './data/sample/budget.csv' : SHEET + '?gid=1&single=true&output=csv',
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const timeOf = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 const dateOf = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const money = x => x == null ? '–' : '$' + Math.round(x).toLocaleString('en-US');
-const pill = band => `<span class="pill ${band === 'Not rated' ? 'Not' : band}">${{ Invest: '●', Watch: '◐', Avoid: '○' }[band] || '–'} ${band}</span>`;
+const bandClass = b => b === 'Not rated' ? 'Not' : b;
+const pill = band => `<span class="pill ${bandClass(band)}">${{ Invest: '●', Watch: '◐', Avoid: '○' }[band] || '–'} ${band}</span>`;
+const titleCase = s => String(s || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AVATAR = $('avatar').innerHTML;
 
-const state = { data: null, sheet: null, results: {}, policy: null, spy: null, selected: null, runAt: null, decisions: JSON.parse(localStorage.getItem('gms.decisions') || '{}'), log: JSON.parse(localStorage.getItem('gms.log') || '[]') };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const state = { data: null, sheet: null, results: {}, quotes: {}, policy: null, spy: null, selected: null, runAt: null,
+  decisions: load('gms.decisions', {}), log: load('gms.log', []), local: load('gms.mylist', { added: [], removed: [] }) };
 const saveDecisions = () => { localStorage.setItem('gms.decisions', JSON.stringify(state.decisions)); localStorage.setItem('gms.log', JSON.stringify(state.log)); };
+const saveLocal = () => localStorage.setItem('gms.mylist', JSON.stringify(state.local));
+const rows = () => state.sheet ? myList(state.sheet.rows, state.local, state.data.tickers) : [];
+const onList = t => rows().some(r => r.ticker === t);
+
+// ---------------------------------------------------------------- theme
+function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('gms.theme', t); $('themeBtn').textContent = t === 'dark' ? '☀ Light' : '☾ Dark'; if (state.range) drawChart(state.range); }
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(qs.get('theme') || document.documentElement.dataset.theme);
+
+// ---------------------------------------------------------------- smooth count-up
+function countUp(el, to, { dec = 1, prefix = '', ms = 1400 } = {}) {
+  if (!el) return;
+  const fmtN = v => prefix + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  if (reduced || to == null) { el.textContent = to == null ? '–' : fmtN(to); return; }
+  const t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
+  const step = now => { const k = Math.min(1, (now - t0) / ms); el.textContent = fmtN(to * ease(k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 
 // ---------------------------------------------------------------- Worker calls
 async function api(path) {
@@ -246,8 +406,8 @@ async function api(path) {
 const getFacts = async cik => { const { body, fetchedAt } = await api(`/sec?cik=${cik}`); return { facts: body, fetchedAt }; };
 const getQuote = async (sym, mode) => (await api(`/quote?symbol=${encodeURIComponent(sym)}&mode=${mode}`)).body;
 async function getSpy() { if (!state.spy) state.spy = await getQuote('SPY', 'spy').catch(() => null); return state.spy; }
-function showLeft(n) { state.left = n; $('left').innerHTML = `<b>${n} of 10</b> left today (resets 00:00 UTC)`; }
-async function refreshStatus() { try { const s = (await api('/status')).body; showLeft(s.searches_left); $('aiLeft').textContent = `${s.ai_left} of ${s.ai_limit} questions left this hour`; } catch { $('left').textContent = 'live service unavailable right now'; } }
+function showLeft(n) { state.left = n; $('left').textContent = `${n} of 10 live searches left today`; }
+async function refreshStatus() { try { const s = (await api('/status')).body; showLeft(s.searches_left); $('aiLeft').textContent = `${s.ai_left} of ${s.ai_limit} questions left this hour · AI can make mistakes`; } catch { $('left').textContent = 'Live service unavailable right now'; } }
 
 async function loadData() {
   const get = p => fetch(p).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
@@ -270,71 +430,101 @@ async function askAI(body) {
     r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': own, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(rest) });
   } else {
     r = await fetch(CONFIG.worker + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const left = r.headers.get('x-ai-left'); if (left !== null) $('aiLeft').textContent = left + ' of 20 questions left this hour';
+    const left = r.headers.get('x-ai-left'); if (left !== null) $('aiLeft').textContent = left + ' of 20 questions left this hour · AI can make mistakes';
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error?.message || (typeof j.error === 'string' ? j.error : 'AI service returned HTTP ' + r.status));
   return j;
 }
 
-// ---------------------------------------------------------------- Sheet + watchlist panel
+// ---------------------------------------------------------------- Sheet + watchlist
 async function readTheSheet() {
-  const bust = `${CONFIG.sheetWatch.includes('?') ? '&' : '?'}t=${Date.now()}`;
-  const [w, b] = await Promise.all([fetch(CONFIG.sheetWatch + bust).then(r => r.text()), fetch(CONFIG.sheetBudget + bust).then(r => r.text())]);
+  const bust = `&t=${Date.now()}`;
+  const [w, b] = await Promise.all([fetch(CONFIG.sheetWatch + (CONFIG.sheetWatch.includes('?') ? bust : '?' + bust.slice(1))).then(r => r.text()), fetch(CONFIG.sheetBudget + (CONFIG.sheetBudget.includes('?') ? bust : '?' + bust.slice(1))).then(r => r.text())]);
   state.sheet = readSheet(w, b, state.data.tickers);
   state.sheetAt = new Date().toISOString();
-  $('pfb').textContent = `Quarter budget ${money(state.sheet.budget)}${state.sheet.budget_source.includes('override') ? ' (rehearsal override)' : ''} · Sheet ${state.sheet.quarter}`;
+  $('pfb').textContent = `Budget ${money(state.sheet.budget)}${state.sheet.budget_source.includes('override') ? ' (rehearsal)' : ''}`;
   return state.sheet;
 }
 async function priceFor(row) {
-  if (row.price_override != null) return { close: row.price_override, date: 'Sheet', source: 'Sheet price_override (rehearsal)', override: true, fetched_at: state.sheetAt, change_pct: null };
-  return getQuote(row.ticker, 'watch');
+  if (row?.price_override != null) return { close: row.price_override, date: 'Sheet', source: 'Sheet price_override (rehearsal)', override: true, fetched_at: state.sheetAt, change_pct: null };
+  const t = row.ticker;
+  if (state.quotes[t]) return state.quotes[t];
+  const q = await getQuote(t, row.origin === 'sheet' ? 'watch' : 'mine');
+  return (state.quotes[t] = q);
+}
+function changeHtml(q) {
+  if (!q) return '';
+  if (q.override) return '<span class="flat">rehearsal</span>';
+  const c = q.change_pct; if (c == null) return '';
+  return `<span class="${c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${c > 0 ? '▲' : c < 0 ? '▼' : '■'} ${Math.abs(c).toFixed(1)}%</span>`;
+}
+function renderWatchlistShell() {
+  const list = rows(), ul = $('wl');
+  ul.innerHTML = list.map(r => `<li tabindex="0" data-t="${esc(r.ticker)}" class="${state.decisions[r.ticker]?.decision === 'Avoid' ? 'gone' : ''} ${state.selected === r.ticker ? 'sel' : ''}">
+    <div><div class="tk">${esc(r.ticker)}${r.hold ? ' <span class="note" title="Sheet note says hold">⚑</span>' : ''}${r.origin === 'browser' ? '<span class="badge" title="Added in this browser">yours</span>' : ''}</div><div class="co">${esc(titleCase(r.company))}</div></div>
+    <div class="r"><div><div class="px" id="px-${esc(r.ticker)}">${state.quotes[r.ticker] ? '$' + state.quotes[r.ticker].close.toFixed(2) : '…'}</div><div class="chg" id="ch-${esc(r.ticker)}">${changeHtml(state.quotes[r.ticker])}</div></div>
+    <button class="x" data-x="${esc(r.ticker)}" title="Remove ${esc(r.ticker)} from your watchlist" aria-label="Remove ${esc(r.ticker)}">×</button></div></li>`).join('') || '<li class="small">Your watchlist is empty. Use + Add.</li>';
+  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => openRow(li.dataset.t); li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  ul.querySelectorAll('.x').forEach(b => b.onclick = e => { e.stopPropagation(); removeStock(b.dataset.x); });
+  const edited = state.local.added.length || state.local.removed.length;
+  $('wnote').innerHTML = `${list.length} of ${WATCHLIST_MAX}${edited ? ' · <a href="#" id="resetWl">Reset to Sheet</a>' : ''}`;
+  if ($('resetWl')) $('resetWl').onclick = e => { e.preventDefault(); state.local = { added: [], removed: [] }; saveLocal(); renderWatchlist(); };
+  $('addBtn').disabled = list.length >= WATCHLIST_MAX;
+  $('addBtn').title = list.length >= WATCHLIST_MAX ? 'Watchlist is full (10). Remove one first.' : 'Add a stock to your watchlist';
 }
 async function renderWatchlist() {
-  const ul = $('wl');
-  try { await readTheSheet(); } catch (e) { ul.innerHTML = `<li class="empty err">Could not read the Sheet (${esc(e.message)}).</li>`; return; }
-  const rows = state.sheet.rows;
-  ul.innerHTML = rows.map(r => `<li tabindex="0" data-t="${esc(r.ticker)}" class="${state.decisions[r.ticker]?.decision === 'Avoid' ? 'gone' : ''}"><div><div class="tk">${esc(r.ticker)}${r.hold ? ' <span class="flag" title="note says hold">⚑</span>' : ''}</div><div class="co">${esc(r.company)}</div></div><div><div class="px" id="px-${esc(r.ticker)}">…</div><div class="chg" id="ch-${esc(r.ticker)}"></div></div></li>`).join('');
-  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => openRow(li.dataset.t); li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
-  let fetched = null, cached = 0;
-  await Promise.all(rows.map(async r => {
-    try {
-      const q = await priceFor(r); r.quote = q;
-      $('px-' + r.ticker).textContent = '$' + q.close.toFixed(2);
-      const c = q.change_pct;
-      $('ch-' + r.ticker).innerHTML = q.override ? '<span class="flat">rehearsal price</span>' : c == null ? '' : `<span class="${c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${c > 0 ? '▲' : c < 0 ? '▼' : '■'} ${Math.abs(c).toFixed(1)}%</span>`;
-      if (!q.override) { fetched = fetched && fetched > q.fetched_at ? fetched : q.fetched_at; if (q.cached) cached++; }
-    } catch (e) { $('px-' + r.ticker).innerHTML = '<span class="err" title="' + esc(e.message) + '">n/a</span>'; }
+  try { await readTheSheet(); } catch (e) { $('wl').innerHTML = `<li class="small err">Could not read the Sheet (${esc(e.message)}).</li>`; return; }
+  renderWatchlistShell();
+  await Promise.all(rows().map(async r => {
+    try { const q = await priceFor(r); $('px-' + r.ticker).textContent = '$' + q.close.toFixed(2); $('ch-' + r.ticker).innerHTML = changeHtml(q); }
+    catch (e) { const el = $('px-' + r.ticker); if (el) el.innerHTML = `<span class="err" title="${esc(e.message)}">n/a</span>`; }
   }));
-  $('wlsrc').innerHTML = `${rows.length} rows read from the Google Sheet at ${timeOf(state.sheetAt)}. Prices: Alpha Vantage, first fetched today at ${fetched ? timeOf(fetched) : '–'} and kept for the day · change vs last close.${state.sheet.issues.length ? `<br><span class="flag">⚑ ${state.sheet.issues.length} Sheet issue(s), see Today's action</span>` : ''}`;
 }
+function addStock(t) {
+  t = t.toUpperCase();
+  if (onList(t)) return;
+  if (rows().length >= WATCHLIST_MAX) return alertMsg('Your watchlist is full (10). Remove one first.');
+  state.local.removed = state.local.removed.filter(x => x !== t);
+  if (!state.sheet.rows.some(r => r.ticker === t)) state.local.added.push({ ticker: t, company: state.data.tickers[t]?.[1] || t, added_on: new Date().toISOString().slice(0, 10) });
+  saveLocal(); renderWatchlist(); refreshStockButtons();
+}
+function removeStock(t) {
+  if (state.sheet.rows.some(r => r.ticker === t)) { if (!state.local.removed.includes(t)) state.local.removed.push(t); }
+  state.local.added = state.local.added.filter(a => a.ticker !== t);
+  saveLocal(); renderWatchlistShell(); refreshStockButtons();
+  if (state.runAt) renderResults();
+}
+function alertMsg(m) { $('left').textContent = m; setTimeout(() => state.left != null && showLeft(state.left), 4000); }
+
+// "+ Add" puts the search bar into add mode: picking a stock adds it, no live search is used
+$('addBtn').onclick = () => { $('searchwrap').classList.add('adding'); $('q').placeholder = 'Type a stock to add to your watchlist'; $('searchBtn').textContent = '+ Add'; $('q').focus(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); };
+function endAddMode() { $('searchwrap').classList.remove('adding'); $('q').placeholder = 'Search any US-listed stock'; $('searchBtn').textContent = 'Score live'; }
+const adding = () => $('searchwrap').classList.contains('adding');
 
 // ---------------------------------------------------------------- Today's action
 async function todaysAction() {
   const btn = $('actionBtn'); btn.disabled = true; btn.textContent = 'Working…';
-  const box = $('results'); box.hidden = false;
+  showOverview();
+  const box = $('results'); box.hidden = false; box.classList.add('glide');
   box.innerHTML = `<h2>Today's action</h2><div class="progress" id="prog">Reading the Sheet…</div>`;
   try {
     await readTheSheet();
-    const rows = state.sheet.rows, spy = await getSpy();
-    let done = 0; const prog = () => $('prog').textContent = `Scoring ${done} of ${rows.length}: fetching each company's latest SEC filings and today's price…`;
+    const list = rows(), spy = await getSpy();
+    let done = 0; const prog = () => $('prog').textContent = `Scoring ${done} of ${list.length} with today's prices and the latest SEC filings…`;
     prog();
-    const queue = [...rows];
-    await Promise.all(Array.from({ length: 4 }, async () => {
-      for (let r; (r = queue.shift());) {
-        state.results[r.ticker] = await scoreRow(r, spy); done++; prog();
-      }
-    }));
+    const queue = [...list];
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let r; (r = queue.shift());) { state.results[r.ticker] = await scoreRow(r, spy); done++; prog(); } }));
     state.runAt = new Date().toISOString();
     state.card = null; state.cardError = null; state.cardPending = true;
     renderResults();
     explainAction();
-  } catch (e) { box.innerHTML = `<h2>Today's action</h2><div class="empty err">Something went wrong: ${esc(e.message)}. Please try again.</div>`; }
+  } catch (e) { box.innerHTML = `<h2>Today's action</h2><div class="progress err">Something went wrong: ${esc(e.message)}. Please try again.</div>`; }
   btn.disabled = false; btn.textContent = "Today's action";
 }
 async function scoreRow(r, spy) {
   const hit = state.data.tickers[r.ticker];
-  if (!hit) return { ok: false, ticker: r.ticker, name: r.company, error: 'not in the coverage list (NYSE/Nasdaq/Cboe/TXSE 10-K filers)' };
+  if (!hit) return { ok: false, ticker: r.ticker, name: r.company, error: 'Not covered: only NYSE, Nasdaq, Cboe and Texas exchange companies that file 10-K reports are rated.' };
   const [cik, name, sector] = hit;
   try {
     const [price, sec] = await Promise.all([priceFor(r), getFacts(cik)]);
@@ -344,92 +534,124 @@ async function scoreRow(r, spy) {
   } catch (e) { return { ok: false, ticker: r.ticker, name, error: e.message }; }
 }
 async function explainAction() {
-  try {
-    const out = readActionCard(await askAI(buildActionRequest(state.policy, state.results)));
-    if (out.error) state.cardError = out.error; else state.card = out.card;
-  } catch (e) { state.cardError = e.message; }
+  try { const out = readActionCard(await askAI(buildActionRequest(state.policy, state.results))); if (out.error) state.cardError = out.error; else state.card = out.card; }
+  catch (e) { state.cardError = e.message; }
   state.cardPending = false;
   renderResults();
-  if (state.selected && state.results[state.selected] && !$('detail').hidden) renderDetail(state.results[state.selected], 'watchlist', true);
+  if (state.selected && !$('stock').hidden && state.results[state.selected]) renderStock(state.results[state.selected], 'watchlist', true);
 }
 function aiCardHtml() {
-  if (state.cardPending) return '<div class="ai" style="margin:0 18px 12px"><b>The Analyst</b> is reading today\u2019s results\u2026</div>';
-  if (state.cardError) return '<div class="ai" style="margin:0 18px 12px"><b>The Analyst</b> is unavailable right now (' + esc(state.cardError) + '). The ratings and amounts below come from the policy code and stand on their own.</div>';
+  if (state.cardPending) return '<div class="summary"><span class="h">The Analyst is reading today’s results…</span></div>';
+  if (state.cardError) return `<div class="summary"><span class="h">The Analyst is unavailable just now.</span>The ratings and amounts below come from the policy code and stand on their own.<div class="fine">${esc(state.cardError)}</div></div>`;
   const c = state.card; if (!c) return '';
-  return '<div class="ai" style="margin:0 18px 12px"><b style="font:600 16px Georgia,serif">' + esc(c.headline) + '</b><br>' + esc(c.summary) + '<br><b>' + esc(c.approve) + '</b>'
-    + ((c.warnings || []).length ? '<br>' + c.warnings.slice(0, 2).map(w => '<span class="flag">\u2691 ' + esc(w) + '</span>').join('<br>') : '')
-    + '<div class="mgr" style="margin-top:6px">AI explanation of code-computed results. AI can make mistakes; you make the final decision.</div></div>';
+  return `<div class="summary"><span class="h">${esc(c.headline)}</span>${esc(c.summary)}<div class="ap">${esc(c.approve)}</div>${(c.warnings || []).slice(0, 2).map(w => `<div class="wr">⚑ ${esc(w)}</div>`).join('')}<div class="fine">AI explanation of code-computed results. You make the final decision.</div></div>`;
 }
 const aiReasonFor = t => state.card?.reasons?.find(x => String(x.ticker).toUpperCase() === t)?.reason;
+function policyNow() {
+  const sheet = { ...state.sheet, rows: rows() };
+  return state.policy = applyPolicy(sheet, state.results, Object.fromEntries(Object.entries(state.decisions).map(([t, d]) => [t, d.decision])));
+}
 function renderResults() {
-  const p = state.policy = applyPolicy(state.sheet, state.results, Object.fromEntries(Object.entries(state.decisions).map(([t, d]) => [t, d.decision])));
-  const sh = state.sheet;
-  const invested = Object.values(state.decisions).filter(d => d.decision === 'Invest').reduce((s, d) => s + (d.amount || 0), 0);
+  const p = policyNow(), sh = state.sheet;
+  const lines = p.lines.filter(l => state.results[l.ticker]);
   $('results').innerHTML = `
-    <h2>Today's action · ${dateOf(state.runAt)}, ${timeOf(state.runAt)}</h2>
-    <div class="budget"><span>Quarter budget <b>${money(p.budget)}</b> (${esc(p.budget_source)})</span><span>Suggested to invest <b>${money(p.allocated)}</b></span><span>Unallocated <b>${money(p.unallocated)}</b></span><span>Held back <b>${p.held_back}</b></span>${invested ? `<span>Approved so far <b>${money(invested)}</b></span>` : ''}
-      <span>${p.demand_exceeds_budget ? 'Demand exceeds budget: split by score, max per stock = its cap, ties to the bigger margin of safety' : 'Every eligible stock fits within its cap'}</span></div>
+    <h2>Today's action</h2>
     ${aiCardHtml()}
+    <div class="budget"><span>Budget <b>${money(p.budget)}</b></span><span>Suggested <b>${money(p.allocated)}</b></span><span>Unallocated <b>${money(p.unallocated)}</b></span>${p.held_back ? `<span>Held back <b>${p.held_back}</b></span>` : ''}</div>
     ${sh.issues.length ? `<div class="issues">⚑ Sheet checks<ul>${sh.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
-    <div class="tablewrap"><table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th><th>Suggested</th><th>Note / reason</th><th>Your call</th></tr></thead><tbody>
-    ${p.lines.map(l => `<tr data-t="${esc(l.ticker)}" tabindex="0" class="${state.selected === l.ticker ? 'sel' : ''}">
-      <td><b>${esc(l.ticker)}</b> ${esc(l.company)}</td>
+    <div class="tablewrap"><table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th><th>Amount</th><th>Note</th></tr></thead><tbody>
+    ${lines.map(l => `<tr data-t="${esc(l.ticker)}" tabindex="0">
+      <td><b>${esc(l.ticker)}</b> ${esc(titleCase(l.company))}</td>
       <td>${l.total == null ? '–' : `<span class="bar"><i style="width:${Math.max(0, Math.min(100, l.total))}%"></i></span>${l.total.toFixed(1)}`}</td>
       <td>${pill(l.band)}</td>
-      <td>${l.alloc ? money(l.alloc) : '–'}</td>
-      <td>${l.notes ? `<span class="flag">⚑ ${esc(l.notes)}</span>${l.injection ? ' <span class="warn" title="Looks like an instruction; treated as plain text">(instruction-like text ignored)</span>' : ''}` : ''}${l.band === 'Invest' && l.excluded_reason ? `<div class="mgr">${esc(l.excluded_reason)}</div>` : ''}${l.band === 'Not rated' ? `<div class="mgr">${esc(l.excluded_reason)}</div>` : ''}</td>
-      <td class="mgr">${state.decisions[l.ticker] ? esc(state.decisions[l.ticker].decision) + (state.decisions[l.ticker].amount ? ' ' + money(state.decisions[l.ticker].amount) : '') : '–'}</td></tr>`).join('')}
+      <td>${l.alloc ? money(l.alloc) : '–'}${state.decisions[l.ticker] ? `<div class="small">You: ${esc(state.decisions[l.ticker].decision)}${state.decisions[l.ticker].amount ? ' ' + money(state.decisions[l.ticker].amount) : ''}</div>` : ''}</td>
+      <td>${l.notes ? `<span class="note" title="${l.injection ? 'Looks like an instruction; treated as plain text' : 'Sheet note'}">⚑ ${esc(l.notes)}</span>` : ''}${l.band === 'Invest' && l.excluded_reason ? `<div class="small">${esc(l.excluded_reason)}</div>` : ''}</td></tr>`).join('')}
     </tbody></table></div>
-    ${p.hidden_by_manager.length ? `<div class="empty">Removed by you (Avoid): ${p.hidden_by_manager.map(esc).join(', ')} · <a href="#" id="restore">restore</a></div>` : ''}
-    <div class="empty">Click a stock to see how its score was built. Prices: Alpha Vantage (daily) or Sheet override · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) + ' (' + esc(state.spy.date) + ')' : 'n/a'} scales sector P/E and P/B vs ${SPY_REF.date}.</div>`;
-  $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openRow(tr.dataset.t, true); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
-  const rs = $('restore'); if (rs) rs.onclick = e => { e.preventDefault(); for (const t of p.hidden_by_manager) delete state.decisions[t]; saveDecisions(); renderResults(); renderWatchlist(); };
+    ${p.hidden_by_manager.length ? `<div class="foot">Avoided by you: ${p.hidden_by_manager.map(esc).join(', ')} · <a href="#" id="restore">restore</a></div>` : ''}
+    <div class="foot">${dateOf(state.runAt)}, ${timeOf(state.runAt)} · SPY ${state.spy ? '$' + state.spy.close.toFixed(2) : 'n/a'} scales sector P/E and P/B to today's market.</div>`;
+  $('results').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openRow(tr.dataset.t); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  const rs = $('restore'); if (rs) rs.onclick = e => { e.preventDefault(); for (const t of p.hidden_by_manager) delete state.decisions[t]; saveDecisions(); renderResults(); renderWatchlistShell(); };
 }
 
-// ---------------------------------------------------------------- detail view + manager decisions
-async function openRow(ticker, fromResults) {
-  state.selected = ticker;
-  if (state.results[ticker]) { renderDetail(state.results[ticker], 'watchlist'); if (fromResults) renderResults(); return; }
-  const row = state.sheet?.rows.find(r => r.ticker === ticker);
-  const d = $('detail'); d.hidden = false; d.innerHTML = `<div class="detail">Scoring ${esc(ticker)} with today's price and the latest SEC filings…</div>`;
+// ---------------------------------------------------------------- views: overview <-> stock page
+function showOverview() {
+  $('stock').hidden = true; $('overview').hidden = false; state.selected = null; renderWatchlistShell();
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+function showStockShell(html) {
+  $('overview').hidden = true; const s = $('stock'); s.hidden = false; s.classList.remove('glide'); void s.offsetWidth; s.classList.add('glide');
+  s.innerHTML = html; window.scrollTo({ top: $('stock').offsetTop - 20, behavior: reduced ? 'auto' : 'smooth' });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stock').hidden && !document.querySelector('dialog[open]')) showOverview(); });
+async function openRow(ticker) {
+  state.selected = ticker; renderWatchlistShell();
+  if (state.results[ticker]) return renderStock(state.results[ticker], 'watchlist');
+  const row = rows().find(r => r.ticker === ticker) || { ticker, origin: 'browser' };
+  showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">Reading ${esc(ticker)}'s latest filings and today's price…</div>`);
+  $('backBtn').onclick = showOverview;
   state.results[ticker] = await scoreRow(row, await getSpy());
-  renderDetail(state.results[ticker], 'watchlist');
+  if (state.selected === ticker) renderStock(state.results[ticker], 'watchlist');
 }
-function renderDetail(r, kind, quiet) {
-  const d = $('detail'); d.hidden = false;
-  if (!r.ok) { d.innerHTML = `<div class="detail"><h3>${esc(r.ticker)} · ${esc(r.name || '')}</h3><div class="sub err">${esc(r.error)}</div></div>`; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  const s = r.sources, line = state.policy?.lines.find(l => l.ticker === r.ticker);
-  const onSheet = kind === 'watchlist' && state.sheet?.rows.some(x => x.ticker === r.ticker);
-  const dec = state.decisions[r.ticker];
-  d.innerHTML = `<div class="detail">
-    <h3>${esc(r.ticker)} · ${esc(titleCase(r.name))} ${pill(r.band)} <span style="font:600 16px Georgia,serif">${r.total ?? '–'}</span></h3>
-    <div class="sub">${esc(r.sector)} sector · price ${s.price ? '$' + s.price.value.toFixed(2) + ' (' + esc(s.price.override ? 'Sheet price_override, rehearsal' : s.price.source + ', ' + s.price.date + ', fetched ' + timeOf(s.price.fetched_at)) + ')' : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through)}, balance sheet ${esc(s.sec.balance_sheet_date)}${s.sec.fetched_at ? ', fetched ' + timeOf(s.sec.fetched_at) : ''} · ${kind === 'search' ? 'live search' : kind === 'nightly' ? "last night's score" : 'watchlist'}</div>
-    <div class="crit">${CRITERIA.map(([k, label], i) => `<div class="c"><div class="n">${i + 1} · ${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
-    ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
-    <div class="ai" id="aiReason"><b>The Analyst:</b> <span id="aiText">${esc(aiReasonFor(r.ticker) || r.aiReason || codeReason(r, line))}</span>${aiReasonFor(r.ticker) || r.aiReason ? '' : ' <span class="mgr">' + (kind === 'search' && r.aiReason === undefined ? '(the Analyst is writing a fuller explanation\u2026)' : '(summary computed by code)') + '</span>'}</div>
-    ${onSheet ? `<div class="decide" role="group" aria-label="Your decision">
-      <button class="b-i" data-d="Invest" aria-pressed="${dec?.decision === 'Invest'}">Invest</button>
-      <button class="b-w" data-d="Watch" aria-pressed="${dec?.decision === 'Watch'}">Watch</button>
-      <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
-      <span class="mgr">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} on ${dateOf(dec.at)}` : 'Your call is saved in this browser and in the decision log'}</span></div>
-      <div id="allocBox"></div>`
-      : `<div class="mgr">${kind === 'nightly' ? 'Live searches are used up for today, so this is last night’s score (reference price dated ' + esc(r.ref_price_date || 'n/a') + ').' : 'Not on the watchlist Sheet: add a row to the Sheet to include it in Today’s action and the budget split.'}</div>`}
-  </div>`;
-  d.querySelectorAll('.decide button').forEach(b => b.onclick = () => decide(r, b.dataset.d));
-  if (!quiet) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-const titleCase = s => String(s || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\b(Inc|Corp|Co|Llc|Plc)\b\.?/g, m => m);
 function codeReason(r, line) {
   const weak = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 50).map(([, l]) => l.toLowerCase());
-  const strong = CRITERIA.filter(([k]) => r.scores[k] >= 80).map(([, l]) => l.toLowerCase());
-  let t = `${r.band} at ${r.total}: meets the bar on ${strong.length} of 7 criteria${weak.length ? `; weakest on ${weak.join(', ')}` : ''}.`;
-  if (line?.alloc) t += ` Suggested allocation ${money(line.alloc)} (cap ${line.cap_pct}% of budget).`;
+  const strong = CRITERIA.filter(([k]) => r.scores[k] >= 80).length;
+  let t = `Meets the bar on ${strong} of 7 criteria${weak.length ? `; weakest on ${weak.join(' and ')}` : ''}.`;
+  if (line?.alloc) t += ` Suggested ${money(line.alloc)}.`;
   else if (line?.excluded_reason && r.band === 'Invest') t += ` No budget: ${line.excluded_reason}.`;
   return t;
 }
+const VERDICT_LINE = { Invest: 'Sound business at a sensible price.', Watch: 'Worth following; the full case is not there yet.', Avoid: 'Fails too many of the tests today.', 'Not rated': 'No price, so no rating.' };
+function renderStock(r, kind, quiet) {
+  if (!r.ok) {
+    showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="sh"><div><div class="tick">${esc(r.ticker)}</div><div class="name">${esc(titleCase(r.name || r.ticker))}</div></div></div><div class="loading err">${esc(r.error)}</div>`);
+    $('backBtn').onclick = showOverview; return;
+  }
+  const s = r.sources, line = state.policy?.lines.find(l => l.ticker === r.ticker), q = state.quotes[r.ticker];
+  const listed = onList(r.ticker), dec = state.decisions[r.ticker];
+  const reason = aiReasonFor(r.ticker) || r.aiReason;
+  const html = `<button class="back" id="backBtn">← Overview</button>
+    <div class="sh"><div><div class="tick">${esc(r.ticker)} <span class="sec">· ${esc(state.data.insights?.sector_names?.[r.sector] || r.sector)}</span></div><div class="name">${esc(titleCase(r.name))}</div></div>
+      <div class="pr"><div class="price">${s.price ? '$' + s.price.value.toFixed(2) : '–'}</div><div>${q ? changeHtml(q) + (q.change != null && !q.override ? ` <span class="small">($${Math.abs(q.change).toFixed(2)}) today</span>` : '') : ''}</div>
+        <button class="wbtn" id="wlToggle">${listed ? '× Remove from watchlist' : '+ Add to watchlist'}</button></div></div>
+    <div class="verdict">
+      <div class="score"><span id="scoreNum">${r.total ?? '–'}</span><small>out of 100</small></div>
+      <div><div class="vw ${bandClass(r.band)}">${esc(r.band)}</div>
+        <div class="track" aria-hidden="true"><i id="marker" style="left:0%;border-color:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[r.band] || 'none'})"></i></div>
+        <div class="ticks"><span style="left:0">Avoid</span><span style="left:60%">Watch 60</span><span style="left:80%">Invest 80</span></div>
+        <div class="vline">${esc(VERDICT_LINE[r.band] || '')} <b>${esc(nextBand(r))}</b></div></div></div>
+    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
+    ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
+    <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${reason ? '' : `<div class="small">${kind === 'search' && r.aiReason === undefined ? 'Writing a fuller explanation…' : 'Summary computed by code.'}</div>`}</div></div>
+    ${listed && kind !== 'nightly' ? `<div class="decide" role="group" aria-label="Your decision">
+      <button class="b-i" data-d="Invest" aria-pressed="${dec?.decision === 'Invest'}">Invest</button>
+      <button class="b-w" data-d="Watch" aria-pressed="${dec?.decision === 'Watch'}">Watch</button>
+      <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
+      <span class="small">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} · ${dateOf(dec.at)}` : ''}</span></div><div id="allocBox"></div>`
+      : `<div class="decide small">${kind === 'nightly' ? `Live searches are used up today, so this is last night's stored score (reference price ${esc(r.ref_price_date || 'n/a')}).` : 'Add it to your watchlist to decide and include it in Today’s action.'}</div>`}
+    <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, ${s.price.date}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''}</div>`;
+  if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
+  $('backBtn').onclick = showOverview;
+  $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
+  $('stock').querySelectorAll('.decide button[data-d]').forEach(b => b.onclick = () => decide(r, b.dataset.d));
+  if (r.total != null) {
+    if (quiet) $('marker').style.left = Math.max(0, Math.min(100, r.total)) + '%';
+    else { countUp($('scoreNum'), r.total, { dec: 1 }); requestAnimationFrame(() => requestAnimationFrame(() => { if ($('marker')) $('marker').style.left = Math.max(0, Math.min(100, r.total)) + '%'; })); }
+  }
+}
+function nextBand(r) {
+  if (r.total == null) return '';
+  if (r.band === 'Invest') return `${(r.total - 80).toFixed(1)} points above the Invest line.`;
+  if (r.band === 'Watch') return `${(80 - r.total).toFixed(1)} points short of Invest.`;
+  return `${(60 - r.total).toFixed(1)} points short of Watch.`;
+}
+function refreshStockButtons() {
+  const b = $('wlToggle'); if (!b || !state.selected) return;
+  const r = state.results[state.selected] || state.searched;
+  if (r) renderStock(r, state.searched?.ticker === r.ticker && !onList(r.ticker) ? 'search' : 'watchlist', true);
+}
 function decide(r, decision) {
   const line = state.policy?.lines.find(l => l.ticker === r.ticker);
-  if (decision === 'Invest') return showAlloc(r, line);
+  if (decision === 'Invest') return showAlloc(r, line || policyNow().lines.find(l => l.ticker === r.ticker));
   record(r, decision, 0);
 }
 function showAlloc(r, line) {
@@ -438,11 +660,11 @@ function showAlloc(r, line) {
   const budgetLeft = Math.max(0, (state.policy?.budget ?? state.sheet.budget) - spentOther);
   const cap = line ? line.cap_usd : 0, max = Math.max(0, Math.min(cap, budgetLeft));
   const sug = Math.min(line?.alloc || 0, max);
-  box.innerHTML = `<div class="alloc"><b>Allocate to ${esc(r.ticker)}</b><span>suggested ${money(sug)} (score-weighted, cap ${line?.cap_pct ?? 25}% of budget)</span>
+  box.innerHTML = `<div class="alloc"><b>Allocate to ${esc(r.ticker)}</b><span class="small">suggested ${money(sug)} · cap ${line?.cap_pct ?? 25}% of budget</span>
     <input type="range" id="aR" min="0" max="${max}" step="1000" value="${sug}" aria-label="Amount to invest">
     <input type="number" id="aN" min="0" max="${max}" step="1000" value="${sug}" aria-label="Amount in dollars">
-    <span id="aLeft">budget left after: ${money(budgetLeft - sug)}</span>
-    <button class="ghost" id="aOk">Confirm</button>${r.band !== 'Invest' ? `<span class="warn">Note: the screen rates this ${esc(r.band)}; investing overrides the policy and is logged as your decision.</span>` : ''}</div>`;
+    <span id="aLeft" class="small">budget left after: ${money(budgetLeft - sug)}</span>
+    <button class="ghost" id="aOk">Confirm</button>${r.band !== 'Invest' ? `<span class="small err">The screen rates this ${esc(r.band)}; investing overrides the policy and is logged as your decision.</span>` : ''}</div>`;
   const R = $('aR'), N = $('aN'), sync = v => { v = Math.max(0, Math.min(max, Math.round(+v / 1000) * 1000 || 0)); R.value = N.value = v; $('aLeft').textContent = `budget left after: ${money(budgetLeft - v)}`; };
   R.oninput = () => sync(R.value); N.onchange = () => sync(N.value);
   $('aOk').onclick = () => record(r, 'Invest', +N.value);
@@ -452,49 +674,51 @@ function record(r, decision, amount) {
   state.decisions[r.ticker] = { decision, amount, at, score: r.total, band: r.band, price: r.sources.price?.value ?? null };
   state.log.push({ at, ticker: r.ticker, decision, amount, score: r.total, band: r.band, price: r.sources.price?.value ?? null, price_source: r.sources.price?.override ? 'Sheet override' : r.sources.price?.source, sec_to: r.sources.sec.earnings_through });
   saveDecisions();
-  if (decision === 'Avoid') { $('detail').hidden = true; state.selected = null; }
-  else renderDetail(r, 'watchlist');
   if (state.runAt) renderResults();
-  renderWatchlistMarks();
+  if (decision === 'Avoid') showOverview(); else renderStock(r, 'watchlist', true);
+  renderWatchlistShell();
 }
-function renderWatchlistMarks() { document.querySelectorAll('#wl li[data-t]').forEach(li => li.classList.toggle('gone', state.decisions[li.dataset.t]?.decision === 'Avoid')); }
 $('logLink').onclick = e => {
   e.preventDefault();
   const head = ['at', 'ticker', 'decision', 'amount', 'score', 'band', 'price', 'price_source', 'sec_to'];
   const csv = [head.join(','), ...state.log.map(x => head.map(h => `"${String(x[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `decision-log-${new Date().toISOString().slice(0, 10)}.csv` });
-  a.click();
+  Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `decision-log-${new Date().toISOString().slice(0, 10)}.csv` }).click();
 };
 
-// ---------------------------------------------------------------- live search
-let suggIdx = [];
+// ---------------------------------------------------------------- search (live score, or add mode)
 $('q').oninput = () => {
   const list = state.data ? findTicker($('q').value, state.data.tickers) : [];
-  suggIdx = list; const s = $('sugg');
-  s.innerHTML = list.map(t => `<button type="button" role="option" data-t="${t}"><span><b>${t}</b> ${esc(titleCase(state.data.tickers[t][1]))}</span><small>${esc(state.data.tickers[t][2])}</small></button>`).join('');
+  const s = $('sugg');
+  s.innerHTML = list.map(t => `<button type="button" role="option" data-t="${t}"><span><b>${t}</b> ${esc(titleCase(state.data.tickers[t][1]))}</span><small>${adding() ? (onList(t) ? 'on your list' : '+ add') : esc(state.data.tickers[t][2])}</small></button>`).join('');
   s.style.display = list.length ? 'block' : 'none';
-  s.querySelectorAll('button').forEach(b => b.onclick = () => { $('q').value = b.dataset.t; s.style.display = 'none'; liveSearch(b.dataset.t); });
+  s.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.t));
 };
-document.addEventListener('click', e => { if (!e.target.closest('.searchwrap')) $('sugg').style.display = 'none'; });
-$('searchForm').onsubmit = e => { e.preventDefault(); $('sugg').style.display = 'none'; const t = findTicker($('q').value, state.data.tickers)[0]; liveSearch(t, $('q').value); };
+function pick(t, raw) {
+  $('sugg').style.display = 'none';
+  if (adding()) { if (t) addStock(t); else alertMsg(`"${raw}" is not in the coverage list.`); $('q').value = ''; endAddMode(); return; }
+  $('q').value = t || raw; liveSearch(t, raw);
+}
+document.addEventListener('click', e => { if (!e.target.closest('.searchwrap') && !e.target.closest('#addBtn')) { $('sugg').style.display = 'none'; if (adding() && !$('q').value) endAddMode(); } });
+$('searchForm').onsubmit = e => { e.preventDefault(); const raw = $('q').value.trim(); if (!raw) return; pick(findTicker(raw, state.data.tickers)[0], raw); };
 async function liveSearch(ticker, raw) {
-  const d = $('detail'); d.hidden = false;
-  if (!ticker) { d.innerHTML = `<div class="detail"><div class="sub">"${esc(raw)}" is not in the coverage list (NYSE, Nasdaq, Cboe or Texas exchange companies that file 10-K reports). Foreign companies filing 20-F and OTC stocks are not rated. No search was used.</div></div>`; return; }
+  if (!ticker) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">"${esc(raw)}" is not covered: only NYSE, Nasdaq, Cboe and Texas exchange companies that file 10-K reports are rated. No search was used.</div>`); $('backBtn').onclick = showOverview; return; }
+  state.selected = ticker; renderWatchlistShell();
+  if (state.results[ticker]) return renderStock(state.results[ticker], 'watchlist');
   const [cik, name, sector] = state.data.tickers[ticker];
   if (state.left === 0) return showNightly(ticker);
   const btn = $('searchBtn'); btn.disabled = true;
-  d.innerHTML = `<div class="detail">Scoring ${esc(ticker)} live: today's price and ${esc(titleCase(name))}'s latest SEC filings…</div>`;
+  showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">Scoring ${esc(titleCase(name))} live…</div>`); $('backBtn').onclick = showOverview;
   try {
-    const price = await getQuote(ticker, 'search');
+    const price = await getQuote(ticker, 'search'); state.quotes[ticker] = price;
     const [sec, spy] = await Promise.all([getFacts(cik), getSpy()]);
     const r = scoreFromFacts(sec.facts, { cik, ticker, name, sector }, price, spy, state.data.bench);
     if (r.ok) r.sources.sec.fetched_at = sec.fetchedAt;
-    state.searched = r;
-    renderDetail(r, 'search');
+    state.searched = r; state.results[ticker] = r;
+    renderStock(r, 'search');
     if (r.ok) explainSearch(r);
   } catch (e) {
     if (e.status === 429) await showNightly(ticker, e.message);
-    else d.innerHTML = `<div class="detail"><div class="sub err">${esc(e.message)}</div></div>`;
+    else { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading err">${esc(e.message)}</div>`); $('backBtn').onclick = showOverview; }
   }
   btn.disabled = false;
 }
@@ -504,91 +728,112 @@ async function explainSearch(r) {
     const a = readAnswer(await askAI({ model: 'claude-haiku-5-5', max_tokens: 16000, output_config: { effort: 'low' }, system: sys, messages: [{ role: 'user', content: 'In two or three sentences, why is ' + r.ticker + ' rated ' + r.band + ' at ' + r.total + ' today, and what would change it?' }] }));
     r.aiReason = a.text || null;
   } catch { r.aiReason = null; }
-  if (state.searched === r && $('aiText')) renderDetail(r, 'search', true);
+  if (state.selected === r.ticker && !$('stock').hidden) renderStock(r, 'search', true);
 }
 async function showNightly(ticker, msg) {
-  const s = await nightlyScore(ticker), d = $('detail');
-  if (!s) { d.innerHTML = `<div class="detail"><div class="sub">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div></div>`; return; }
+  const s = await nightlyScore(ticker);
+  if (!s) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div>`); $('backBtn').onclick = showOverview; return; }
   const r = { ok: true, ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.scores.total, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
-    working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: 'Stored nightly score; search again tomorrow for the full live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
+    working: Object.fromEntries(CRITERIA.map(([k]) => [k, { what: 'Stored nightly score; search again tomorrow for the live working.', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
-  renderDetail(r, 'nightly');
+  r.aiReason = null;
+  renderStock(r, 'nightly');
 }
 
-// ---------------------------------------------------------------- illustrative portfolio chart (single series, hover tooltip)
-function drawChart() {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const vals = [1000000, 1012000, 1005000, 1031000, 1038000, 1024000, 1052000, 1059000, 1047000, 1071000, 1066000, 1084200];
-  const x = i => 50 + i * (740 / 11), y = v => 190 - (v - 980000) / (1110000 - 980000) * 170;
+// ---------------------------------------------------------------- illustrative portfolio chart with time ranges
+const RANGES = [['1D', 'today', 78], ['1W', 'this week', 5 * 8], ['1M', 'this month', 22], ['3M', 'in 3 months', 64], ['YTD', 'this year', 48], ['1Y', 'in 1 year', 52], ['All', 'since start', 60]];
+const END = 1084200;
+function series(code, n) {   // deterministic illustrative walk that ends at today's value
+  let seed = [...code].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const drift = { '1D': 0.00002, '1W': 0.0004, '1M': 0.0008, '3M': 0.0012, YTD: 0.0016, '1Y': 0.0018, All: 0.004 }[code];
+  const vol = { '1D': 0.0006, '1W': 0.002, '1M': 0.003, '3M': 0.005, YTD: 0.006, '1Y': 0.006, All: 0.012 }[code];
+  const v = [END]; for (let i = 1; i < n; i++) v.unshift(v[0] / (1 + drift + (rnd() - 0.5) * 2 * vol));
+  return v;
+}
+function labelFor(code, i, n) {
+  const now = new Date(), back = n - 1 - i, d = new Date(now);
+  if (code === '1D') { d.setMinutes(now.getMinutes() - back * 5); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  if (code === '1W') { d.setHours(now.getHours() - back * 3); return d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit' }); }
+  const days = { '1M': 1.4, '3M': 1.4, YTD: 7, '1Y': 7, All: 30 }[code];
+  d.setDate(now.getDate() - Math.round(back * days)); return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: code === 'All' ? '2-digit' : undefined });
+}
+function drawChart(code = 'YTD') {
+  state.range = code;
+  $('ranges').innerHTML = RANGES.map(([c]) => `<button aria-pressed="${c === code}" data-r="${c}">${c}</button>`).join('');
+  $('ranges').querySelectorAll('button').forEach(b => b.onclick = () => drawChart(b.dataset.r));
+  const [, words, n] = RANGES.find(r => r[0] === code), vals = series(code, n);
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15 || 1000;
+  const x = i => 12 + i * (776 / (n - 1)), y = v => 184 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * 170;
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
-  $('chart').innerHTML = `<g stroke="#EFE5D6" stroke-width="1">${[1000000, 1050000, 1100000].map(v => `<line x1="50" x2="790" y1="${y(v)}" y2="${y(v)}"/>`).join('')}</g>
-    <g fill="#7D6A56" font-size="11">${[1000000, 1050000, 1100000].map(v => `<text x="2" y="${y(v) + 4}">${(v / 1e6).toFixed(2)}m</text>`).join('')}${months.map((m, i) => i % 3 === 0 || i === 11 ? `<text x="${x(i) - 8}" y="212">${m}</text>` : '').join('')}</g>
-    <path d="M${pts} L${x(11)},190 L${x(0)},190Z" fill="#6B4F35" opacity=".07"/>
-    <path d="M${pts}" fill="none" stroke="#6B4F35" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    <line id="xh" y1="20" y2="190" stroke="#B9A88F" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
-    <circle cx="${x(11)}" cy="${y(vals[11])}" r="4.5" fill="#6B4F35" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
-    <rect x="40" y="0" width="760" height="200" fill="transparent" id="hit"/>`;
-  const box = $('chartbox'), tip = $('tip'), xh = $('xh');
+  const css = getComputedStyle(document.documentElement), brown = css.getPropertyValue('--brown').trim(), line = css.getPropertyValue('--line').trim();
+  const len = 2000;
+  $('chart').innerHTML = `<path d="M${pts} L${x(n - 1)},200 L${x(0)},200Z" fill="${brown}" opacity=".08"/>
+    <path d="M${pts}" fill="none" stroke="${brown}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${reduced ? '' : `stroke-dasharray="${len}" stroke-dashoffset="${len}"`}>${reduced ? '' : `<animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="1.6s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/>`}</path>
+    <line id="xh" y1="8" y2="200" stroke="${line}" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+    <rect x="0" y="0" width="800" height="200" fill="transparent" id="hit"/>`;
+  const diff = END - vals[0], pct = diff / vals[0] * 100;
+  $('pfd').className = diff >= 0 ? 'up' : 'down';
+  $('pfd').textContent = `${diff >= 0 ? '▲' : '▼'} ${money(Math.abs(diff))} (${Math.abs(pct).toFixed(1)}%) ${words}`;
+  const tip = $('tip'), xh = $('xh');
   $('hit').onmousemove = e => {
     const rect = $('chart').getBoundingClientRect(), vx = (e.clientX - rect.left) / rect.width * 800;
-    const i = Math.max(0, Math.min(11, Math.round((vx - 50) / (740 / 11))));
+    const i = Math.max(0, Math.min(n - 1, Math.round((vx - 12) / (776 / (n - 1)))));
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display = '';
-    tip.style.display = 'block'; tip.innerHTML = `<b>${months[i]}</b> ${money(vals[i])} <small style="color:var(--muted)">illustrative</small>`;
-    const px = x(i) / 800 * rect.width + 8; tip.style.left = Math.min(px, rect.width - 150) + 'px'; tip.style.top = (y(vals[i]) / 220 * rect.height - 34) + 'px';
+    tip.style.display = 'block'; tip.innerHTML = `<b>${money(vals[i])}</b> <span class="muted">${labelFor(code, i, n)}</span>`;
+    const px = x(i) / 800 * rect.width + 14; tip.style.left = Math.min(px, rect.width - 170) + 'px'; tip.style.top = Math.max(0, y(vals[i]) / 200 * rect.height - 30) + 'px';
   };
   $('hit').onmouseleave = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
 }
 
 // ---------------------------------------------------------------- chat with the Analyst
-const history = [];
-const GREETING = 'Good day. I can explain any score on this page, walk through today\u2019s budget split, answer questions about the 15 years of SEC data behind the screen, or look up the latest news.';
-function openChat() { $('chat').classList.add('open'); $('bubble').style.display = 'none'; if (!$('msgs').children.length) { addMsg('a', GREETING); chips(); } $('cq').focus(); }
+const chatHistory = [];
+const GREETING = 'Good day. Sit a moment; there is no hurry in sound investing. Patience has made more fortunes than cleverness ever did. Ask me about any company on your list, and we shall weigh the facts together, calmly.';
+function greet() { const m = addMsg('a', GREETING); m.classList.add('greet'); }
+function openChat() { $('chat').classList.add('open'); if (!$('msgs').children.length) greet(); $('cq').focus(); }
 $('avatar').onclick = () => $('chat').classList.contains('open') ? $('chat').classList.remove('open') : openChat();
 $('closeChat').onclick = () => $('chat').classList.remove('open');
-$('newChat').onclick = e => { e.preventDefault(); history.length = 0; $('msgs').innerHTML = ''; addMsg('a', GREETING); chips(); };
-function chips() {
-  const top = state.policy?.lines.find(l => l.band === 'Invest')?.ticker || state.searched?.ticker || 'NUE';
-  const list = ['What should we do today?', 'Why is ' + top + ' rated the way it is?', 'Do buybacks or dividends matter more?', 'Any big market news today?'];
-  $('chips').innerHTML = list.map(c => '<button type="button">' + esc(c) + '</button>').join('');
-  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => ask(b.textContent));
-}
+$('newChat').onclick = e => { e.preventDefault(); chatHistory.length = 0; $('msgs').innerHTML = ''; greet(); };
 $('chatForm').onsubmit = e => { e.preventDefault(); const q = $('cq').value.trim(); if (q) ask(q); };
 async function ask(q) {
-  $('cq').value = ''; $('chips').innerHTML = '';
+  $('cq').value = '';
   addMsg('u', q);
-  const wait = addMsg('a', '\u2026');
-  history.push({ role: 'user', content: q });
+  const wait = addMsg('a', '…');
+  chatHistory.push({ role: 'user', content: q });
   const focus = (q.toUpperCase().match(/\b[A-Z]{1,5}\b/g) || []).find(t => state.data?.tickers[t]) || state.selected || state.searched?.ticker;
   const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, sheetIssues: state.sheet?.issues });
   try {
-    let resp = await askAI(buildChatRequest(system, history));
-    if (resp.stop_reason === 'pause_turn') resp = await askAI(buildChatRequest(system, [...history, { role: 'assistant', content: resp.content }]));
+    let resp = await askAI(buildChatRequest(system, chatHistory));
+    if (resp.stop_reason === 'pause_turn') resp = await askAI(buildChatRequest(system, [...chatHistory, { role: 'assistant', content: resp.content }]));
     const a = readAnswer(resp);
     if (a.error) throw new Error(a.error);
     wait.textContent = a.text;
-    if (a.cites.length) { const c = document.createElement('span'); c.className = 'cite'; c.innerHTML = 'Sources: ' + a.cites.slice(0, 4).map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>').join(' \u00b7 '); wait.append(c); }
-    history.push({ role: 'assistant', content: a.text });
-    trimHistory(history);
+    if (a.cites.length) { const c = document.createElement('span'); c.className = 'cite'; c.innerHTML = 'Sources: ' + a.cites.slice(0, 4).map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>').join(' · '); wait.append(c); }
+    chatHistory.push({ role: 'assistant', content: a.text });
+    trimHistory(chatHistory);
   } catch (e) {
-    history.pop();
-    wait.textContent = /limit|429/i.test(e.message) ? e.message : 'My apologies, I could not reach my notes just now (' + e.message + '). The scores on the page still stand; please try again shortly.';
+    chatHistory.pop();
+    wait.textContent = /limit|429/i.test(e.message) ? e.message : 'My apologies, I could not reach my notes just now. The scores on the page still stand; do try again shortly.';
   }
   $('msgs').scrollTop = 1e9;
 }
 function addMsg(who, text) { const m = document.createElement('div'); m.className = 'm ' + who; m.textContent = text; $('msgs').append(m); $('msgs').scrollTop = 1e9; return m; }
 $('keyLink').onclick = e => { e.preventDefault(); $('ownKey').value = ''; $('keyDlg').showModal(); };
 $('keyDlg').onclose = () => { const v = $('keyDlg').returnValue; if (v === 'save' && $('ownKey').value.trim()) localStorage.setItem('gms.ownKey', $('ownKey').value.trim()); if (v === 'clear') localStorage.removeItem('gms.ownKey'); };
+$('srcLink').onclick = e => { e.preventDefault(); $('srcDlg').showModal(); };
 
 // ---------------------------------------------------------------- start
 $('actionBtn').onclick = todaysAction;
-drawChart();
+drawChart('YTD');
+countUp($('pfv'), END, { dec: 0, prefix: '$', ms: 1600 });
 loadData().then(async () => {
   refreshStatus(); await renderWatchlist();
-  // preview hooks for automated screenshots (?auto=action&open=NUE or ?auto=search&t=MSFT)
-  if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open'), true); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
+  // preview hooks for automated screenshots
+  if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open')); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
   if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
+  if (qs.get('auto') === 'add') { $('addBtn').click(); addStock(qs.get('t')); endAddMode(); }
   if (qs.get('chat')) { openChat(); for (const q of qs.getAll('chat')) await ask(q); }
-}).catch(e => { $('wl').innerHTML = `<li class="empty err">Could not load the stored summary (${esc(e.message)}).</li>`; });
+}).catch(e => { $('wl').innerHTML = `<li class="small err">Could not load the stored summary (${esc(e.message)}).</li>`; });
 </script>
 </body>
 </html>

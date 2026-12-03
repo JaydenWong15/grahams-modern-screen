@@ -4,6 +4,7 @@
 //   GET  /sec?cik=73309                -> SEC companyfacts JSON, fetched now with the contact User-Agent
 //   GET  /quote?symbol=NUE&mode=search -> live price; uses 1 of the 10 daily live searches
 //   GET  /quote?symbol=NUE&mode=watch  -> watchlist price: first request of the day fetches live, then cached for the day
+//   GET  /quote?symbol=XOM&mode=mine   -> a stock the visitor added in their browser: cached for the day, 60 new ones a day in total
 //   GET  /quote?symbol=SPY&mode=spy    -> SPY for market scaling, cached for the day
 //   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
 // Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, FINNHUB_KEY (prices; Alpha Vantage
@@ -12,7 +13,8 @@
 
 export const DAILY_SEARCH_LIMIT = 10;
 export const DAILY_AV_LIMIT = 24;          // Alpha Vantage free tier ~25/day; keep 1 spare
-export const DAILY_FINNHUB_LIMIT = 300;    // Finnhub free tier is 60/minute; this only bounds a runaway day
+export const DAILY_FINNHUB_LIMIT = 300;
+export const DAILY_MINE_LIMIT = 60;        // uncached prices for stocks visitors add in their own browser    // Finnhub free tier is 60/minute; this only bounds a runaway day
 const HOURLY_AI_LIMIT = 20;
 const ALLOWED_MODELS = ['claude-haiku-5-5'];
 const MAX_TOKENS = 16000;
@@ -89,6 +91,17 @@ async function quote(env, symbol, mode) {
     await env.BUDGET.put(`q:${symbol}:${today()}`, JSON.stringify(q), { expirationTtl: 2 * 86400 });
     return { status: 200, body: { ...q, cached: false } };
   }
+  if (mode === 'mine') {
+    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) return { status: 400, body: { error: 'Not a valid ticker.' } };
+    const key = `q:${symbol}:${today()}`;
+    const hit = await env.BUDGET.get(key, 'json');
+    if (hit) return { status: 200, body: { ...hit, cached: true } };
+    if (await counter(env, 'mine:' + today()) >= DAILY_MINE_LIMIT) return { status: 429, body: { error: 'Prices for added stocks are used up for today; they return after 00:00 UTC.' } };
+    const q = await priceQuote(env, symbol);
+    await bump(env, 'mine:' + today(), 2 * 86400);
+    await env.BUDGET.put(key, JSON.stringify(q), { expirationTtl: 2 * 86400 });
+    return { status: 200, body: { ...q, cached: false } };
+  }
   if (mode === 'watch' || mode === 'spy') {
     if (mode === 'spy' && symbol !== 'SPY') return { status: 400, body: { error: 'spy mode is for SPY only' } };
     if (mode === 'watch' && !(await sheetTickers(env)).has(symbol)) return { status: 403, body: { error: `${symbol} is not on the watchlist Sheet; use the search bar for other stocks.` } };
@@ -99,7 +112,7 @@ async function quote(env, symbol, mode) {
     await env.BUDGET.put(key, JSON.stringify(q), { expirationTtl: 2 * 86400 });
     return { status: 200, body: { ...q, cached: false } };
   }
-  return { status: 400, body: { error: 'mode must be search, watch or spy' } };
+  return { status: 400, body: { error: 'mode must be search, watch, mine or spy' } };
 }
 
 async function ask(env, origin, request) {

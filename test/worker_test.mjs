@@ -56,4 +56,7 @@ ok((await req('/ask', { method: 'POST', body: JSON.stringify({ model: 'claude-ha
 kv.clear(); env.FINNHUB_KEY = 'test-fh'; const avNow = calls.av;
 const fh = await (await req('/quote?symbol=NUE&mode=watch')).json();
 ok(fh.close === 161.2 && fh.change_pct === 1.0975 && fh.prev_close === 159.45 && fh.source === 'Finnhub quote' && calls.fh === 1 && calls.av === avNow, 'Finnhub used when FINNHUB_KEY is set (key in header, Alpha Vantage untouched)');
+const m1 = await req('/quote?symbol=TSLA&mode=mine'), m2 = await req('/quote?symbol=TSLA&mode=mine');
+ok(m1.status === 200 && (await m2.json()).cached && (await (await req('/status')).json()).searches_left === 10, 'browser-added stock: priced once, cached, no search used');
+ok((await req('/quote?symbol=bad!!&mode=mine')).status === 400, 'mine mode rejects an invalid ticker');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

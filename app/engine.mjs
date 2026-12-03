@@ -195,3 +195,20 @@ export function findTicker(query, tickers) {
     .slice(0, 6).map(([t]) => t);
 }
 export const fmt = { usd, pct, fix, r1 };
+
+// ---------------------------------------------------------------- browser-only watchlist edits (C36)
+// The Sheet stays the source. `local` = { added: [{ticker, company}], removed: [ticker] } from this browser.
+// Removed Sheet rows are hidden (the Sheet keeps them); added stocks get the policy defaults. Max 10.
+export const WATCHLIST_MAX = 10;
+export function myList(sheetRows, local = {}, tickers = null) {
+  const removed = new Set((local.removed || []).map(t => t.toUpperCase()));
+  const rows = sheetRows.filter(r => !removed.has(r.ticker)).map(r => ({ ...r, origin: 'sheet' }));
+  for (const a of local.added || []) {
+    const t = String(a.ticker || '').toUpperCase();
+    if (!t || removed.has(t) || rows.some(r => r.ticker === t) || rows.length >= WATCHLIST_MAX) continue;
+    rows.push({ line: null, ticker: t, company: a.company || tickers?.[t]?.[1] || t, notes: '', analyst: '', added_on: a.added_on || '',
+      held_usd: 0, max_weight_pct: null, min_score: null, price_override: null, max_weight_override: null,
+      covered: !!tickers?.[t], hold: false, injection: false, origin: 'browser' });
+  }
+  return rows.slice(0, WATCHLIST_MAX);
+}
