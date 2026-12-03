@@ -37,7 +37,7 @@ const stubFetch = async (url, init = {}) => {
   if (u.includes('finnhub.io/api/v1/stock/profile2')) {
     const s = new URL(u).searchParams.get('symbol');
     const P = { TSM: { name: 'Taiwan Semiconductor Manufacturing', country: 'TW', exchange: 'NEW YORK STOCK EXCHANGE, INC.', ipo: '1997-10-09', finnhubIndustry: 'Semiconductors', marketCapitalization: 1150000, weburl: 'https://www.tsmc.com' },
-      NEWCO: { name: 'Newco Holdings Inc', country: 'US', exchange: 'NASDAQ NMS - GLOBAL MARKET', ipo: '2026-10-15', finnhubIndustry: 'Technology', marketCapitalization: 8200 }, VOO: {} };
+      NEWCO: { name: 'Newco Holdings Inc', country: 'US', exchange: 'NASDAQ NMS - GLOBAL MARKET', ipo: '2026-10-15', finnhubIndustry: 'Technology', marketCapitalization: 8200 }, VOO: {}, NUE: { name: 'Nucor Corp', country: 'US', exchange: 'NEW YORK STOCK EXCHANGE, INC.', ipo: '1972-01-01', finnhubIndustry: 'Metals & Mining', marketCapitalization: 37000, weburl: 'https://www.nucor.com/' } };
     return Response.json(P[s] || {});
   }
   if (u.includes('finnhub.io/api/v1/quote')) { const s = new URL(u).searchParams.get('symbol'); const [p, c] = PRICES[s] || [100, 0]; return Response.json({ c: p, d: p * c / 100, dp: c, pc: p / (1 + c / 100), t: 1764633600 }); }

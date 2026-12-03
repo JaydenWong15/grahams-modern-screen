@@ -814,6 +814,7 @@ function renderStock(r, kind, quiet) {
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(r.ticker)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
+    <div id="sFacts"></div>
     <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${r.scores[k] != null && r.scores[k] < 50 ? 'weak' : ''}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${!reason && kind === 'search' && r.aiReason === undefined ? '<div class="small">Writing a fuller explanation…</div>' : ''}</div></div>
@@ -823,11 +824,12 @@ function renderStock(r, kind, quiet) {
       <button class="b-a" data-d="Avoid" aria-pressed="${dec?.decision === 'Avoid'}">Avoid</button>
       <span class="small">${dec ? `You chose ${esc(dec.decision)}${dec.amount ? ' ' + money(dec.amount) : ''} · ${dateOf(dec.at)}` : ''}</span></div><div id="allocBox"></div>`
       : `<div class="decide small">${kind === 'nightly' ? `Live searches are used up today, so this is last night's stored score (reference price ${esc(r.ref_price_date || 'n/a')}).` : kind === 'stored' ? `Stored score from the nightly refresh, at the reference price of ${esc(dateOf(r.ref_price_date) || 'n/a')}. Search ${esc(r.ticker)} above to score it live with today's price, or add it to your watchlist.` : 'Add it to your watchlist to decide and include it in Today’s action.'}</div>`}
-    <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, ${s.price.date}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''}</div>`;
+    <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, ${s.price.date}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''} · Company details: Finnhub company profile</div>`;
   if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
   $('backBtn').onclick = showOverview;
   $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
   drawStockChart(r.ticker, state.sRange, !quiet);
+  fillFacts(r.ticker);
   $('stock').querySelectorAll('.decide button[data-d]').forEach(b => b.onclick = () => decide(r, b.dataset.d));
   if (r.total != null) {
     if (quiet) $('marker').style.left = Math.max(0, Math.min(100, r.total)) + '%';
@@ -971,6 +973,22 @@ function unratedReason(sym, name, type, p) {
   if (monthsListed != null && monthsListed < 18) return ['Newly listed', `${who} listed on ${dateOf(p.ipo)}. A score needs its reports in the SEC's data: the first quarterly report (10-Q) brings a first score the next night, and each new report adds to it. Prospectus (S-1) figures generally are not in the SEC's machine-readable data, so they cannot be used. Graham also wanted many years of history, so young companies will score low on stability and growth at first.`];
   return ['No reports in our data yet', `${who} has no US annual or quarterly reports in the SEC data the screen reads yet. It will be scored automatically once they appear.`];
 }
+// Company facts tiles (Finnhub profile), shown on every stock page
+function factsHtml(p, type) {
+  const facts = [['Exchange', shortExchange(p?.exchange)], ['Based in', countryName(p?.country)], ['Listed since', p?.ipo ? dateOf(p.ipo) : null], ['Industry', p?.industry], ['Market value', bigUsd(p?.market_cap_usd)], ['Type', type || null]].filter(([, v]) => v);
+  if (!facts.length && !p?.weburl) return '';
+  return `<div class="ufacts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}${p?.weburl ? `<div><span>Website</span><b><a href="${esc(p.weburl)}" target="_blank" rel="noopener">${esc(p.weburl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></b></div>` : ''}</div>`;
+}
+async function getProfile(sym) {
+  state.profiles ||= {};
+  if (!(sym in state.profiles)) state.profiles[sym] = api('/profile?symbol=' + encodeURIComponent(sym)).then(x => x.body.found ? x.body : null).catch(() => null);
+  return state.profiles[sym];
+}
+async function fillFacts(sym) {
+  const p = await getProfile(sym), box = $('sFacts');
+  if (!box || state.selected !== sym) return;
+  box.innerHTML = factsHtml(p);
+}
 async function lookupAll(raw) {
   state.returnTo = null;
   showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">Looking up “${esc(raw)}” among all US stocks…</div>`); $('backBtn').onclick = showOverview;
@@ -1003,7 +1021,6 @@ async function showUnrated(sym, name, type) {
   const p = pr.status === 'fulfilled' && pr.value.found ? pr.value : null, q = qr.status === 'fulfilled' ? qr.value : null;
   if (q) state.quotes[sym] = q;
   const nm = p?.name || fixCaps(titleCase(name || sym)), [title, why] = unratedReason(sym, nm, type, p);
-  const facts = [['Exchange', shortExchange(p?.exchange)], ['Based in', countryName(p?.country)], ['Listed since', p?.ipo ? dateOf(p.ipo) : null], ['Industry', p?.industry], ['Market value', bigUsd(p?.market_cap_usd)], ['Type', type || null]].filter(([, v]) => v);
   showStockShell(`<button class="back" id="backBtn">← Overview</button>
     <div class="sh"><div><div class="tick">${esc(sym)}${p?.industry ? ` <span class="sec">· ${esc(p.industry)}</span>` : ''}</div><div class="name">${esc(nm)}</div></div>
       <div class="pr"><div class="price">${q ? '$' + q.close.toFixed(2) : '–'}</div><div>${q ? changeHtml(q) + ' <span class="small">today</span>' : `<span class="small">${esc(qr.reason?.message || 'No price available')}</span>`}</div></div></div>
@@ -1011,7 +1028,7 @@ async function showUnrated(sym, name, type) {
     <div class="pchart"><div class="pfh"><span id="sDiff" class="small"></span><div class="ranges" id="sRanges" role="group" aria-label="Price chart range"></div></div>
       <div class="chartbox"><svg class="chart s" id="sChart" viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="${esc(sym)} closing prices"></svg><div class="msg" id="sMsg">Loading prices…</div><div class="tip" id="sTip"></div></div>
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
-    ${facts.length ? `<div class="ufacts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}${p?.weburl ? `<div><span>Website</span><b><a href="${esc(p.weburl)}" target="_blank" rel="noopener">${esc(p.weburl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></b></div>` : ''}</div>` : ''}
+    ${factsHtml(p, type)}
     <div class="decide small">Only rated stocks can join the watchlist and Today's action. No live search was used.</div>
     <div class="srcs">Price: ${q ? esc(`${q.source}, ${q.date}`) : 'n/a'} · Company details: Finnhub company profile</div>`);
   $('backBtn').onclick = showOverview;
