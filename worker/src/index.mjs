@@ -175,6 +175,21 @@ export async function profile(env, symbol) {
   return { ...body, cached: false };
 }
 
+// Every company listed on a major US exchange (SEC's daily ticker file), so new listings are searchable the
+// day the SEC adds them. Fetched with the SEC contact once a day and kept in KV; no Finnhub, no live search.
+export async function listed(env) {
+  const key = `listed:${today()}`, hit = await env.BUDGET.get(key, 'json');
+  if (hit) return { ...hit, cached: true };
+  const r = await fetch('https://www.sec.gov/files/company_tickers_exchange.json', { headers: { 'User-Agent': env.SEC_USER_AGENT, 'Accept': 'application/json' } });
+  if (!r.ok) { const e = new Error('The SEC ticker list is unavailable right now.'); e.status = 502; throw e; }
+  const j = await r.json(), f = j.fields || ['cik', 'name', 'ticker', 'exchange'], at = k => f.indexOf(k);
+  const rows = (j.data || []).filter(d => /^(NYSE|Nasdaq|CBOE)$/i.test(d[at('exchange')] || '') && /^[A-Z][A-Z0-9.-]{0,9}$/.test(d[at('ticker')] || ''))
+    .map(d => [d[at('ticker')], d[at('name')], d[at('exchange')]]);
+  const body = { asof: today(), source: 'SEC company_tickers_exchange.json', rows };
+  await env.BUDGET.put(key, JSON.stringify(body), { expirationTtl: 2 * 86400 });
+  return { ...body, cached: false };
+}
+
 async function ask(env, origin, request) {
   if (!env.ANTHROPIC_API_KEY) return json(env, origin, { error: { message: 'The AI key has not been set up yet.' } }, 503);
   const raw = await request.text();
@@ -239,6 +254,10 @@ export default {
         const symbol = (url.searchParams.get('symbol') || '').toUpperCase();
         if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) return json(env, origin, { error: 'bad symbol' }, 400);
         try { return json(env, origin, await profile(env, symbol)); } catch (e) { return json(env, origin, { error: e.message }, e.status || 502); }
+      }
+      if (url.pathname === '/listed' && request.method === 'GET') {
+        if (!env.SEC_USER_AGENT) return json(env, origin, { error: 'The SEC contact has not been set up yet.' }, 503);
+        try { return json(env, origin, await listed(env), 200, { 'cache-control': 'public, max-age=3600' }); } catch (e) { return json(env, origin, { error: e.message }, e.status || 502); }
       }
       if (url.pathname === '/ask' && request.method === 'POST') return ask(env, origin, request);
       return json(env, origin, { error: 'Not found.' }, 404);

@@ -35,8 +35,8 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--brown);outline-offset:2px}
 
 /* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--hero1),var(--hero2));padding:34px 20px 24px;text-align:center}
-.portrait{position:absolute;right:max(2%,calc(50% - 600px));top:-10px;height:135%;opacity:var(--portrait-op);filter:sepia(.55) saturate(.7) contrast(.95);pointer-events:none;
+.hero{position:relative;overflow-x:clip;overflow-y:visible;z-index:5;background:linear-gradient(120deg,var(--hero1),var(--hero2));padding:34px 20px 24px;text-align:center}
+.portrait{position:absolute;right:max(2%,calc(50% - 600px));top:-10px;height:135%;clip-path:inset(10px 0 calc(25.93% - 10px) 0);opacity:var(--portrait-op);filter:sepia(.55) saturate(.7) contrast(.95);pointer-events:none;
   -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 42%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 60% 62% at 50% 42%,#000 35%,transparent 78%);animation:portrait 2.6s ease-out both}
 [data-theme=dark] .portrait{filter:sepia(.6) saturate(.6) brightness(.9)}
 .hero h1{position:relative;margin:0;font:600 46px/1.05 var(--serif);letter-spacing:.01em;color:var(--brown-d)}
@@ -56,7 +56,9 @@ a{color:inherit}
 .unrated p{margin:8px 0 0;line-height:1.55}
 .urbadge{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);color:var(--brown-d)}
 .urbadge span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--none);color:var(--panel);font:700 17px var(--sans)}
-.biz{padding:12px 22px 0;font-size:15px;line-height:1.55;color:var(--ink);min-height:1.55em}
+.biz{margin:14px 22px 0;background:var(--beige);border-radius:12px;padding:12px 16px}.biz:empty{display:none}
+.biz span.bizt{display:block;font:500 11.5px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.biz p{margin:0;font:500 15px/1.55 var(--sans);color:var(--ink)}
 .bizsrc{font-size:12px;color:var(--muted);margin-left:4px}.bizsrc a{color:inherit}
 .ufacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:14px 22px 4px}
 .ufacts div{background:var(--beige);border-radius:12px;padding:10px 12px}
@@ -548,7 +550,7 @@ import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_M
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
 const weakHtml = sc => { const w = weakest(sc); return w ? `<div class="weak-note${w.v < 80 ? ' lo' : ''}">weakest: ${esc(w.label)} ${Math.round(w.v)}</div>` : ''; };
-import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus } from './app/analyst.mjs';
+import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
 const qs = new URLSearchParams(location.search);
@@ -897,14 +899,25 @@ $('logLink').onclick = e => {
 };
 
 // ---------------------------------------------------------------- search (live score, or add mode)
+// All major-exchange US listings (SEC daily file via the Worker): new listings show up in search, marked "Not rated yet"
+function loadListed() { return state.listedP ??= api('/listed').then(x => (state.listed = x.body.rows)).catch(() => (state.listed = [])); }
+function findListed(raw) {
+  if (!state.listed?.length || raw.length < 2) return [];
+  const up = raw.toUpperCase(), lo = raw.toLowerCase(), rated = state.data.tickers, hits = [];
+  for (const r of state.listed) if (!rated[r[0]] && (r[0] === up || (raw.length >= 2 && r[0].startsWith(up)) || (raw.length >= 3 && r[1].toLowerCase().includes(lo)))) hits.push(r);
+  return hits.sort((a, b) => (b[0] === up) - (a[0] === up) || a[0].length - b[0].length).slice(0, 4);
+}
 $('q').oninput = () => {
   const list = state.data ? findTicker($('q').value, state.data.tickers) : [];
   const s = $('sugg');
+  if (!adding() && !state.listed) loadListed().then(() => { if ($('q').value.trim()) $('q').oninput(); });
   s.innerHTML = list.map(t => `<button type="button" role="option" data-t="${t}"><span><b>${t}</b> ${esc(titleCase(state.data.tickers[t][1]))}</span><small>${adding() ? (onList(t) ? 'on your list' : '+ add') : esc(state.data.tickers[t][2])}</small></button>`).join('');
   const raw = $('q').value.trim();
-  if (!adding() && raw.length >= 2 && /^[A-Za-z0-9][A-Za-z0-9 .&',-]{0,39}$/.test(raw)) s.insertAdjacentHTML('beforeend', `<button type="button" role="option" class="all" data-all="1"><span>Not here? Look up “${esc(raw)}” among all US stocks</span><small>no search used</small></button>`);
+  const extra = adding() ? [] : findListed(raw);
+  s.insertAdjacentHTML('beforeend', extra.map(r => `<button type="button" role="option" data-u="${esc(r[0])}" data-n="${esc(r[1])}"><span><b>${esc(r[0])}</b> ${esc(fixCaps(titleCase(r[1])))}</span><small>Not rated yet · ${esc(r[2])}</small></button>`).join(''));
+  if (!s.children.length && !adding() && raw.length >= 2 && /^[A-Za-z0-9][A-Za-z0-9 .&',-]{0,39}$/.test(raw)) s.insertAdjacentHTML('beforeend', `<button type="button" role="option" class="all" data-all="1"><span>Not here? Look up “${esc(raw)}” among all US stocks</span><small>no search used</small></button>`);
   s.style.display = s.children.length ? 'block' : 'none';
-  s.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.all ? ($('sugg').style.display = 'none', lookupAll(raw)) : pick(b.dataset.t));
+  s.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.all ? ($('sugg').style.display = 'none', lookupAll(raw)) : b.dataset.u ? ($('sugg').style.display = 'none', $('q').value = b.dataset.u, showUnrated(b.dataset.u, b.dataset.n, null)) : pick(b.dataset.t));
 };
 function pick(t, raw) {
   $('sugg').style.display = 'none';
@@ -915,7 +928,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.searchwrap') &
 $('searchForm').onsubmit = e => { e.preventDefault(); const raw = $('q').value.trim(); if (!raw) return; pick(findTicker(raw, state.data.tickers)[0], raw); };
 async function liveSearch(ticker, raw) {
   state.returnTo = null;
-  if (!ticker) return lookupAll(raw);
+  if (!ticker) { const L = state.listed?.find(r => r[0] === String(raw || '').trim().toUpperCase()); return L ? showUnrated(L[0], L[1], null) : lookupAll(raw); }
   state.selected = ticker; renderWatchlistShell();
   if (state.results[ticker]) return renderStock(state.results[ticker], 'watchlist');
   const [cik, name, sector] = state.data.tickers[ticker];
@@ -1030,7 +1043,7 @@ async function fillBusiness(sym, name, industry) {
   const box = $('sBiz'); if (!box) return;
   const b = await businessLine(sym, name, industry);
   if (!$('sBiz') || state.selected !== sym) return;
-  $('sBiz').innerHTML = b ? `${esc(b.text)} <span class="bizsrc">${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">Wikipedia</a>` : 'no Wikipedia summary found'}</span>` : '';
+  $('sBiz').innerHTML = b ? `<span class="bizt">Business overview</span><p>${esc(b.text)} <span class="bizsrc">${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">Wikipedia</a>` : 'no Wikipedia summary found'}</span></p>` : '';
 }
 
 // Company facts tiles (Finnhub profile), shown on every stock page
@@ -1214,8 +1227,10 @@ async function ask(q) {
   addMsg('u', q);
   const wait = addMsg('a', '…');
   const focus = detectFocus(q, chatHistory, state.data?.tickers || {}, state.selected || state.searched?.ticker);
+  const focusStored = focus && !state.results?.[focus] && state.searched?.ticker !== focus ? storedBlock(focus, await nightlyScore(focus).catch(() => null)) : null;
+  const unrated = unratedMentions(q, state.data?.tickers || {});
   chatHistory.push({ role: 'user', content: q });
-  const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, sheetIssues: state.sheet?.issues });
+  const system = buildChatSystem({ insights: state.data.insights, policy: state.policy, results: state.results, searched: state.searched, focus, focusStored, unrated, sheetIssues: state.sheet?.issues });
   try {
     let resp = await askAI(buildChatRequest(system, chatHistory));
     if (resp.stop_reason === 'pause_turn') resp = await askAI(buildChatRequest(system, [...chatHistory, { role: 'assistant', content: resp.content }]));
@@ -1310,6 +1325,7 @@ loadData().then(async () => {
   if (qs.get('stored')) { await renderTop10(); openStored(qs.get('stored')); }
   // preview hooks for automated screenshots
   if (qs.get('lookup')) await lookupAll(qs.get('lookup'));
+  if (qs.get('type')) { $('q').value = qs.get('type'); await loadListed(); $('q').oninput(); }
   if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open')); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
   if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
   if (qs.get('auto') === 'add') { $('addBtn').click(); addStock(qs.get('t')); endAddMode(); }

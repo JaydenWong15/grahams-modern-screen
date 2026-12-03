@@ -17,6 +17,7 @@ fs.mkdirSync(path.join(ROOT, 'data/test'), { recursive: true });
 // Stubbed upstreams for the Worker under test (only inside this local process).
 const stubFetch = async (url, init = {}) => {
   const u = String(url);
+  if (u.includes('company_tickers_exchange')) return Response.json({ fields: ['cik', 'name', 'ticker', 'exchange'], data: [[1, 'NEWCO HOLDINGS INC', 'NEWCO', 'Nasdaq'], [2, 'CoreWeave, Inc.', 'CRWV', 'Nasdaq'], [3, 'Some Otc Co', 'SOTC', 'OTC']] });   // STUB SEC ticker list
   if (u.includes('data.sec.gov')) { const e = byName.get(u.match(/(CIK\d{10}\.json)/)[1]); return e ? new Response(zip.readEntry(e)) : new Response('{}', { status: 404 }); }
   if (u.includes('alphavantage')) {
     const s = new URL(u).searchParams.get('symbol'); const [p, c] = PRICES[s] || [100, 0];

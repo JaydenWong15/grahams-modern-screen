@@ -68,4 +68,12 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
   ok(req.messages.length === 3 && req.messages[0].content.includes('headline news') && req.web_search, 'the earlier "headline news" question is sent with the follow-up, web search on');
   ok(/how about AAPL\?.*headline news/s.test(req.system), 'system prompt tells the AI a "how about X?" follow-up repeats the previous question'); }
 
+// H15: "should i buy nvda now or later" → NVDA's stored nightly rating reaches the AI; unrated tickers are named as such
+{ const { detectFocus: df, storedBlock: sb, unratedMentions: um } = await import('../app/analyst.mjs');
+  const scores = J('data/app/scores.json').stocks, nv = scores.find(s => s.tickers.includes('NVDA'));
+  ok(df('should i buy nvda now or later', [], tickers, null) === 'NVDA' && df('is it a good time to sell all my shares', [], tickers, null) === null, 'lower-case "nvda" is found; English words that are also tickers ("it", "all", "now") are not');
+  const blk = sb('NVDA', nv), sys = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null, focus: 'NVDA', focusStored: blk, unrated: um('Is ANT a buy?', tickers) });
+  ok(blk.rating === nv.band && sys.includes('"asked_about_stock"') && sys.includes(`NVDA (${nv.name})`), `NVDA's stored rating (${nv.band}) is in the chat data, no live search needed`);
+  ok(sys.includes('ANT: not among the screen') && /never tell the manager to spend a live search/.test(sys), 'ANT is named as not rated (open it from the search box), and the AI is told not to send people to live searches for ratings'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

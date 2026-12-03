@@ -100,4 +100,11 @@ ok(hm.kind === 'max' && hm.points.length === 2 && calls.td.at(-1).u.includes('in
   ok((await req('/lookup?q=%3Cscript%3E')).status === 400 && (await req('/profile?symbol=bad!!')).status === 400, 'look-up rejects odd input');
   globalThis.fetch = before; }
 
+// Every major-exchange US listing (SEC daily ticker file), for searching new listings; fetched once a day
+{ const before = globalThis.fetch; let n = 0, ua = null;
+  globalThis.fetch = async (url, init = {}) => String(url).includes('company_tickers_exchange') ? (n++, ua = init.headers?.['User-Agent'], Response.json({ fields: ['cik', 'name', 'ticker', 'exchange'], data: [[1, 'Newco Inc', 'NEWC', 'Nasdaq'], [2, 'Otc Thing', 'OTCX', 'OTC'], [3, 'Big Corp', 'BIG', 'NYSE']] })) : before(url, init);
+  const a = await (await req('/listed')).json(), b = await (await req('/listed')).json();
+  ok(a.rows.length === 2 && a.rows[0][0] === 'NEWC' && !a.rows.some(r => r[0] === 'OTCX') && b.cached && n === 1 && ua === 'test agent', 'listed: NYSE/Nasdaq/Cboe tickers from the SEC file (contact sent), OTC dropped, fetched once a day');
+  globalThis.fetch = before; }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
