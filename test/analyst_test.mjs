@@ -96,10 +96,17 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
 
 // H23: gentlemanly, view-first answers that follow the rating
 { const sys4 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
-  ok(/seasoned gentleman adviser/.test(sys4) && /never contradicts it/.test(sys4) && /caring father/.test(sys4) && /One to three short sentences/.test(sys4) && !/Two to four sentences/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
+  ok(/kind, steady father/.test(sys4) && /never contradicts it/.test(sys4) && /at most 45 words/.test(sys4) && /give the count and the percentage together/.test(sys4) && !/Two to four sentences/.test(sys4), 'H23: chat opens with a considered, gentlemanly view that follows the rating, with at most two key numbers'); }
 
 // H24: past-year analysis scores are not today's rating; no unfounded retractions
 { const sys5 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
   ok(/they are not today's rating and do not contradict it/.test(sys5) && /Never take back an earlier answer unless the data now in front of you shows it was wrong/.test(sys5), 'H24: FY2024 analysis score is not today\'s rating; no retracting correct earlier answers'); }
+
+// H27: a rehearsal (what-if) row carries the live rating, and a what-if never proves a live answer wrong
+{ const { policyBlock: pb7 } = await import('../app/analyst.mjs');
+  const blk7 = pb7({ budget: 1e6, budget_source: 'budget_usd', allocated: 1e5, unallocated: 9e5, demand_exceeds_budget: false, hidden_by_manager: [],
+    lines: [{ ticker: 'NUE', company: 'Nucor', band: 'Invest', total: 88, alloc: 1e5, eligible: true, cap_pct: 10, cap_source: 'max_weight_override (rehearsal)', min_score: 80, rehearsal_note: 'what-if test only: … at the live price $258.73 (Finnhub quote, trading day 2026-12-02) it is rated Watch, score 84.2' }] });
+  const sys7 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
+  ok(/rated Watch, score 84.2/.test(blk7.rows[0].rehearsal_what_if) && /A what-if result never shows that an earlier live answer was wrong/.test(sys7), 'H27: rehearsal rows carry the live rating; what-if results never trigger a retraction'); }
 
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

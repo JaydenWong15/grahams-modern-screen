@@ -731,6 +731,11 @@ async function scoreRow(r, spy) {
     const [price, sec] = await Promise.all([priceFor(r), getFacts(cik)]);
     const res = scoreFromFacts(sec.facts, { cik, ticker: r.ticker, name, sector }, price, spy, state.data.bench);
     if (res.ok) res.sources.sec.fetched_at = sec.fetchedAt;
+    if (res.ok && price.override) {   // rehearsal row: also score at the live price (cached watchlist quote), so the AI can tell the what-if from the live rating
+      const live = await getQuote(r.ticker, r.origin === 'sheet' ? 'watch' : 'mine').catch(() => null);
+      const lr = live && scoreFromFacts(sec.facts, { cik, ticker: r.ticker, name, sector }, live, spy, state.data.bench);
+      if (lr?.ok) res.live = { close: live.close, source: live.source, date: live.date, total: lr.total, band: lr.band };
+    }
     return res;
   } catch (e) { return { ok: false, ticker: r.ticker, name, error: e.message }; }
 }
@@ -750,7 +755,9 @@ function aiCardHtml() {
 const aiReasonFor = t => state.card?.reasons?.find(x => String(x.ticker).toUpperCase() === t)?.reason;
 function policyNow() {
   const sheet = { ...state.sheet, rows: rows() };
-  return state.policy = applyPolicy(sheet, state.results, Object.fromEntries(Object.entries(state.decisions).map(([t, d]) => [t, d.decision])));
+  state.policy = applyPolicy(sheet, state.results, Object.fromEntries(Object.entries(state.decisions).map(([t, d]) => [t, d.decision])));
+  for (const l of state.policy.lines) { const r = state.results[l.ticker]; if (r?.ok && r.sources?.price?.override) l.rehearsal_note = `what-if test only: this rating and amount use the Sheet's rehearsal price $${r.sources.price.value.toFixed(2)}${r.live ? `; at the live price $${r.live.close.toFixed(2)} (${r.live.source}, trading day ${r.live.date}) it is rated ${r.live.band}, score ${r.live.total}` : ''}`; }
+  return state.policy;
 }
 function renderResults() {
   const p = policyNow(), sh = state.sheet;
