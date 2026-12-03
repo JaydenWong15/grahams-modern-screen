@@ -6,8 +6,9 @@
 //   GET  /quote?symbol=NUE&mode=watch  -> watchlist price: first request of the day fetches live, then cached for the day
 //   GET  /quote?symbol=XOM&mode=mine   -> a stock the visitor added in their browser: cached for the day, 60 new ones a day in total
 //   GET  /quote?symbol=SPY&mode=spy    -> SPY for market scaling, cached for the day
-//   GET  /history?symbol=NUE&kind=daily|intraday -> closing prices for the stock-page chart (Twelve Data):
-//        daily = about 5 years of daily closes, cached for the UTC day; intraday = last 5 trading days of 5-minute closes, cached 10 min
+//   GET  /history?symbol=NUE&kind=daily|intraday|max -> closing prices for the stock-page chart (Twelve Data):
+//        daily = about 5 years of daily closes and max = weekly closes as far back as available (both cached for the UTC day);
+//        intraday = last 5 trading days of 5-minute closes, cached 10 min
 //   POST /ask                          -> Anthropic Messages API (Haiku 5.5 only, optional web search, 20/hour/visitor)
 // Secrets (set in the Cloudflare dashboard, never in this file): ANTHROPIC_API_KEY, TWELVE_DATA_KEY (price history), FINNHUB_KEY (prices; Alpha Vantage
 // via ALPHA_VANTAGE_KEY is the fallback, but it refuses requests from Cloudflare's shared servers, F13), SEC_USER_AGENT.
@@ -127,7 +128,8 @@ export async function history(env, symbol, kind) {
   const hit = await env.BUDGET.get(key, 'json');
   if (hit) return { status: 200, body: { ...hit, cached: true } };
   if (await counter(env, 'td:' + today()) >= DAILY_HISTORY_LIMIT) return { status: 429, body: { error: 'Price charts are used up for today; they return after 00:00 UTC.' } };
-  const q = new URLSearchParams({ symbol, interval: intraday ? '5min' : '1day', outputsize: intraday ? '390' : '1260', order: 'asc', timezone: 'America/New_York' });
+  const [interval, outputsize] = { intraday: ['5min', '390'], daily: ['1day', '1260'], max: ['1week', '5000'] }[kind];
+  const q = new URLSearchParams({ symbol, interval, outputsize, order: 'asc', timezone: 'America/New_York' });
   const r = await fetch('https://api.twelvedata.com/time_series?' + q, { headers: { Authorization: 'apikey ' + env.TWELVE_DATA_KEY } });
   await bump(env, 'td:' + today(), 2 * 86400);
   const j = await r.json().catch(() => ({}));
@@ -193,7 +195,7 @@ export default {
       }
       if (url.pathname === '/history' && request.method === 'GET') {
         const symbol = (url.searchParams.get('symbol') || '').toUpperCase(), kind = url.searchParams.get('kind');
-        if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol) || !['daily', 'intraday'].includes(kind)) return json(env, origin, { error: 'bad symbol or kind' }, 400);
+        if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol) || !['daily', 'intraday', 'max'].includes(kind)) return json(env, origin, { error: 'bad symbol or kind' }, 400);
         const { status, body } = await history(env, symbol, kind);
         return json(env, origin, body, status);
       }

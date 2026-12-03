@@ -78,5 +78,7 @@ ok(calls.td[0].auth === 'apikey test-td' && !calls.td[0].u.includes('test-td') &
 const hi = await (await req('/history?symbol=NUE&kind=intraday')).json();
 ok(hi.kind === 'intraday' && hi.points[0][0] === '2026-12-02 09:30:00' && calls.td.at(-1).u.includes('interval=5min'), 'intraday history uses 5-minute closes');
 ok((await req('/history?symbol=NOPE&kind=daily')).status === 404, 'unknown stock: friendly 404');
-ok((await req('/history?symbol=NUE&kind=weekly')).status === 400, 'only daily or intraday are accepted');
+ok((await req('/history?symbol=NUE&kind=weekly')).status === 400, 'only daily, intraday or max are accepted');
+const hm = await (await req('/history?symbol=NUE&kind=max')).json();
+ok(hm.kind === 'max' && hm.points.length === 2 && calls.td.at(-1).u.includes('interval=1week') && calls.td.at(-1).u.includes('outputsize=5000'), 'MAX uses weekly closes, as far back as available');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

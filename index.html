@@ -341,7 +341,7 @@ dialog ul{padding-left:18px;font-size:13.5px}
   <ul>
     <li>Company filings: SEC EDGAR XBRL company facts (public domain), fetched live.</li>
     <li>Prices: Finnhub quotes; watchlist prices fetched once a day.</li>
-    <li>Stock price charts: Twelve Data closing prices (daily, and every 5 minutes for 1D and 1W).</li>
+    <li>Stock price charts: Twelve Data closing prices (every 5 minutes for 1D and 1W, daily up to 5Y, weekly for MAX).</li>
     <li>Inflation: US CPI-U, Bureau of Labor Statistics.</li>
     <li>Sector benchmarks: computed from 15 years of SEC filings (FY2010–2024).</li>
     <li>Watchlist and budget: the analyst's Google Sheet (values fictional).</li>
@@ -777,9 +777,9 @@ function plotLine(svg, tip, vals, labelAt, fmtVal, animate = true) {
   const x = i => 12 + i * (776 / (n - 1)), y = v => 184 - (v - (lo - pad)) / ((hi + pad) - (lo - pad)) * 170;
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
   const css = getComputedStyle(document.documentElement), brown = css.getPropertyValue('--brown').trim(), line = css.getPropertyValue('--line').trim();
-  const len = 2000, anim = animate && !reduced;
+  const anim = animate && !reduced;
   svg.innerHTML = `<path d="M${pts} L${x(n - 1)},200 L${x(0)},200Z" fill="${brown}" opacity=".08"/>
-    <path d="M${pts}" fill="none" stroke="${brown}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${anim ? `stroke-dasharray="${len}" stroke-dashoffset="${len}"` : ''}>${anim ? `<animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="1.6s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/>` : ''}</path>
+    <path d="M${pts}" fill="none" stroke="${brown}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${anim ? `pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"` : ''}>${anim ? `<animate attributeName="stroke-dashoffset" from="1000" to="0" dur="1.6s" fill="freeze" calcMode="spline" keySplines="0.2 0.7 0.2 1" keyTimes="0;1"/>` : ''}</path>
     <line class="xh" y1="8" y2="200" stroke="${line}" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
     <rect x="0" y="0" width="800" height="200" fill="transparent" class="hit"/>`;
   const xh = svg.querySelector('.xh'), hit = svg.querySelector('.hit');
@@ -803,8 +803,8 @@ function drawChart(code = 'YTD') {
 }
 
 // ---------------------------------------------------------------- stock price chart (Twelve Data via the Worker)
-const S_RANGES = [['1D', 'on the day', 'intraday'], ['1W', 'over the week', 'intraday'], ['1M', 'over 1 month', 'daily'], ['3M', 'over 3 months', 'daily'], ['YTD', 'this year', 'daily'], ['1Y', 'over 1 year', 'daily'], ['5Y', 'over 5 years', 'daily']];
-state.hist = {}; state.sRange = '1Y';
+const S_RANGES = [['1D', 'on the day', 'intraday'], ['1W', 'over the week', 'intraday'], ['1M', 'over 1 month', 'daily'], ['3M', 'over 3 months', 'daily'], ['YTD', 'this year', 'daily'], ['1Y', 'over 1 year', 'daily'], ['5Y', 'over 5 years', 'daily'], ['MAX', 'since', 'max']];
+state.hist = {}; state.sRange = qs.get('range') || '1Y';
 function getHistory(t, kind) {
   const k = t + ':' + kind, c = state.hist[k];
   if (c && (kind === 'daily' || Date.now() - c.at < 600000)) return c.p;
@@ -816,7 +816,7 @@ function sliceRange(points, code) {
   if (!points.length) return points;
   const last = points.at(-1)[0];
   if (code === '1D') return points.filter(p => p[0].slice(0, 10) === last.slice(0, 10));
-  if (code === '1W' || code === '5Y') return points;
+  if (code === '1W' || code === '5Y' || code === 'MAX') return points;
   const d = new Date(last.slice(0, 10) + 'T00:00:00Z');
   if (code === 'YTD') d.setUTCMonth(0, 1); else d.setUTCMonth(d.getUTCMonth() - { '1M': 1, '3M': 3, '1Y': 12 }[code]);
   const from = d.toISOString().slice(0, 10);
@@ -841,8 +841,8 @@ async function drawStockChart(t, code = state.sRange, animate = true) {
     if (pts.length < 2) throw new Error('Not enough price history for this range yet.');
     msg.hidden = true; svg.style.display = '';
     plotLine(svg, $('sTip'), pts.map(p => p[1]), i => pointLabel(pts[i][0], kind === 'intraday'), v => '$' + v.toFixed(2), animate);
-    [$('sDiff').className, $('sDiff').textContent] = diffText(pts[0][1], pts.at(-1)[1], words, v => '$' + v.toFixed(2));
-    $('sSrc').textContent = `Closing prices${kind === 'intraday' ? ', every 5 minutes (New York time)' : ''}: Twelve Data, to ${pointLabel(pts.at(-1)[0], kind === 'intraday')}`;
+    [$('sDiff').className, $('sDiff').textContent] = diffText(pts[0][1], pts.at(-1)[1], code === 'MAX' ? 'since ' + pointLabel(pts[0][0], false) : words, v => '$' + v.toFixed(2));
+    $('sSrc').textContent = `${kind === 'max' ? 'Weekly closing prices' : 'Closing prices'}${kind === 'intraday' ? ', every 5 minutes (New York time)' : ''}: Twelve Data, ${pointLabel(pts[0][0], kind === 'intraday')} to ${pointLabel(pts.at(-1)[0], kind === 'intraday')}`;
   } catch (e) {
     if (state.selected !== t || !$('sChart')) return;
     svg.style.display = 'none'; msg.hidden = false; msg.textContent = e.message; $('sDiff').textContent = ''; $('sSrc').textContent = '';
