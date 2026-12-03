@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T13:48:43.995Z",
+ "generated": "2026-12-03T14:08:34.480Z",
  "dataset": "SEC EDGAR XBRL company facts (companyfacts.zip): 123.9 million reported facts, cleaned to 116,230 company-year rows for 13,753 companies, FY2009–2026; large firms = revenue above $100m in 1971 dollars (FY2024 bar $775m).",
  "sector_names": {
   "NoDur": "Consumer non-durables",
@@ -59,7 +59,7 @@
    "id": "I5",
    "title": "The modern screen is selective",
    "question": "How many large firms does the screen rate Invest?",
-   "answer": "FY2024: Invest 0.8%, Watch 49.2%, Avoid 47.7% of large non-financial firms with prices (n=1328). Typical (median) total score 60.",
+   "answer": "FY2024: Invest 0.8%, Watch 48.3%, Avoid 48.6% of large non-financial firms with prices (n=1328). Typical (median) total score 59.7.",
    "so_what": "An Invest rating is rare (about 11 of 1,328 large firms), so it carries information.",
    "kind": "threshold from the data",
    "source": "data/results/scoring_results.json (P36–P37)"
@@ -68,7 +68,7 @@
    "id": "I6",
    "title": "Graham predicts safety, not growth",
    "question": "Did higher-rated firms in the past do better afterwards?",
-   "answer": "Rated on FY2014 data (criteria 1–5) and followed to FY2024: Invest firms had 10.3% loss years on average vs 70.3% for Avoid, and 1.1% failure exits vs 37.5%. But median real EPS growth was LOWER for Invest (4.9% a year) than for Avoid firms (8.2%, among the 235 whose growth could be measured).",
+   "answer": "Rated on FY2014 data (criteria 1–5) and followed to FY2024: Invest firms had 10.6% loss years on average vs 70% for Avoid, and 1.1% failure exits vs 37.4%. But median real EPS growth was LOWER for Invest (4.8% a year) than for Avoid firms (8.1%, among the 245 whose growth could be measured).",
    "so_what": "Use the screen to avoid losers and failures, not to pick the fastest growers.",
    "kind": "checked against later outcomes",
    "source": "data/results/scoring_results.json (P38)"
@@ -231,117 +231,123 @@
  ],
  "sector_benchmarks_fy2024": {
   "Manuf": {
-   "firms": 199,
+   "firms": 353,
    "median_pe": "22.8",
    "median_price_to_adjusted_book": "2.35",
-   "median_current_ratio": "2.06"
+   "median_current_ratio": "2.11"
   },
   "Hlth": {
-   "firms": 133,
+   "firms": 1063,
    "median_pe": "30.1",
    "median_price_to_adjusted_book": "2.12",
-   "median_current_ratio": "1.86"
+   "median_current_ratio": "3.30"
   },
   "BusEq": {
-   "firms": 255,
+   "firms": 798,
    "median_pe": "34.5",
    "median_price_to_adjusted_book": "2.95",
-   "median_current_ratio": "2.62"
+   "median_current_ratio": "2.57"
   },
   "Chems": {
-   "firms": 58,
+   "firms": 125,
    "median_pe": "23.2",
    "median_price_to_adjusted_book": "1.70",
-   "median_current_ratio": "1.72"
+   "median_current_ratio": "1.88"
   },
   "Other": {
-   "firms": 307,
+   "firms": 750,
    "median_pe": "24.3",
    "median_price_to_adjusted_book": "2.36",
-   "median_current_ratio": "1.38"
+   "median_current_ratio": "1.31"
+  },
+  "Fin-RealEstate": {
+   "firms": 491,
+   "median_pe": "28.9",
+   "median_price_to_adjusted_book": "1.76",
+   "median_current_ratio": "n/a"
   },
   "Utils": {
-   "firms": 92,
+   "firms": 140,
    "median_pe": "21.8",
    "median_price_to_adjusted_book": "1.80",
-   "median_current_ratio": "0.83"
+   "median_current_ratio": "0.90"
   },
   "Enrgy": {
-   "firms": 77,
+   "firms": 162,
    "median_pe": "8.4",
    "median_price_to_adjusted_book": "1.33",
-   "median_current_ratio": "1.21"
+   "median_current_ratio": "1.26"
   },
   "Fin-Banks": {
-   "firms": 52,
+   "firms": 548,
    "median_pe": "12.9",
    "median_price_to_adjusted_book": "1.41",
    "median_current_ratio": "n/a"
   },
   "Fin-Insurance": {
-   "firms": 103,
+   "firms": 146,
    "median_pe": "16.8",
    "median_price_to_adjusted_book": "1.66",
    "median_current_ratio": "n/a"
   },
   "NoDur": {
-   "firms": 95,
+   "firms": 204,
    "median_pe": "19.5",
    "median_price_to_adjusted_book": "1.56",
-   "median_current_ratio": "1.93"
+   "median_current_ratio": "1.79"
   },
   "Shops": {
-   "firms": 207,
+   "firms": 378,
    "median_pe": "18.3",
    "median_price_to_adjusted_book": "1.67",
-   "median_current_ratio": "1.45"
-  },
-  "Telcm": {
-   "firms": 46,
-   "median_pe": "12.1",
-   "median_price_to_adjusted_book": "1.14",
-   "median_current_ratio": "1.59"
-  },
-  "Fin-RealEstate": {
-   "firms": 91,
-   "median_pe": "28.9",
-   "median_price_to_adjusted_book": "1.76",
-   "median_current_ratio": "n/a"
+   "median_current_ratio": "1.44"
   },
   "Durbl": {
-   "firms": 49,
+   "firms": 110,
    "median_pe": "14.1",
    "median_price_to_adjusted_book": "1.12",
-   "median_current_ratio": "1.87"
+   "median_current_ratio": "1.75"
   },
   "Fin-Brokers": {
-   "firms": 52,
+   "firms": 161,
    "median_pe": "27.5",
    "median_price_to_adjusted_book": "4.24",
    "median_current_ratio": "n/a"
+  },
+  "Unclassified": {
+   "firms": 161,
+   "median_pe": "n/a",
+   "median_price_to_adjusted_book": "n/a",
+   "median_current_ratio": "6.57"
+  },
+  "Telcm": {
+   "firms": 93,
+   "median_pe": "12.1",
+   "median_price_to_adjusted_book": "1.14",
+   "median_current_ratio": "1.40"
   }
  },
  "top_invest_fy2024": [
-  "NUCOR CORP (NUE) 90.9",
-  "AMCON DISTRIBUTING CO (DIT) 90.6",
-  "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) 90.4",
-  "SKYWORKS SOLUTIONS, INC. (SWKS) 90.3",
-  "CIRRUS LOGIC, INC. (CRUS) 89.8",
-  "CARTERS INC (CRI) 89.6",
-  "TEXTRON INC (TXT) 89.3",
-  "UFP INDUSTRIES INC (UFPI) 89.3",
-  "EnerSys (ENS) 88.9",
-  "LENNAR CORP /NEW/ (LEN) 88.6",
-  "LKQ CORP (LKQ) 85.6"
+  "NUCOR CORP (NUE) 89.8",
+  "AMCON DISTRIBUTING CO (DIT) 89.5",
+  "SKYWORKS SOLUTIONS, INC. (SWKS) 89.1",
+  "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) 88.9",
+  "UFP INDUSTRIES INC (UFPI) 88.8",
+  "CIRRUS LOGIC, INC. (CRUS) 88.3",
+  "CARTERS INC (CRI) 88",
+  "EnerSys (ENS) 87.4",
+  "LENNAR CORP /NEW/ (LEN) 87.2",
+  "TEXTRON INC (TXT) 85.3",
+  "LKQ CORP (LKQ) 84.8"
  ],
  "criterion_medians_large_firms": {
   "c1": 84.7,
-  "c2": 56.9,
+  "c2": 56,
   "c3": 69.3,
   "c4": 69.3,
   "c5": 40,
   "c6": 42.2,
   "c7": 48.1,
-  "total": 60
+  "total": 59.7
  }
 }

@@ -20,20 +20,39 @@ const r1 = x => x == null || !isFinite(x) ? null : +x.toFixed(1);
 const r3 = x => x == null || !isFinite(x) ? null : +x.toFixed(3);
 const mean = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : null;
 
-function runYear(E, { withPrice = true, c5Start } = {}) {
+function yearMeasures(E, withPrice, c5Start) {
   const ms = [];
   for (const [cik, rows] of ctx.P) {
     if (!rows.has(E)) continue;
     const m = measures(ctx, cik, E, withPrice ? ctx.prices.get(cik + ':' + E) : null, { c5Start });
     if (m) ms.push(m);
   }
-  const b = benchmarks(ctx, ms, E);
+  return ms;
+}
+// A9: non-price thresholds pooled over every firm-year from FY2010 (or 14 years back) to E: no look-ahead.
+const poolCache = new Map();
+function poolTo(E, c5Start) {
+  const out = [];
+  for (let y = Math.max(2010, E - 14); y < E; y++) { const k = y + ':' + (c5Start ?? ''); if (!poolCache.has(k)) poolCache.set(k, yearMeasures(y, false, c5Start)); out.push(...poolCache.get(k)); }
+  return out;
+}
+function runYear(E, { withPrice = true, c5Start } = {}) {
+  const ms = yearMeasures(E, withPrice, c5Start);
+  const pool = [...poolTo(E, c5Start), ...ms];
+  const b = benchmarks(ctx, ms, E, pool);
+  b.pool_rows = pool.length;
+  b.largeOnly = benchmarks(ctx, ms, E, ms, { largeOnly: true });
+  b.allFirms = benchmarks(ctx, ms, E, pool, { allFirmPrices: true });
   return { ms, b, sc: ms.map(m => ({ m, s: score(ctx, m, b) })) };
 }
 
 const R = {};
 // ================= FY2024 =================
 const Y24 = runYear(2024);
+// A9 segment: thresholds from all firms (used) vs large firms only (pre-A9)
+R.A9_threshold_rows = { pooled_firm_years_non_price: Y24.b.pool_rows, fy2024_firms: Y24.ms.length, fy2024_firms_with_pe: Y24.ms.filter(m => m.pe > 0).length, fy2024_large_firms: Y24.b.largeOnly.sector ? Object.values(Y24.b.largeOnly.sector).reduce((a, v) => a + v.n, 0) : null };
+R.A9_segment = Object.fromEntries(Object.keys(Y24.b.sector).sort().map(k => { const a = Y24.b.sector[k], l = Y24.b.largeOnly.sector[k] || {}; return [k, { pe_used: r1(a.pe_med), pe_all_firms: r1(Y24.b.allFirms.sector[k]?.pe_med), pb_used: r3(a.pb_med), pb_all_firms: r3(Y24.b.allFirms.sector[k]?.pb_med), cr_all: r3(a.cr_med), cr_large: r3(l.cr_med), n_all: a.n, n_large: l.n }]; }));
+R.A9_scales = { g90_all: r3(Y24.b.g90), g90_large: r3(Y24.b.largeOnly.g90), cv_n_all: Y24.b.cv_all.length, cv_n_large: Y24.b.largeOnly.cv_all.length, c4_n_all: Y24.b.c4_all.length, c4_n_large: Y24.b.largeOnly.c4_all.length };
 const bar24 = sizeBar(ctx.cpi, 2024);
 const L = Y24.sc.filter(x => x.m.revenue >= bar24 && !x.m.fin);                // large non-financial
 const LP = L.filter(x => x.m.mcap);                                             // ... with a price
@@ -143,7 +162,7 @@ console.log(JSON.stringify(R, null, 1));
 const B = Y24.b;
 const benchOut = {
   generated: new Date().toISOString(), benchmark_year: 2024,
-  note: 'Sector benchmarks from FY2024 large firms (SEC XBRL + SimFin prices at each fiscal year-end). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.',
+  note: 'A9: thresholds from ALL firms, not large firms only. Financial-condition, stability, dividend and growth scales pooled over every firm-year FY2010–FY2024 (SEC XBRL); sector P/E and P/B medians from FY2024 large firms with SimFin prices at fiscal year-end, because SimFin free covers FY2020–FY2024 only (all-firm price medians reported as a segment). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.', pool_rows: B.pool_rows,
   spy_ref_date: '2024-12-31', cpi: ctx.cpi, size_bar_year: 2024, size_bar: B.size_bar, s_max: B.s_max, shock_years: ctx.shock,
   shock: B.shock, cv_all: B.cv_all.map(v => +v.toFixed(4)), c4_all: B.c4_all.map(v => +v.toFixed(4)), g90: B.g90,
   sector: Object.fromEntries(Object.entries(B.sector).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, b == null ? null : +(+b).toFixed(4)]))])),

@@ -150,16 +150,23 @@ export function measures(ctx, cik, E, price, opts = {}) {
 }
 
 // ---- benchmarks from a cross-section of measures (large firms only) ----
-export function benchmarks(ctx, ms, E) {
+// A9 (Victor's feedback): thresholds come from ALL firms, not large firms only; firm size is a reported segment.
+// pool = firm-years used for the non-price thresholds (the 15-year table); ms = firms in year E (price medians, shock year).
+// opts.largeOnly reproduces the pre-A9 thresholds for the segment comparison.
+export function benchmarks(ctx, ms, E, pool = ms, opts = {}) {
   const bar = sizeBar(ctx.cpi, E);
-  const large = ms.filter(m => m.revenue >= bar);
-  const by = k => { const o = {}; for (const m of large) (o[m.sector] ??= []).push(m[k]); return o; };
+  const large = opts.largeOnly ? ms.filter(m => m.revenue >= bar) : ms;          // firms in year E
+  const P = opts.largeOnly ? large : pool;                                          // firm-years for non-price thresholds
+  const by = (k, src = large) => { const o = {}; for (const m of src) (o[m.sector] ??= []).push(m[k]); return o; };
   const b = { E, size_bar: bar, s_max: Math.max(...ms.map(m => m.revenue || 0)), sector: {} };
-  const cr = by('adj_cr'), ea = by('eq_assets'), pe = by('pe'), pb = by('pb_adj');
-  for (const s of new Set(large.map(m => m.sector))) {
+  // Price medians: large firms in year E (prices exist only FY2020–FY2024, so no 100k-row price table is possible; the all-firm
+  // medians are reported as a segment in scoring_results.A9_segment). opts.allFirmPrices uses all firms instead.
+  const LG = opts.allFirmPrices ? ms : ms.filter(m => m.revenue >= bar);
+  const cr = by('adj_cr', P), ea = by('eq_assets', P), pe = by('pe', LG), pb = by('pb_adj', LG);
+  for (const s of new Set([...large, ...P].map(m => m.sector))) {
     const crs = (cr[s] || []).filter(x => x != null), eas = (ea[s] || []).filter(x => x != null);
     b.sector[s] = {
-      n: large.filter(m => m.sector === s).length,
+      n: large.filter(m => m.sector === s).length, n_pool: P.filter(m => m.sector === s).length,
       cr_med: median(crs), cr_q3: quantile(crs, 0.75), cr_q90: quantile(crs, 0.9),
       ea_med: median(eas), ea_q3: quantile(eas, 0.75), ea_q90: quantile(eas, 0.9),
       pe_med: median((pe[s] || []).filter(x => x > 0)), pb_med: median((pb[s] || []).filter(x => x > 0)),
@@ -177,9 +184,9 @@ export function benchmarks(ctx, ms, E) {
     }
     b.shock[sy] = Object.fromEntries(Object.entries(o).map(([s, a]) => [s, median(a)]));
   }
-  b.cv_all = large.filter(m => m.c3_ok.every(v => v === 1)).map(m => m.c3_cv).filter(v => v != null).sort((x, y) => x - y);
-  b.c4_all = large.filter(m => m.c4.every(Boolean)).map(m => m.c4_g).filter(v => v != null && isFinite(v)).sort((x, y) => x - y);
-  b.g90 = quantile(large.map(m => m.c5_g).filter(v => v != null && v > 0), 0.9);
+  b.cv_all = P.filter(m => m.c3_ok.every(v => v === 1)).map(m => m.c3_cv).filter(v => v != null).sort((x, y) => x - y);
+  b.c4_all = P.filter(m => m.c4.every(Boolean)).map(m => m.c4_g).filter(v => v != null && isFinite(v)).sort((x, y) => x - y);
+  b.g90 = quantile(P.map(m => m.c5_g).filter(v => v != null && v > 0), 0.9);
   return b;
 }
 

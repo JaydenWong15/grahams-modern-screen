@@ -1,5 +1,180 @@
 {
- "generated": "2026-12-03T12:03:32.884Z",
+ "generated": "2026-12-03T14:08:25.505Z",
+ "A9_threshold_rows": {
+  "pooled_firm_years_non_price": 101269,
+  "fy2024_firms": 5683,
+  "fy2024_firms_with_pe": 2157,
+  "fy2024_large_firms": 1816
+ },
+ "A9_segment": {
+  "BusEq": {
+   "pe_used": 34.5,
+   "pe_all_firms": 35.5,
+   "pb_used": 2.945,
+   "pb_all_firms": 1.95,
+   "cr_all": 2.569,
+   "cr_large": 2.616,
+   "n_all": 798,
+   "n_large": 255
+  },
+  "Chems": {
+   "pe_used": 23.2,
+   "pe_all_firms": 19.2,
+   "pb_used": 1.702,
+   "pb_all_firms": 1.679,
+   "cr_all": 1.883,
+   "cr_large": 1.715,
+   "n_all": 125,
+   "n_large": 58
+  },
+  "Durbl": {
+   "pe_used": 14.1,
+   "pe_all_firms": 14.3,
+   "pb_used": 1.123,
+   "pb_all_firms": 0.901,
+   "cr_all": 1.747,
+   "cr_large": 1.872,
+   "n_all": 110,
+   "n_large": 49
+  },
+  "Enrgy": {
+   "pe_used": 8.4,
+   "pe_all_firms": 8.3,
+   "pb_used": 1.332,
+   "pb_all_firms": 1.321,
+   "cr_all": 1.264,
+   "cr_large": 1.209,
+   "n_all": 162,
+   "n_large": 77
+  },
+  "Fin-Banks": {
+   "pe_used": 12.9,
+   "pe_all_firms": 12.1,
+   "pb_used": 1.406,
+   "pb_all_firms": 1.077,
+   "cr_all": null,
+   "cr_large": null,
+   "n_all": 548,
+   "n_large": 52
+  },
+  "Fin-Brokers": {
+   "pe_used": 27.5,
+   "pe_all_firms": 23.2,
+   "pb_used": 4.238,
+   "pb_all_firms": 3.095,
+   "cr_all": null,
+   "cr_large": null,
+   "n_all": 161,
+   "n_large": 52
+  },
+  "Fin-Insurance": {
+   "pe_used": 16.8,
+   "pe_all_firms": 17.5,
+   "pb_used": 1.661,
+   "pb_all_firms": 1.661,
+   "cr_all": null,
+   "cr_large": null,
+   "n_all": 146,
+   "n_large": 103
+  },
+  "Fin-RealEstate": {
+   "pe_used": 28.9,
+   "pe_all_firms": 30.9,
+   "pb_used": 1.756,
+   "pb_all_firms": 1.322,
+   "cr_all": null,
+   "cr_large": null,
+   "n_all": 491,
+   "n_large": 91
+  },
+  "Hlth": {
+   "pe_used": 30.1,
+   "pe_all_firms": 30,
+   "pb_used": 2.121,
+   "pb_all_firms": 1.075,
+   "cr_all": 3.298,
+   "cr_large": 1.859,
+   "n_all": 1063,
+   "n_large": 133
+  },
+  "Manuf": {
+   "pe_used": 22.8,
+   "pe_all_firms": 20.8,
+   "pb_used": 2.348,
+   "pb_all_firms": 1.921,
+   "cr_all": 2.111,
+   "cr_large": 2.064,
+   "n_all": 353,
+   "n_large": 199
+  },
+  "NoDur": {
+   "pe_used": 19.5,
+   "pe_all_firms": 19.5,
+   "pb_used": 1.56,
+   "pb_all_firms": 1.195,
+   "cr_all": 1.795,
+   "cr_large": 1.927,
+   "n_all": 204,
+   "n_large": 95
+  },
+  "Other": {
+   "pe_used": 24.3,
+   "pe_all_firms": 23.5,
+   "pb_used": 2.356,
+   "pb_all_firms": 1.998,
+   "cr_all": 1.314,
+   "cr_large": 1.382,
+   "n_all": 750,
+   "n_large": 307
+  },
+  "Shops": {
+   "pe_used": 18.3,
+   "pe_all_firms": 18.4,
+   "pb_used": 1.667,
+   "pb_all_firms": 1.247,
+   "cr_all": 1.439,
+   "cr_large": 1.449,
+   "n_all": 378,
+   "n_large": 207
+  },
+  "Telcm": {
+   "pe_used": 12.1,
+   "pe_all_firms": 12.1,
+   "pb_used": 1.139,
+   "pb_all_firms": 1.121,
+   "cr_all": 1.401,
+   "cr_large": 1.595,
+   "n_all": 93,
+   "n_large": 46
+  },
+  "Unclassified": {
+   "pe_used": null,
+   "pe_all_firms": 13.4,
+   "pb_used": null,
+   "pb_all_firms": 0.944,
+   "cr_all": 6.566,
+   "cr_large": null,
+   "n_all": 161
+  },
+  "Utils": {
+   "pe_used": 21.8,
+   "pe_all_firms": 21.8,
+   "pb_used": 1.804,
+   "pb_all_firms": 1.87,
+   "cr_all": 0.902,
+   "cr_large": 0.833,
+   "n_all": 140,
+   "n_large": 92
+  }
+ },
+ "A9_scales": {
+  "g90_all": 1.115,
+  "g90_large": 0.88,
+  "cv_n_all": 25621,
+  "cv_n_large": 516,
+  "c4_n_all": 12597,
+  "c4_n_large": 697
+ },
  "fy2024": {
   "scored": 5683,
   "large_nonfin": 1518,
@@ -41,7 +216,7 @@
   "of_which_positive_after_adj_pct": 50,
   "n_negative": 108
  },
- "P34_gate_pass_pct": 21.6,
+ "P34_gate_pass_pct": 21.4,
  "P35_all7_original": {
   "n": 4,
   "pct": 0.3,
@@ -54,96 +229,96 @@
  },
  "P36_invest_pct": 0.8,
  "P37": {
-  "watch_pct": 49.2,
-  "avoid_pct": 47.7,
+  "watch_pct": 48.3,
+  "avoid_pct": 48.6,
   "all_nonfin_invest_pct": 0.4,
   "all_nonfin_n": 2960
  },
- "A6_total_ge80_not_all_pass": 82,
+ "A6_total_ge80_not_all_pass": 72,
  "P39_under_old_gate_rules": {
-  "total_ge80": 93,
-  "would_be_watch_on_price_pct": 28,
-  "would_be_watch_on_gate_pct": 12.9
+  "total_ge80": 83,
+  "would_be_watch_on_price_pct": 22.9,
+  "would_be_watch_on_gate_pct": 12
  },
  "P40_median_c1_large": 84.6,
  "invest_list_fy2024": [
-  "NUCOR CORP (NUE) 90.9",
-  "AMCON DISTRIBUTING CO (DIT) 90.6",
-  "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) 90.4",
-  "SKYWORKS SOLUTIONS, INC. (SWKS) 90.3",
-  "CIRRUS LOGIC, INC. (CRUS) 89.8",
-  "CARTERS INC (CRI) 89.6",
-  "TEXTRON INC (TXT) 89.3",
-  "UFP INDUSTRIES INC (UFPI) 89.3",
-  "EnerSys (ENS) 88.9",
-  "LENNAR CORP /NEW/ (LEN) 88.6",
-  "LKQ CORP (LKQ) 85.6"
+  "NUCOR CORP (NUE) 89.8",
+  "AMCON DISTRIBUTING CO (DIT) 89.5",
+  "SKYWORKS SOLUTIONS, INC. (SWKS) 89.1",
+  "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) 88.9",
+  "UFP INDUSTRIES INC (UFPI) 88.8",
+  "CIRRUS LOGIC, INC. (CRUS) 88.3",
+  "CARTERS INC (CRI) 88",
+  "EnerSys (ENS) 87.4",
+  "LENNAR CORP /NEW/ (LEN) 87.2",
+  "TEXTRON INC (TXT) 85.3",
+  "LKQ CORP (LKQ) 84.8"
  ],
  "criterion_medians_large_priced": {
   "c1": 84.7,
-  "c2": 56.9,
+  "c2": 56,
   "c3": 69.3,
   "c4": 69.3,
   "c5": 40,
   "c6": 42.2,
   "c7": 48.1,
-  "total": 60
+  "total": 59.7
  },
  "P21": {
   "n": 1518,
-  "changed_level_pct": 17.7,
-  "up": 150,
+  "changed_level_pct": 18.1,
+  "up": 155,
   "down": 119
  },
  "P38_validation_fy2014_c1to5": {
   "Invest": {
-   "n": 177,
-   "median_real_eps_cagr_pct": 4.9,
-   "eps_computable": 127,
-   "mean_loss_year_share_pct": 10.3,
-   "still_filing_pct": 80.8,
+   "n": 175,
+   "median_real_eps_cagr_pct": 4.8,
+   "eps_computable": 125,
+   "mean_loss_year_share_pct": 10.6,
+   "still_filing_pct": 80,
    "failure_exit_pct": 1.1
   },
   "Watch": {
-   "n": 1161,
-   "median_real_eps_cagr_pct": 4.4,
-   "eps_computable": 574,
-   "mean_loss_year_share_pct": 18.9,
-   "still_filing_pct": 64.9,
-   "failure_exit_pct": 3.1
+   "n": 1134,
+   "median_real_eps_cagr_pct": 4.7,
+   "eps_computable": 566,
+   "mean_loss_year_share_pct": 18.7,
+   "still_filing_pct": 65.5,
+   "failure_exit_pct": 2.9
   },
   "Avoid": {
-   "n": 4316,
-   "median_real_eps_cagr_pct": 8.2,
-   "eps_computable": 235,
-   "mean_loss_year_share_pct": 70.3,
-   "still_filing_pct": 34.5,
-   "failure_exit_pct": 37.5
+   "n": 4345,
+   "median_real_eps_cagr_pct": 8.1,
+   "eps_computable": 245,
+   "mean_loss_year_share_pct": 70,
+   "still_filing_pct": 34.6,
+   "failure_exit_pct": 37.4
   }
  },
  "P38_amended_fy2020_all7": {
   "Invest": {
-   "n": 10,
-   "median_real_eps_cagr_pct": -5.1,
-   "eps_computable": 9,
-   "mean_loss_year_share_pct": 7.5,
+   "n": 9,
+   "median_real_eps_cagr_pct": -1.1,
+   "eps_computable": 8,
+   "mean_loss_year_share_pct": 8.3,
    "still_filing_pct": 100,
    "failure_exit_pct": 0
   },
   "Watch": {
-   "n": 640,
+   "n": 625,
    "median_real_eps_cagr_pct": 4.4,
-   "eps_computable": 484,
-   "mean_loss_year_share_pct": 11.1,
-   "still_filing_pct": 91.7,
-   "failure_exit_pct": 0.6
+   "eps_computable": 472,
+   "mean_loss_year_share_pct": 10.7,
+   "still_filing_pct": 91.5,
+   "failure_exit_pct": 0.5
   },
   "Avoid": {
-   "n": 1745,
-   "median_real_eps_cagr_pct": 11.5,
-   "eps_computable": 309,
-   "mean_loss_year_share_pct": 58.6,
-   "still_filing_pct": 78.2,
+   "n": 1761,
+   "median_real_eps_cagr_pct": 11.4,
+   "eps_computable": 322,
+   "mean_loss_year_share_pct": 58.3,
+   "still_filing_pct": 78.4,
    "failure_exit_pct": 4.2
   }
  }
