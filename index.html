@@ -205,6 +205,33 @@ dialog ul{padding-left:18px;font-size:13.5px}
 .weak-note{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
 .weak-note.lo{color:var(--avoid)}
 .score .weak-note{font:500 13px var(--sans);letter-spacing:0;text-align:center;margin-top:4px}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:4px 22px 20px}
+.band{--c:var(--none);position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:18px;cursor:pointer;outline:none;
+  background:color-mix(in srgb,var(--c) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-top:5px solid var(--c);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.band.bi{--c:var(--invest)}.band.bw{--c:var(--watch)}.band.ba{--c:var(--avoid)}.band.bn{--c:var(--none)}
+.band:hover,.band:focus-visible{transform:translateY(-5px);box-shadow:0 14px 28px -10px color-mix(in srgb,var(--c) 55%,transparent)}
+.band:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.btop{display:flex;justify-content:space-between;align-items:center}
+.bico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--panel);font:700 18px var(--sans);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 20%,transparent)}
+.bcount{text-align:right;line-height:1}.bcount .n{display:block;font:600 28px var(--serif);color:var(--c);font-variant-numeric:lining-nums tabular-nums}
+.bcount small{font:500 11px var(--sans);color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.band b{font:600 26px/1.1 var(--serif);color:var(--c);margin-top:4px}
+.band .tag{font:italic 500 16px var(--serif);color:var(--ink);margin-top:-4px}
+.dots{display:flex;gap:6px;margin:6px 0 2px}
+.dots i{width:14px;height:14px;border-radius:50%;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1) var(--d)}
+.bands.live .dots i{transform:scale(1)}
+.dots i.g{background:var(--invest)}.dots i.w{background:var(--watch)}.dots i.a{background:var(--avoid)}.dots i.o{border:2px dashed var(--none)}
+.bdesc{font-size:13.5px;color:var(--ink);line-height:1.45}
+.bmore{margin-top:auto;padding-top:6px;font:600 12.5px var(--sans);color:var(--c)}
+.bex{display:none;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.band.open .bex{display:block;animation:fadeUp .35s ease both}
+.bex a{color:var(--c);font-weight:700;text-decoration:none}.bex a:hover{text-decoration:underline}
+.bex .mini{margin-top:6px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.bands{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.bands{grid-template-columns:1fr}}
+#sDiff .damt{font:600 34px/1 var(--serif);font-variant-numeric:lining-nums;margin:0 2px;vertical-align:-3px}
 .mini{display:flex;gap:3px}
 .mini span{width:32px;text-align:center;font-size:11.5px;padding:3px 0;border-radius:6px;background:var(--beige);font-variant-numeric:tabular-nums}
 .mini span.lo{background:transparent;color:var(--avoid);box-shadow:inset 0 0 0 1px var(--avoid)}
@@ -216,14 +243,6 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
 .crtd{margin-top:8px}.crtd .mini.lab span{background:none;font:600 9.5px var(--sans);letter-spacing:.04em;color:var(--muted);padding:0 0 2px}
 .prose{padding:0 22px 22px;font-size:14.5px;max-width:900px}
 .prose p{margin:0 0 10px}.prose ul{margin:0 0 10px;padding-left:20px}.prose li{margin:4px 0}
-.bands{display:flex;flex-wrap:wrap;gap:10px;padding:2px 22px 18px}
-.bands div{flex:1 1 220px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:13.5px}
-.bands b{display:block;font:600 22px var(--serif)}
-.bands .bi b{color:var(--invest)}.bands .bw b{color:var(--watch)}.bands .ba b{color:var(--avoid)}.bands .bn b{color:var(--none)}
-.bands .bi{background:color-mix(in srgb,var(--invest) 22%,var(--panel));border-color:color-mix(in srgb,var(--invest) 45%,transparent);border-left:6px solid var(--invest)}
-.bands .bw{background:color-mix(in srgb,var(--watch) 28%,var(--panel));border-color:color-mix(in srgb,var(--watch) 45%,transparent);border-left:6px solid var(--watch)}
-.bands .ba{background:color-mix(in srgb,var(--avoid) 22%,var(--panel));border-color:color-mix(in srgb,var(--avoid) 45%,transparent);border-left:6px solid var(--avoid)}
-.bands .bn{background:color-mix(in srgb,var(--none) 22%,var(--panel));border-color:color-mix(in srgb,var(--none) 45%,transparent);border-left:6px solid var(--none)}
 .crx{margin:0 22px 14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .crx h3{margin:0;padding:12px 16px;background:var(--beige);font:600 21px var(--serif);color:var(--brown-d)}
 .crx h3 small{font:500 12px var(--sans);color:var(--muted);margin-left:8px}
@@ -403,11 +422,31 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
     <h2>How a stock is rated</h2>
     <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights). Neither end comes easily: 100 is reserved for the very best, and a weak result shrinks gradually rather than dropping to 0. A 0 appears only when a test can't be measured at all (for example, no earnings to value), and the stock page says so.</p>
       <p>The rating follows Graham's own logic: a defensive stock must pass <i>every</i> test, so one weak area can't be hidden by strength elsewhere.</p></div>
-    <div class="bands">
-      <div class="bi"><b>Invest</b>All seven criteria score 80 or more.</div>
-      <div class="bw"><b>Watch</b>Average of 60 or more, but at least one criterion below 80.</div>
-      <div class="ba"><b>Avoid</b>Average below 60.</div>
-      <div class="bn"><b>Not rated</b>No price, a foreign filer (20-F), or not listed on NYSE, Nasdaq, Cboe or the Texas exchange.</div>
+    <div class="bands" id="bands">
+      <div class="band bi" role="button" tabindex="0" aria-expanded="false" data-b="Invest">
+        <div class="btop"><span class="bico" aria-hidden="true">✓</span><span class="bcount"><span class="n" data-n="Invest">–</span><small>today</small></span></div>
+        <b>Invest</b><span class="tag">Passes every test</span>
+        <span class="dots" aria-hidden="true"><i class="g" style="--d:0ms"></i><i class="g" style="--d:70ms"></i><i class="g" style="--d:140ms"></i><i class="g" style="--d:210ms"></i><i class="g" style="--d:280ms"></i><i class="g" style="--d:350ms"></i><i class="g" style="--d:420ms"></i></span>
+        <span class="bdesc">All 7 criteria score 80 or more. The only stocks that get money.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
+      </div>
+      <div class="band bw" role="button" tabindex="0" aria-expanded="false" data-b="Watch">
+        <div class="btop"><span class="bico" aria-hidden="true">◐</span><span class="bcount"><span class="n" data-n="Watch">–</span><small>today</small></span></div>
+        <b>Watch</b><span class="tag">Good, not there yet</span>
+        <span class="dots" aria-hidden="true"><i class="g" style="--d:0ms"></i><i class="g" style="--d:70ms"></i><i class="g" style="--d:140ms"></i><i class="g" style="--d:210ms"></i><i class="g" style="--d:280ms"></i><i class="g" style="--d:350ms"></i><i class="w" style="--d:420ms"></i></span>
+        <span class="bdesc">Averages 60+, but at least one criterion falls short of 80.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
+      </div>
+      <div class="band ba" role="button" tabindex="0" aria-expanded="false" data-b="Avoid">
+        <div class="btop"><span class="bico" aria-hidden="true">✕</span><span class="bcount"><span class="n" data-n="Avoid">–</span><small>today</small></span></div>
+        <b>Avoid</b><span class="tag">Too many weak spots</span>
+        <span class="dots" aria-hidden="true"><i class="g" style="--d:0ms"></i><i class="a" style="--d:70ms"></i><i class="w" style="--d:140ms"></i><i class="a" style="--d:210ms"></i><i class="a" style="--d:280ms"></i><i class="w" style="--d:350ms"></i><i class="a" style="--d:420ms"></i></span>
+        <span class="bdesc">Averages below 60 across the seven criteria.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
+      </div>
+      <div class="band bn" role="button" tabindex="0" aria-expanded="false" data-b="Unpriced">
+        <div class="btop"><span class="bico" aria-hidden="true">?</span><span class="bcount"><span class="n" data-n="Unpriced">–</span><small>today</small></span></div>
+        <b>Not rated</b><span class="tag">Can’t be scored</span>
+        <span class="dots" aria-hidden="true"><i class="o" style="--d:0ms"></i><i class="o" style="--d:70ms"></i><i class="o" style="--d:140ms"></i><i class="o" style="--d:210ms"></i><i class="o" style="--d:280ms"></i><i class="o" style="--d:350ms"></i><i class="o" style="--d:420ms"></i></span>
+        <span class="bdesc">No share price, a foreign filer, or not on a major US exchange.</span><span class="bex"></span><span class="bmore">Show an example <span class="car">▸</span></span>
+      </div>
     </div>
     <div class="prose"><p><b>Today's action</b> then splits the quarter's budget across Invest-rated watchlist stocks in proportion to their score, capped at 25% of the budget each (less anything already held), in whole $1,000s. A Sheet note containing "hold" keeps the rating but withholds money until a person clears it. The tool advises; the Finance Business Manager decides.</p></div>
   </div>
@@ -993,7 +1032,8 @@ async function drawStockChart(t, code = state.sRange, animate = true) {
     if (pts.length < 2) throw new Error('Not enough price history for this range yet.');
     msg.hidden = true; svg.style.display = '';
     plotLine(svg, $('sTip'), pts.map(p => p[1]), i => pointLabel(pts[i][0], kind === 'intraday'), v => '$' + v.toFixed(2), animate);
-    [$('sDiff').className, $('sDiff').textContent] = diffText(pts[0][1], pts.at(-1)[1], code === 'MAX' ? 'since ' + pointLabel(pts[0][0], false) : words, v => '$' + v.toFixed(2));
+    { const a = pts[0][1], b = pts.at(-1)[1], d = b - a; $('sDiff').className = d >= 0 ? 'up' : 'down';
+      $('sDiff').innerHTML = `${d >= 0 ? '▲' : '▼'} <span class="damt">$${Math.abs(d).toFixed(2)}</span> (${Math.abs(d / a * 100).toFixed(1)}%) ${esc(code === 'MAX' ? 'since ' + pointLabel(pts[0][0], false) : words)}`; }
     $('sSrc').textContent = `${kind === 'max' ? 'Weekly closing prices' : 'Closing prices'}${kind === 'intraday' ? ', every 5 minutes (New York time)' : ''}: Twelve Data, ${pointLabel(pts[0][0], kind === 'intraday')} to ${pointLabel(pts.at(-1)[0], kind === 'intraday')}`;
   } catch (e) {
     if (state.selected !== t || !$('sChart')) return;
@@ -1052,7 +1092,24 @@ function showTab(name, { push = true } = {}) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 async function refDateOf() { const j = await getScores(), d = {}; for (const s of j.stocks) if (s.ref_price_date) d[s.ref_price_date] = (d[s.ref_price_date] || 0) + 1; return Object.entries(d).sort((a, b) => b[1] - a[1])[0]?.[0]; }
-async function fillRefDate() { const d = await refDateOf(); if (d && $('refDate')) $('refDate').textContent = 'closing prices of ' + dateOf(d); }
+async function fillBands() {
+  const box = $('bands'); if (!box || box.dataset.ready) return; box.dataset.ready = '1';
+  const j = await getScores(), by = {};
+  for (const st of j.stocks) { const b = st.band || 'Unpriced'; (by[b] ||= []).push(st); }
+  requestAnimationFrame(() => box.classList.add('live'));
+  box.querySelectorAll('.band').forEach(card => {
+    const b = card.dataset.b, list = by[b] || [], n = card.querySelector('.n');
+    countUp(n, list.length, { dec: 0, ms: 1100 });
+    const ex = list.filter(x => x.scores?.total != null).sort((a, c) => c.scores.total - a.scores.total)[0];
+    card.querySelector('.bex').innerHTML = ex
+      ? `Top-scoring ${b} today: <a href="#" data-t="${esc(ex.ticker)}">${esc(ex.ticker)} · ${esc(cleanName(ex.name))}</a> scores <b>${ex.scores.total.toFixed(1)}</b>.${weakHtml(ex.scores)}<span class="mini">${CRITERIA.map(([k, l]) => `<span class="${ex.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${ex.scores[k]}">${Math.round(ex.scores[k])}</span>`).join('')}</span>`
+      : 'For example, a company that files with the SEC from abroad, or one with no share price today. These never enter the Top 10 or Today’s action.';
+    const a = card.querySelector('.bex a'); if (a) a.onclick = e => { e.preventDefault(); e.stopPropagation(); openStored(a.dataset.t); };
+    const toggle = () => { const open = card.classList.toggle('open'); card.setAttribute('aria-expanded', open); card.querySelector('.bmore').innerHTML = (open ? 'Hide example' : 'Show an example') + ` <span class="car">${open ? '▾' : '▸'}</span>`; };
+    card.onclick = toggle; card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
+}
+async function fillRefDate() { fillBands(); const d = await refDateOf(); if (d && $('refDate')) $('refDate').textContent = 'closing prices of ' + dateOf(d); }
 const cleanName = n => titleCase(n).replace(/\s*\/[a-z]{2,3}\/?$/i, '');
 // Top 10: Invest by score; if fewer than 10, topped up with the highest-scoring Watch stocks. Stored nightly scores.
 async function renderTop10() {
