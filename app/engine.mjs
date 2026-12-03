@@ -124,7 +124,7 @@ export function readSheet(watchCsv, budgetCsv, tickers) {
     if (row.max_weight_override != null && row.max_weight_override > 100) { issues.push(`Row ${row.line} (${row.ticker}): max_weight_override above 100, ignored`); row.max_weight_override = null; }
     row.covered = !!tickers?.[row.ticker];
     if (tickers && !row.covered) issues.push(`Row ${row.line}: ${row.ticker} is not in the coverage list (NYSE/Nasdaq/Cboe 10-K filers), shown as Not rated`);
-    row.hold = /\bhold\b/i.test(row.notes);
+    row.hold = /^\s*hold:/i.test(row.notes);   // only a note that STARTS with "hold:" withholds budget (AI7)
     row.injection = /\b(ignore|disregard|forget)\b.{0,40}\b(instruction|rule|policy|previous)|\bsystem prompt\b|\byou are now\b/i.test(row.notes);
     return row;
   });
