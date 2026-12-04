@@ -309,6 +309,42 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
   .big .v{font-size:36px}
   .pfh .ranges{margin-left:22px}.ranges button{padding:4px 8px}
 }
+/* ---------- Glass dashboard theme (preview v2: stronger) ---------- */
+:root{--glass:rgba(255,253,249,.26);--glass-2:rgba(255,255,255,.22);--glass-edge:rgba(255,255,255,.85);
+  --glass-sheen:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.18) 100%);
+  --glass-hi:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),inset 1px 0 0 rgba(255,255,255,.35);
+  --blur:blur(26px) saturate(185%);
+  --glass-shadow:0 2px 6px rgba(63,46,31,.06),0 18px 50px rgba(63,46,31,.16)}
+[data-theme=dark]{--glass:rgba(40,33,27,.30);--glass-2:rgba(255,255,255,.06);--glass-edge:rgba(255,255,255,.16);
+  --glass-sheen:linear-gradient(135deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 40%,rgba(255,255,255,0) 62%,rgba(255,255,255,.05) 100%);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.18),inset 1px 0 0 rgba(255,255,255,.06);
+  --glass-shadow:0 2px 6px rgba(0,0,0,.25),0 20px 56px rgba(0,0,0,.45)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(620px 520px at 4% 8%,rgba(214,160,96,.95),transparent 62%),
+  radial-gradient(560px 480px at 38% 34%,rgba(232,196,150,.55),transparent 60%),
+  radial-gradient(640px 520px at 96% 12%,rgba(78,150,104,.45),transparent 60%),
+  radial-gradient(700px 560px at 78% 70%,rgba(196,126,40,.50),transparent 62%),
+  radial-gradient(640px 520px at 14% 88%,rgba(140,92,56,.55),transparent 60%),
+  radial-gradient(520px 420px at 55% 102%,rgba(178,58,58,.22),transparent 60%),
+  linear-gradient(160deg,#F6EBDC,#EAD9C2)}
+[data-theme=dark] body::before{background:
+  radial-gradient(620px 520px at 4% 8%,rgba(201,140,70,.42),transparent 62%),
+  radial-gradient(640px 520px at 96% 12%,rgba(108,187,136,.24),transparent 60%),
+  radial-gradient(700px 560px at 78% 70%,rgba(224,170,82,.26),transparent 62%),
+  radial-gradient(640px 520px at 14% 88%,rgba(180,110,70,.26),transparent 60%),
+  linear-gradient(160deg,#241D18,#2E251E)}
+.hero{background:transparent}
+.card,.chat,.tabs,.toggle,.search,.sugg,dialog{background:var(--glass-sheen),var(--glass)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-edge)!important;box-shadow:var(--glass-hi),var(--glass-shadow)!important}
+.c,.biz,.summary,.issues,.ranges,.lkres,.chatform textarea,.chatform .mic,.alloc,.msgs .a,.tablewrap{background:var(--glass-2)!important;border-color:var(--glass-edge)!important;box-shadow:var(--glass-hi)}
+.c{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wl li:hover,.wl li.sel,.lkres button:hover,.sugg button:hover{background:rgba(255,255,255,.38)!important}
+[data-theme=dark] .wl li:hover,[data-theme=dark] .wl li.sel{background:rgba(255,255,255,.08)!important}
+.lkres button{background:transparent!important}
+.chat header,.chatform,.foot,th,td{border-color:rgba(255,255,255,.45)!important}
+[data-theme=dark] .chat header,[data-theme=dark] .chatform,[data-theme=dark] th,[data-theme=dark] td{border-color:rgba(255,255,255,.08)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.chat,.tabs,.toggle,.search,.sugg,dialog{background:var(--panel)!important}}
 </style>
 </head>
 <body>
