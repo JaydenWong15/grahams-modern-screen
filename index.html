@@ -570,7 +570,23 @@ import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_M
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const critLevel = v => v == null ? '' : v >= 80 ? 'lv-g' : v >= 60 ? 'lv-y' : 'lv-r';
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
-const weakHtml = sc => { const w = weakest(sc); return w ? `<div class="weak-note${w.v < 80 ? ' lo' : ''}">weakest: ${esc(w.label)} ${Math.round(w.v)}</div>` : ''; };
+// Plain words for each criterion: a neutral name, and what a low score actually means
+const CRIT_WORDS = {
+  c1: { name: 'size', short: 'size just under the bar', weak: 'small size' },
+  c2: { name: 'financial condition', short: 'financial condition a little short', weak: 'weak financial condition' },
+  c3: { name: 'earnings stability', short: 'earnings not quite steady enough', weak: 'unsteady earnings' },
+  c4: { name: 'shareholder returns', short: 'shareholder returns a little short', weak: 'little cash returned to shareholders' },
+  c5: { name: 'earnings growth', short: 'earnings growth a little short', weak: 'slow earnings growth' },
+  c6: { name: 'price vs earnings', short: 'a slightly high price for its earnings', weak: 'a high price for its earnings' },
+  c7: { name: 'price vs assets', short: 'a slightly high price for its assets', weak: 'a high price for its assets' },
+};
+const critPhrase = (k, v) => v >= 80 ? CRIT_WORDS[k].name : v >= 60 ? CRIT_WORDS[k].short : CRIT_WORDS[k].weak;
+const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+const weakHtml = sc => { const w = weakest(sc); if (!w) return ''; const v = Math.round(w.v);
+  return `<div class="weak-note${w.v < 80 ? ' lo' : ''}">${w.v >= 80 ? `closest call: ${esc(CRIT_WORDS[w.k].name)} ${v}` : `${esc(cap1(critPhrase(w.k, w.v)))} (${v})`}</div>`; };
+const FLAG_KEY = { 'financial condition': 'c2', 'earnings stability': 'c3', 'shareholder returns': 'c4', 'earnings growth': 'c5', 'price vs earnings': 'c6', 'price vs assets': 'c7' };
+const flagWords = f => { const m = /^weak: (.+)$/.exec(f); return m && FLAG_KEY[m[1]] ? CRIT_WORDS[FLAG_KEY[m[1]]].weak : f; };
 import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions, stockBlock } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
@@ -852,9 +868,12 @@ async function openRow(ticker) {
   if (state.selected === ticker) renderStock(state.results[ticker], 'watchlist');
 }
 function codeReason(r, line) {
-  const weak = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 50).map(([, l]) => l.toLowerCase());
-  const strong = CRITERIA.filter(([k]) => r.scores[k] >= 80).length;
-  let t = `Meets the bar on ${strong} of 7 criteria${weak.length ? `; weakest on ${weak.join(' and ')}` : ''}.`;
+  const sc = r.scores, strong = CRITERIA.filter(([k]) => sc[k] >= 80).length;
+  const byLow = CRITERIA.map(([k]) => k).filter(k => sc[k] != null && sc[k] < 80).sort((a, b) => sc[a] - sc[b]);
+  const concerns = byLow.filter(k => sc[k] < 60).map(k => CRIT_WORDS[k].weak), near = byLow.filter(k => sc[k] >= 60).map(k => CRIT_WORDS[k].name);
+  let t = strong === 7 ? 'Meets the bar on all seven criteria.' : `Meets the bar on ${strong} of 7 criteria.`;
+  if (concerns.length) t += ` Main concern${concerns.length > 1 ? 's' : ''}: ${listWords(concerns)}.`;
+  if (near.length) t += ` Just under the bar on ${listWords(near)}.`;
   if (line?.alloc) t += ` Suggested ${money(line.alloc)}.`;
   else if (line?.excluded_reason && r.band === 'Invest') t += ` No budget: ${line.excluded_reason}.`;
   return t;
@@ -884,7 +903,7 @@ function renderStock(r, kind, quiet) {
     <div id="sBiz" class="biz"></div>
     <div id="sFacts"></div>
     <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${critLevel(r.scores[k])}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
-    ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(esc).join(' · ')}</div>` : ''}
+    ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(f => esc(flagWords(f))).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${!reason && kind === 'search' && r.aiReason === undefined ? '<div class="small">Writing a fuller explanation…</div>' : ''}</div></div>
     ${listed && !['nightly', 'stored'].includes(kind) ? `<div class="decide" role="group" aria-label="Your decision">
       <button class="b-i" data-d="Invest" aria-pressed="${dec?.decision === 'Invest'}">Invest</button>
@@ -907,10 +926,10 @@ function renderStock(r, kind, quiet) {
 function nextBand(r) {
   if (r.band === 'Too new') return `Has ${r.years ?? 'fewer than 5'} of the 5 years of annual reports needed; the scores below are what can be measured so far.`;
   if (r.total == null) return '';
-  const below = CRITERIA.filter(([k]) => r.scores[k] != null && r.scores[k] < 80).map(([, l]) => l.toLowerCase());
+  const below = CRITERIA.map(([k]) => k).filter(k => r.scores[k] != null && r.scores[k] < 80).sort((a, b) => r.scores[a] - r.scores[b]).map(k => critPhrase(k, r.scores[k]));
   if (r.band === 'Invest') return 'Clears the bar on all seven criteria.';
-  if (r.band === 'Watch' && r.total >= 80) return `Invest needs all seven at 80+; below on ${below.join(', ')}.`;
-  if (r.band === 'Watch') return `${(80 - r.total).toFixed(1)} points short on average, and below 80 on ${below.length} of 7 (${below.join(', ')}).`;
+  if (r.band === 'Watch' && r.total >= 80) return `Invest needs all seven at 80+; held back by ${listWords(below)}.`;
+  if (r.band === 'Watch') return `${(80 - r.total).toFixed(1)} points short on average, and under the bar on ${below.length} of 7: ${listWords(below)}.`;
   return `${(60 - r.total).toFixed(1)} points short of Watch.`;
 }
 function refreshStockButtons() {
