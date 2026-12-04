@@ -88,6 +88,13 @@ h2{margin:0;padding:20px 22px 8px;font:600 28px var(--serif);color:var(--brown-d
 .wl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .3s}
 .wl li:hover,.wl li.sel{background:var(--beige)}
 .wl li.gone{opacity:.45}
+.wtabs{display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 8px}
+.wtabs button{font:600 11.5px var(--sans);border:1.5px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:3px 9px;cursor:pointer;transition:background .2s}
+.wtabs button[aria-pressed=true]{background:var(--brown-d);border-color:var(--brown-d);color:var(--on-brown)}
+.wtabs .t-i{color:var(--invest);border-color:color-mix(in srgb,var(--invest) 45%,transparent)} .wtabs .t-i[aria-pressed=true]{background:var(--invest);border-color:var(--invest);color:var(--on-brown)}
+.wtabs .t-w{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 45%,transparent)} .wtabs .t-w[aria-pressed=true]{background:var(--watch);border-color:var(--watch);color:var(--on-brown)}
+.wtabs .t-a{color:var(--avoid);border-color:color-mix(in srgb,var(--avoid) 45%,transparent)} .wtabs .t-a[aria-pressed=true]{background:var(--avoid);border-color:var(--avoid);color:var(--on-brown)}
+.wl .dec{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
 .tk{font:600 15px var(--sans);letter-spacing:.03em}
 .co{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .r{display:flex;align-items:center}
@@ -393,6 +400,7 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
 <main>
   <aside class="card glide" aria-labelledby="wlh">
     <div class="wlh"><h2 id="wlh">Watchlist</h2><button class="add" id="addBtn" title="Add a stock to your watchlist">+ Add</button></div>
+    <div class="wtabs" id="wtabs" role="group" aria-label="Show your list or your decisions"></div>
     <ul class="wl" id="wl"><li class="small">Loading…</li></ul>
     <div class="wnote" id="wnote"></div>
     <div class="small" style="padding:6px 18px 12px;color:var(--muted)">Sheet values are fictional, for demonstration.</div>
@@ -578,7 +586,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AVATAR = $('avatar').innerHTML;
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const state = { data: null, sheet: null, results: {}, quotes: {}, policy: null, spy: null, selected: null, runAt: null,
+const state = { wlView: 'all', data: null, sheet: null, results: {}, quotes: {}, policy: null, spy: null, selected: null, runAt: null,
   decisions: load('gms.decisions', {}), log: load('gms.log', []), local: load('gms.mylist', { added: [], removed: [] }) };
 const saveDecisions = () => { localStorage.setItem('gms.decisions', JSON.stringify(state.decisions)); localStorage.setItem('gms.log', JSON.stringify(state.log)); };
 const saveLocal = () => localStorage.setItem('gms.mylist', JSON.stringify(state.local));
@@ -664,7 +672,35 @@ function changeHtml(q) {
   const c = q.change_pct; if (c == null) return '';
   return `<span class="${c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${c > 0 ? '▲' : c < 0 ? '▼' : '■'} ${Math.abs(c).toFixed(1)}%</span>`;
 }
+const DEC_VIEWS = [['all', 'All', ''], ['Invest', 'Invest', 't-i'], ['Watch', 'Watch', 't-w'], ['Avoid', 'Avoid', 't-a']];
+function renderDecisionTabs() {
+  const n = v => Object.values(state.decisions).filter(d => d.decision === v).length;
+  $('wtabs').innerHTML = DEC_VIEWS.map(([v, label, cls]) => `<button class="${cls}" data-v="${v}" aria-pressed="${state.wlView === v}">${label}${v === 'all' ? '' : ' ' + n(v)}</button>`).join('');
+  $('wtabs').querySelectorAll('button').forEach(b => b.onclick = () => { state.wlView = b.dataset.v; renderWatchlistShell(); });
+}
+function renderDecisionList(view) {
+  const ul = $('wl'), byT = Object.fromEntries(rows().map(r => [r.ticker, r]));
+  const items = Object.entries(state.decisions).filter(([, d]) => d.decision === view).sort((a, b) => (b[1].at || '').localeCompare(a[1].at || ''));
+  ul.innerHTML = items.map(([t, d]) => `<li tabindex="0" data-t="${esc(t)}" class="${state.selected === t ? 'sel' : ''}">
+    <div><div class="tk">${esc(t)}</div><div class="co">${esc(titleCase(byT[t]?.company || d.company || state.results[t]?.name || ''))}</div></div>
+    <div class="r"><div><div class="px">${view === 'Invest' ? money(d.amount || 0) : d.score != null ? 'score ' + d.score : ''}</div><div class="dec">${d.at ? dateOf(d.at) : ''}${d.band && d.band !== view ? ' · screen: ' + esc(d.band) : ''}</div></div>
+    <button class="x" data-x="${esc(t)}" title="Clear your decision on ${esc(t)}" aria-label="Clear your decision on ${esc(t)}">×</button></div></li>`).join('')
+    || `<li class="small">No ${view} decisions yet. Open a stock and choose ${view}.</li>`;
+  ul.querySelectorAll('li[data-t]').forEach(li => { const go = () => { state.returnTo = null; openRow(li.dataset.t); }; li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  ul.querySelectorAll('.x').forEach(b => b.onclick = e => { e.stopPropagation(); clearDecision(b.dataset.x); });
+  const total = items.reduce((s, [, d]) => s + (d.amount || 0), 0);
+  $('wnote').innerHTML = `Your ${view} decisions: ${items.length}${view === 'Invest' && items.length ? ' · ' + money(total) + ' in total' : ''} · saved in this browser`;
+}
+function clearDecision(t) {
+  const d = state.decisions[t]; if (!d) return;
+  delete state.decisions[t];
+  state.log.push({ at: new Date().toISOString(), ticker: t, decision: 'Cleared', amount: 0, score: d.score, band: d.band, price: d.price });
+  saveDecisions(); if (state.runAt) renderResults(); renderWatchlistShell();
+  if (state.selected === t && state.results[t] && !$('stock').hidden) renderStock(state.results[t], 'watchlist', true);
+}
 function renderWatchlistShell() {
+  renderDecisionTabs();
+  if (state.wlView !== 'all') { renderDecisionList(state.wlView); $('addBtn').disabled = true; return; }
   const list = rows(), ul = $('wl');
   ul.innerHTML = list.map(r => `<li tabindex="0" data-t="${esc(r.ticker)}" class="${state.decisions[r.ticker]?.decision === 'Avoid' ? 'gone' : ''} ${state.selected === r.ticker ? 'sel' : ''}">
     <div><div class="tk">${esc(r.ticker)}${r.hold ? ' <span class="note" title="Sheet note says hold">⚑</span>' : ''}${r.origin === 'browser' ? '<span class="badge" title="Added in this browser">yours</span>' : ''}</div><div class="co">${esc(titleCase(r.company))}</div></div>
@@ -897,7 +933,7 @@ function showAlloc(r, line) {
 }
 function record(r, decision, amount) {
   const at = new Date().toISOString();
-  state.decisions[r.ticker] = { decision, amount, at, score: r.total, band: r.band, price: r.sources.price?.value ?? null };
+  state.decisions[r.ticker] = { decision, amount, at, score: r.total, band: r.band, price: r.sources.price?.value ?? null, company: r.name };
   state.log.push({ at, ticker: r.ticker, decision, amount, score: r.total, band: r.band, price: r.sources.price?.value ?? null, price_source: r.sources.price?.override ? 'Sheet override' : r.sources.price?.source, sec_to: r.sources.sec.earnings_through });
   saveDecisions();
   if (state.runAt) renderResults();
@@ -1355,6 +1391,7 @@ loadData().then(async () => {
   if (qs.get('stored')) { await renderTop10(); openStored(qs.get('stored')); }
   // preview hooks for automated screenshots
   if (qs.get('lookup')) await lookupAll(qs.get('lookup'));
+  if (['Invest', 'Watch', 'Avoid'].includes(qs.get('wl'))) { state.wlView = qs.get('wl'); renderWatchlistShell(); }
   if (qs.get('type')) { $('q').value = qs.get('type'); await loadListed(); $('q').oninput(); }
   if (qs.get('auto') === 'action') { await todaysAction(); if (qs.get('open')) await openRow(qs.get('open')); if (qs.get('alloc')) decide(state.results[qs.get('open')], 'Invest'); }
   if (qs.get('auto') === 'search') await liveSearch(qs.get('t'), qs.get('t'));
