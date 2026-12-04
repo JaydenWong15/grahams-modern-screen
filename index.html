@@ -566,27 +566,14 @@ th .mini span{background:none;font:600 10px var(--sans);letter-spacing:.04em;col
 </form></dialog>
 
 <script type="module">
-import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_MAX, CRITERIA, fmt, SPY_REF } from './app/engine.mjs';
+import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_MAX, CRITERIA, fmt, SPY_REF, CRIT_WORDS, critPhrase, flagWords } from './app/engine.mjs';
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const critLevel = v => v == null ? '' : v >= 80 ? 'lv-g' : v >= 60 ? 'lv-y' : 'lv-r';
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
-// Plain words for each criterion: a neutral name, and what a low score actually means
-const CRIT_WORDS = {
-  c1: { name: 'size', short: 'size just under the bar', weak: 'small size' },
-  c2: { name: 'financial condition', short: 'financial condition a little short', weak: 'weak financial condition' },
-  c3: { name: 'earnings stability', short: 'earnings not quite steady enough', weak: 'unsteady earnings' },
-  c4: { name: 'shareholder returns', short: 'shareholder returns a little short', weak: 'little cash returned to shareholders' },
-  c5: { name: 'earnings growth', short: 'earnings growth a little short', weak: 'slow earnings growth' },
-  c6: { name: 'price vs earnings', short: 'a slightly high price for its earnings', weak: 'a high price for its earnings' },
-  c7: { name: 'price vs assets', short: 'a slightly high price for its assets', weak: 'a high price for its assets' },
-};
-const critPhrase = (k, v) => v >= 80 ? CRIT_WORDS[k].name : v >= 60 ? CRIT_WORDS[k].short : CRIT_WORDS[k].weak;
 const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const weakHtml = sc => { const w = weakest(sc); if (!w) return ''; const v = Math.round(w.v);
   return `<div class="weak-note${w.v < 80 ? ' lo' : ''}">${w.v >= 80 ? `closest call: ${esc(CRIT_WORDS[w.k].name)} ${v}` : `${esc(cap1(critPhrase(w.k, w.v)))} (${v})`}</div>`; };
-const FLAG_KEY = { 'financial condition': 'c2', 'earnings stability': 'c3', 'shareholder returns': 'c4', 'earnings growth': 'c5', 'price vs earnings': 'c6', 'price vs assets': 'c7' };
-const flagWords = f => { const m = /^weak: (.+)$/.exec(f); return m && FLAG_KEY[m[1]] ? CRIT_WORDS[FLAG_KEY[m[1]]].weak : f; };
 import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions, stockBlock } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
