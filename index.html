@@ -169,7 +169,10 @@ tbody tr{cursor:pointer;transition:background .3s} tbody tr:hover td{background:
 .c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
 .c .l{font-size:14.5px;font-weight:700;color:var(--ink)} .c .s{font:600 32px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
 .c .w{font-size:12.5px} .c .f{font-size:11px;color:var(--muted);margin-top:4px}
-.c.lv-g .s{color:var(--invest)} .c.lv-y .s{color:var(--watch)} .c.lv-r .s{color:var(--avoid)}
+.c .s{display:inline-block;padding:2px 14px 4px;margin:6px 0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);line-height:1.1}
+.c.lv-g .s{color:var(--invest);background:color-mix(in srgb,var(--invest) 13%,transparent);border-color:color-mix(in srgb,var(--invest) 45%,transparent)}
+.c.lv-y .s{color:var(--watch);background:color-mix(in srgb,var(--watch) 13%,transparent);border-color:color-mix(in srgb,var(--watch) 45%,transparent)}
+.c.lv-r .s{color:var(--avoid);background:color-mix(in srgb,var(--avoid) 13%,transparent);border-color:color-mix(in srgb,var(--avoid) 45%,transparent)}
 .flags{padding:4px 22px 0;font-size:12.5px;color:var(--watch)}
 .analyst{display:flex;gap:14px;margin:12px 22px;padding:16px 18px;border-radius:14px;background:var(--beige);font-size:14.5px}
 .analyst .av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--panel);border:1.5px solid var(--brown)}
