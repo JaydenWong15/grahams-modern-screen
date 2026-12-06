@@ -139,6 +139,10 @@ table{width:100%;border-collapse:collapse}
 th{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 22px;white-space:nowrap}
 td{white-space:nowrap;padding:14px 22px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 tbody tr{cursor:pointer;transition:background .3s} tbody tr:hover td{background:var(--bg)}
+tbody tr.grp{cursor:default} tbody tr.grp:hover td{background:transparent}
+tr.grp td{padding:16px 22px 6px;border-top:2px solid var(--gc,var(--line));font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gc,var(--muted))}
+tr.grp:first-child td{padding-top:10px}
+tr.grp .n{font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--muted);margin-left:6px}
 .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;font:600 12.5px var(--sans);color:#fff;white-space:nowrap}
 .pill.Invest{background:var(--invest)}.pill.Watch{background:var(--watch)}.pill.Avoid{background:var(--avoid)}.pill.Not{background:var(--none)}
 [data-theme=dark] .pill{color:#2B241E}
@@ -854,7 +858,7 @@ function renderResults() {
     <div class="budget"><span>Budget <b>${money(p.budget)}</b></span><span>Suggested <b>${money(p.allocated)}</b></span><span>Unallocated <b>${money(p.unallocated)}</b></span>${p.held_back ? `<span>Held back <b>${p.held_back}</b></span>` : ''}</div>
     ${sh.issues.length ? `<div class="issues">⚑ Sheet checks<ul>${sh.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
     <div class="tablewrap"><table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th><th>Amount</th><th>Note</th></tr></thead><tbody>
-    ${lines.map(l => `<tr data-t="${esc(l.ticker)}" tabindex="0">
+    ${lines.map((l, i) => `${i === 0 || lines[i - 1].band !== l.band ? `<tr class="grp" style="--gc:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[l.band] || 'none'})"><td colspan="5">${esc(l.band)}<span class="n">${(n => `${n} stock${n === 1 ? '' : 's'}`)(lines.filter(x => x.band === l.band).length)}</span></td></tr>` : ''}<tr data-t="${esc(l.ticker)}" tabindex="0">
       <td><b>${esc(l.ticker)}</b> ${esc(titleCase(l.company))}</td>
       <td>${l.total == null ? '–' : `<span class="bar"><i style="width:${Math.max(0, Math.min(100, l.total))}%"></i></span>${l.total.toFixed(1)}${weakHtml(state.results[l.ticker]?.scores)}`}</td>
       <td>${pill(l.band)}</td>
