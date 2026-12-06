@@ -9,8 +9,10 @@ export const SPY_REF = { date: '2024-12-31', close: 586.08 };   // SPY close on 
 export const DEFAULT_CAP_PCT = 25;                                 // budget rule: max 25% of the quarter budget per stock
 export const BAND_ORDER = { Invest: 0, Watch: 1, Avoid: 2, 'Too new': 3, 'Not rated': 4 };
 export const CRITERIA = [
-  ['c1', 'Adequate size'], ['c2', 'Strong financial condition'], ['c3', 'Earnings stability'],
-  ['c4', 'Shareholder returns'], ['c5', 'Earnings growth'], ['c6', 'Moderate price to earnings'], ['c7', 'Moderate price to assets'],
+  // Neutral names: Graham's titles ("Strong financial condition", "Adequate size", "Moderate price…") read as a verdict
+  // whatever the score (H33); the verdict comes from critVerdict(score) instead. Graham's titles are in GRAHAM_TITLES.
+  ['c1', 'Size'], ['c2', 'Financial condition'], ['c3', 'Earnings stability'],
+  ['c4', 'Shareholder returns'], ['c5', 'Earnings growth'], ['c6', 'Price vs earnings'], ['c7', 'Price vs assets'],
 ];
 
 const r1 = x => x == null || !isFinite(x) ? null : Math.round(x * 10) / 10;
@@ -214,7 +216,11 @@ export const CRIT_WORDS = {
 export const critPhrase = (k, v) => v == null ? CRIT_WORDS[k].name : v >= 80 ? CRIT_WORDS[k].name : v >= 60 ? CRIT_WORDS[k].short : CRIT_WORDS[k].weak;
 const FLAG_KEY = { 'financial condition': 'c2', 'earnings stability': 'c3', 'shareholder returns': 'c4', 'earnings growth': 'c5', 'price vs earnings': 'c6', 'price vs assets': 'c7' };
 export const flagWords = f => { const m = /^weak: (.+)$/.exec(f); return m && FLAG_KEY[m[1]] ? CRIT_WORDS[FLAG_KEY[m[1]]].weak : f; };
-const verdictOf = v => v == null ? 'not measurable' : v >= 80 ? 'meets the bar' : v >= 60 ? 'a little short of the bar' : 'well short of the bar';
+export const GRAHAM_TITLES = { c1: 'Adequate size', c2: 'Strong financial condition', c3: 'Earnings stability', c4: 'Dividend record', c5: 'Earnings growth', c6: 'Moderate price to earnings', c7: 'Moderate price to assets' };
+// One verdict scale for every criterion and every stock (H33, H34): 90+ excellent, 80–90 strong (both pass the 80 bar),
+// 60–80 a little short, under 60 weak. The card tag and the AI's reading use the same words.
+export const critVerdict = v => v == null ? 'Not measurable' : v >= 90 ? 'Excellent' : v >= 80 ? 'Strong' : v >= 60 ? 'A little short' : 'Weak';
+const verdictOf = v => v == null ? 'not measurable' : v >= 90 ? 'excellent, well above the bar' : v >= 80 ? 'strong, meets the bar' : v >= 60 ? 'a little short of the bar' : 'weak, well short of the bar';
 export const critReading = (k, v) => v == null ? 'not measurable' : `${v}, ${verdictOf(v)}${v < 80 ? ' (' + critPhrase(k, v) + ')' : ''}`;
 
 // ---------------------------------------------------------------- browser-only watchlist edits (C36)

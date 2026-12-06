@@ -189,7 +189,12 @@ tbody tr.gap{cursor:default}
 .vline{margin-top:12px;font-size:15px}
 .crit{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:16px 22px 6px}
 .c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
-.c .l{font-size:14.5px;font-weight:700;color:var(--ink)} .c .s{font:600 32px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
+.c .l{font-size:14.5px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.c .vd{font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--muted);border:1px solid var(--line)}
+.c.lv-g .vd{color:var(--invest);border-color:color-mix(in srgb,var(--invest) 50%,transparent)}
+.c.lv-g .vd.vx{color:#fff;background:var(--invest);border-color:var(--invest)} [data-theme=dark] .c.lv-g .vd.vx{color:#1E2A22}
+.c.lv-y .vd{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 50%,transparent)}
+.c.lv-r .vd{color:var(--avoid);border-color:color-mix(in srgb,var(--avoid) 50%,transparent)} .c .s{font:600 32px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
 .c .w{font-size:12.5px} .c .f{font-size:11px;color:var(--muted);margin-top:4px}
 .c .s{display:inline-block;padding:2px 14px 4px;margin:6px 0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);line-height:1.1}
 .c.lv-g .s{color:var(--invest);background:color-mix(in srgb,var(--invest) 13%,transparent);border-color:color-mix(in srgb,var(--invest) 45%,transparent)}
@@ -509,6 +514,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="card glide" style="animation-delay:.08s">
     <h2>How a stock is rated</h2>
     <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights). Neither end comes easily: 100 is reserved for the very best, and a weak result shrinks gradually rather than dropping to 0. A 0 appears only when a test can't be measured at all (for example, no earnings to value), and the stock page says so.</p>
+      <p>Each criterion on a stock's page carries one word for its score, the same for every criterion: <b>Excellent</b> 90 and over, <b>Strong</b> 80 to 90 (both meet the bar), <b>A little short</b> 60 to 80, <b>Weak</b> under 60. The criterion names themselves are neutral; Graham's original titles, such as "strong financial condition", are shown below for reference only.</p>
       <p>The rating follows Graham's own logic: a defensive stock must pass <i>every</i> test, so one weak area can't be hidden by strength elsewhere.</p></div>
     <div class="bands" id="bands">
       <div class="band bi" role="button" tabindex="0" aria-expanded="false" data-b="Invest">
@@ -549,12 +555,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <h2>The seven criteria</h2>
     <div class="lede">Graham set these rules in <i>The Intelligent Investor</i> (1973) for the defensive investor. Each one is kept in spirit, with changes where today's companies or accounts would otherwise mislead.</div>
 
-    <div class="crx"><h3>1 · Adequate size</h3><div class="cols">
+    <div class="crx"><h3>1 · Size <small>Graham: adequate size</small></h3><div class="cols">
       <div><b>Graham</b>Annual sales of at least $100 million (industrial companies).</div>
       <div><b>Ours</b>The same $100 million in 1971 dollars, raised with US inflation: about <strong>$775 million</strong> of revenue for FY2024. One bar for every sector.</div>
       <div><b>Score</b>80 at the bar. Above it, rises on a log scale to 100 for the largest US company. Below it, falls on a log scale to 0 at $1 million.</div></div></div>
 
-    <div class="crx"><h3>2 · Strong financial condition</h3><div class="cols">
+    <div class="crx"><h3>2 · Financial condition <small>Graham: strong financial condition</small></h3><div class="cols">
       <div><b>Graham</b>Current assets at least twice current liabilities, and long-term debt no larger than net current assets (working capital).</div>
       <div><b>Ours</b>Deferred revenue (customer prepayments, which are not cash owed) is taken out of current liabilities first. The bar is a 2.0 ratio, or the sector's top quarter if that is lower. The debt test uses the same adjusted figures, from the latest quarterly balance sheet. Banks, insurers, brokers and REITs have no current/non-current split, so they are judged on equity ÷ total assets against their own group.</div>
       <div><b>Score</b>Average of two parts. <i>Liquidity:</i> 50 at the sector median, 80 at the bar, 100 at the sector's top 10%. <i>Debt:</i> 100 with no long-term debt; 80–100 when debt is below working capital; falling in proportion above it; 0 if working capital is negative.</div></div></div>
@@ -574,12 +580,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div><b>Ours</b>Earnings per share after inflation (FY2012–2024), on adjusted earnings, measured with a trend line through every year instead of two endpoints. Same bar: one-third over 10 years. A flag shows when most of the growth came from buying back shares rather than from the business.</div>
       <div><b>Score</b>80 at the bar, up to 100 for the fastest-growing 10% of large companies. Flat earnings = 40; falling earnings score lower the faster they fell, but never 0 (falling 3.3% a year = 20). Not measurable (0) with losses at both ends or under 5 years of history. Reduced if fewer years are on record.</div></div></div>
 
-    <div class="crx"><h3>6 · Moderate price to earnings</h3><div class="cols">
+    <div class="crx"><h3>6 · Price vs earnings <small>Graham: moderate price to earnings</small></h3><div class="cols">
       <div><b>Graham</b>Price no more than 15 times average earnings of the past 3 years.</div>
       <div><b>Ours</b>Price ÷ 3-year average adjusted earnings, rolled forward to the latest quarter. Compared with the sector's median P/E instead of a fixed 15, because fair multiples differ widely between industries. Sector medians come from FY2024 and move with the S&amp;P 500 since 31 Dec 2024.</div>
       <div><b>Score</b>Against the sector median: half or less = 100; three-quarters = 80; equal = 50; above it, 50 ÷ the multiple (1.5 times = 33, twice = 25), never 0. Not measurable (0) without positive earnings.</div></div></div>
 
-    <div class="crx"><h3>7 · Moderate price to assets</h3><div class="cols">
+    <div class="crx"><h3>7 · Price vs assets <small>Graham: moderate price to assets</small></h3><div class="cols">
       <div><b>Graham</b>Price no more than 1.5 times book value (or P/E × price-to-book no more than 22.5).</div>
       <div><b>Ours</b>Book value is understated for modern companies, which build value through research, software and brands that accounts expense immediately. So past R&amp;D and 30% of selling and admin costs (last 4 years, written down 20% a year) are added back as assets. Compared with the sector's median price-to-book. Graham's 22.5 product is not used.</div>
       <div><b>Score</b>Three-quarters of the sector median = 80, rising evenly to 100 only at zero; equal to the median = 50; above it, 50 ÷ the multiple, never 0. Not measurable (0) if book value is zero or negative.</div></div></div>
@@ -617,7 +623,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </form></dialog>
 
 <script type="module">
-import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_MAX, CRITERIA, fmt, SPY_REF, CRIT_WORDS, critPhrase, flagWords } from './app/engine.mjs';
+import { scoreFromFacts, readSheet, applyPolicy, findTicker, myList, WATCHLIST_MAX, CRITERIA, fmt, SPY_REF, CRIT_WORDS, critPhrase, flagWords, critVerdict } from './app/engine.mjs';
 // Weakest criterion, shown beside a score so a high-average Watch stock explains itself
 const critLevel = v => v == null ? '' : v >= 80 ? 'lv-g' : v >= 60 ? 'lv-y' : 'lv-r';
 const weakest = sc => { if (!sc) return null; const w = CRITERIA.filter(([k]) => sc[k] != null).sort((a, b) => sc[a[0]] - sc[b[0]])[0]; return w ? { k: w[0], label: w[1].toLowerCase(), v: sc[w[0]] } : null; };
@@ -944,7 +950,7 @@ function renderStock(r, kind, quiet) {
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
     <div id="sBiz" class="biz"></div>
     <div id="sFacts"></div>
-    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${critLevel(r.scores[k])}"><div class="l">${label}</div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
+    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${critLevel(r.scores[k])}"><div class="l"><span>${label}</span><span class="vd${r.scores[k] >= 90 ? ' vx' : ''}">${critVerdict(r.scores[k])}</span></div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(f => esc(flagWords(f))).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${!reason && kind === 'search' && r.aiReason === undefined ? '<div class="small">Writing a fuller explanation…</div>' : ''}</div></div>
     ${listed && !['nightly', 'stored'].includes(kind) ? `<div class="decide" role="group" aria-label="Your decision">
@@ -1461,7 +1467,7 @@ async function renderTop10() {
     <td><b>${esc(s.ticker)}</b> ${esc(cleanName(s.name))}<div class="small">${esc(state.data.insights?.sector_names?.[s.sector] || s.sector)}</div></td>
     <td><span class="bar"><i style="width:${Math.max(0, Math.min(100, s.scores.total))}%"></i></span>${s.scores.total.toFixed(1)}${weakHtml(s.scores)}</td>
     <td>${pill(s.band)}</td>
-    <td class="crt">${(() => { const nb = CRITERIA.filter(([k]) => s.scores[k] < 80).length; return `<button class="crtb${nb ? ' lo' : ''}" aria-expanded="false">${nb ? nb + ' below 80' : 'All 7 at 80+'} <span class="car">▸</span></button>`; })()}<div class="crtd" hidden><span class=\"mini lab\"><span title=\"Adequate size\">Size</span><span title=\"Strong financial condition\">Fin</span><span title=\"Earnings stability\">Stab</span><span title=\"Shareholder returns\">Ret</span><span title=\"Earnings growth\">Grow</span><span title=\"Moderate price to earnings\">P/E</span><span title=\"Moderate price to assets\">P/B</span></span><span class="mini">${CRITERIA.map(([k, l]) => `<span class="${s.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${s.scores[k]}">${Math.round(s.scores[k])}</span>`).join('')}</span></div></td>
+    <td class="crt">${(() => { const nb = CRITERIA.filter(([k]) => s.scores[k] < 80).length; return `<button class="crtb${nb ? ' lo' : ''}" aria-expanded="false">${nb ? nb + ' below 80' : 'All 7 at 80+'} <span class="car">▸</span></button>`; })()}<div class="crtd" hidden><span class=\"mini lab\"><span title=\"Size\">Size</span><span title=\"Financial condition\">Fin</span><span title=\"Earnings stability\">Stab</span><span title=\"Shareholder returns\">Ret</span><span title=\"Earnings growth\">Grow</span><span title=\"Price vs earnings\">P/E</span><span title=\"Price vs assets\">P/B</span></span><span class="mini">${CRITERIA.map(([k, l]) => `<span class="${s.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${s.scores[k]}">${Math.round(s.scores[k])}</span>`).join('')}</span></div></td>
     <td>${onList(s.ticker) ? '<span class="onlist">On your list</span>' : `<button class="add sm" data-add="${esc(s.ticker)}" title="Add ${esc(s.ticker)} to your watchlist">+ Watchlist</button>`}</td></tr>`).join('');
   $('t10foot').textContent = `Stored scores from the nightly refresh (${dateOf(j.generated)}). Criteria 6–7 use reference closing prices of ${dateOf(refDate)}; open a stock and search it to score it live with today's price.`;
   $('t10body').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openStored(tr.dataset.t); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
