@@ -1461,7 +1461,7 @@ async function renderTop10() {
   const dates = {}; for (const s of j.stocks) if (s.ref_price_date) dates[s.ref_price_date] = (dates[s.ref_price_date] || 0) + 1;
   const refDate = Object.entries(dates).sort((a, b) => b[1] - a[1])[0]?.[0];
   if ($('refDate')) $('refDate').textContent = 'closing prices of ' + dateOf(refDate);
-  $('t10lede').innerHTML = `${nInvest} US-listed ${nInvest === 1 ? 'company passes' : 'companies pass'} all seven criteria today${nInvest >= 10 ? '; here are the ten with the highest scores' : `; the list is topped up with the ${10 - nInvest} highest-scoring Watch stocks`}.`;
+  $('t10lede').innerHTML = `${nInvest} US-listed ${nInvest === 1 ? 'company passes' : 'companies pass'} all seven criteria at the reference prices of ${dateOf(refDate)}${nInvest >= 10 ? '; here are the ten with the highest scores' : `; the list is topped up with the ${10 - nInvest} highest-scoring Watch stocks`}.`;
   $('t10body').innerHTML = top.map((s, i) => `<tr data-t="${esc(s.ticker)}" tabindex="0">
     <td class="rk">${i + 1}</td>
     <td><b>${esc(s.ticker)}</b> ${esc(cleanName(s.name))}<div class="small">${esc(state.data.insights?.sector_names?.[s.sector] || s.sector)}</div></td>
@@ -1469,7 +1469,7 @@ async function renderTop10() {
     <td>${pill(s.band)}</td>
     <td class="crt">${(() => { const nb = CRITERIA.filter(([k]) => s.scores[k] < 80).length; return `<button class="crtb${nb ? ' lo' : ''}" aria-expanded="false">${nb ? nb + ' below 80' : 'All 7 at 80+'} <span class="car">▸</span></button>`; })()}<div class="crtd" hidden><span class=\"mini lab\"><span title=\"Size\">Size</span><span title=\"Financial condition\">Fin</span><span title=\"Earnings stability\">Stab</span><span title=\"Shareholder returns\">Ret</span><span title=\"Earnings growth\">Grow</span><span title=\"Price vs earnings\">P/E</span><span title=\"Price vs assets\">P/B</span></span><span class="mini">${CRITERIA.map(([k, l]) => `<span class="${s.scores[k] < 80 ? 'lo' : ''}" title="${l}: ${s.scores[k]}">${Math.round(s.scores[k])}</span>`).join('')}</span></div></td>
     <td>${onList(s.ticker) ? '<span class="onlist">On your list</span>' : `<button class="add sm" data-add="${esc(s.ticker)}" title="Add ${esc(s.ticker)} to your watchlist">+ Watchlist</button>`}</td></tr>`).join('');
-  $('t10foot').textContent = `Stored scores from the nightly refresh (${dateOf(j.generated)}). Criteria 6–7 use reference closing prices of ${dateOf(refDate)}; open a stock and search it to score it live with today's price.`;
+  $('t10foot').textContent = `Stored scores from the nightly refresh (${dateOf(j.generated)}). Criteria 6–7 use reference closing prices of ${dateOf(refDate)}; opening a stock scores it live at today's price, so its price criteria (6–7), score and rating can differ from this list.`;
   $('t10body').querySelectorAll('tr[data-t]').forEach(tr => { const go = () => openStored(tr.dataset.t); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
   $('t10body').querySelectorAll('.crtb').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.nextElementSibling, open = d.hidden; d.hidden = !open; b.setAttribute('aria-expanded', open); b.querySelector('.car').textContent = open ? '▾' : '▸'; });
   $('t10body').querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); addStock(b.dataset.add); renderTop10(); });
