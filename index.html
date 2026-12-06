@@ -125,11 +125,20 @@ svg.chart.s{height:220px}
 .primary{border:0;background:var(--brown);color:var(--on-brown);border-radius:999px;padding:13px 38px;font:600 15px var(--sans);box-shadow:0 6px 18px rgba(107,79,53,.25);cursor:pointer;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .primary:hover{transform:translateY(-2px)} .primary:disabled{opacity:.65;cursor:wait;transform:none}
 .progress{padding:4px 22px 22px;color:var(--muted)}
-.summary{margin:4px 22px 16px;padding:16px 20px;border-radius:14px;background:var(--beige);font-size:14px}
-.summary .h{font:600 22px/1.2 var(--serif);color:var(--brown-d);display:block;margin-bottom:4px}
-.summary .ap{font-weight:600;margin-top:6px}
-.summary .wr{color:var(--watch);font-size:13px;margin-top:4px}
-.summary .fine{font-size:11.5px;color:var(--muted);margin-top:8px}
+.summary{margin:4px 22px 18px;padding:20px 22px;border-radius:14px;background:var(--beige);font-size:14.5px;line-height:1.6}
+.summary .h{font:600 23px/1.25 var(--serif);color:var(--brown-d);display:block;margin-bottom:8px}
+.summary .sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.summary .lbl{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.summary .lbl.i{color:var(--invest)} .summary .lbl.w{color:var(--watch)}
+.summary .chips{display:flex;flex-wrap:wrap;gap:8px}
+.summary .chip{display:inline-flex;gap:10px;align-items:baseline;padding:7px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--invest) 50%,transparent);background:color-mix(in srgb,var(--invest) 14%,transparent);font-variant-numeric:tabular-nums}
+.summary .chip b{color:var(--invest);letter-spacing:.02em}
+.summary .tot{margin-top:10px;font-size:13px;color:var(--muted)} .summary .tot b{color:inherit}
+.summary .ap{font-weight:600}
+.summary .wrs{display:grid;gap:8px}
+.summary .wr{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:10px;border-left:3px solid var(--watch);background:color-mix(in srgb,var(--watch) 13%,transparent);font-size:13.5px;line-height:1.55}
+.summary .wr .ic{color:var(--watch);font-weight:700}
+.summary .fine{font-size:11.5px;color:var(--muted);margin-top:16px}
 .budget{display:flex;flex-wrap:wrap;gap:4px 22px;padding:0 22px 12px;font-size:13px;color:var(--muted)}
 .budget b{color:var(--ink);font-weight:600}
 .issues{margin:0 22px 12px;padding:10px 14px;border-radius:12px;background:var(--beige);color:var(--watch);font-size:12.5px}
@@ -140,9 +149,11 @@ th{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:
 td{white-space:nowrap;padding:14px 22px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 tbody tr{cursor:pointer;transition:background .3s} tbody tr:hover td{background:var(--bg)}
 tbody tr.grp{cursor:default} tbody tr.grp:hover td{background:transparent}
-tr.grp td{padding:16px 22px 6px;border-top:2px solid var(--gc,var(--line));font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gc,var(--muted))}
-tr.grp:first-child td{padding-top:10px}
-tr.grp .n{font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--muted);margin-left:6px}
+tr.grp td{padding:12px 22px;border-top:4px solid var(--gc,var(--line));border-bottom:1px solid color-mix(in srgb,var(--gc,var(--line)) 45%,transparent);background:color-mix(in srgb,var(--gc,var(--line)) 20%,transparent)!important;font:800 14px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gc,var(--muted))}
+tr.grp .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--gc);margin-right:10px;vertical-align:-1px}
+tr.grp .n{font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:none;color:var(--gc);opacity:.85;margin-left:10px}
+tr.gap td{height:22px;padding:0;border:0;background:transparent!important}
+tbody tr.gap{cursor:default}
 .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:999px;font:600 12.5px var(--sans);color:#fff;white-space:nowrap}
 .pill.Invest{background:var(--invest)}.pill.Watch{background:var(--watch)}.pill.Avoid{background:var(--avoid)}.pill.Not{background:var(--none)}
 [data-theme=dark] .pill{color:#2B241E}
@@ -840,7 +851,11 @@ function aiCardHtml() {
   if (state.cardPending) return '<div class="summary"><span class="h">The Analyst is reading today’s results…</span></div>';
   if (state.cardError) return `<div class="summary"><span class="h">The Analyst is unavailable just now.</span>The ratings and amounts below come from the policy code and stand on their own.<div class="fine">${esc(state.cardError)}</div></div>`;
   const c = state.card; if (!c) return '';
-  return `<div class="summary"><span class="h">${esc(c.headline)}</span>${esc(c.summary)}<div class="ap">${esc(c.approve)}</div>${(c.warnings || []).slice(0, 2).map(w => `<div class="wr">⚑ ${esc(w)}</div>`).join('')}<div class="fine">AI explanation of code-computed results. You make the final decision.</div></div>`;
+  const p = state.policy, buys = (p?.lines || []).filter(l => l.alloc > 0), warns = (c.warnings || []).slice(0, 2);
+  return `<div class="summary"><span class="h">${esc(c.headline)}</span><div>${esc(c.summary)}</div>
+    <div class="sec"><span class="lbl i">Approve</span>${buys.length ? `<div class="chips">${buys.map(l => `<span class="chip"><b>${esc(l.ticker)}</b>${money(l.alloc)}</span>`).join('')}</div><div class="tot">Total <b>${money(p.allocated)}</b> of ${money(p.budget)}${p.unallocated ? ` · ${money(p.unallocated)} unallocated` : ''}</div>` : `<div class="ap">${esc(c.approve)}</div>`}</div>
+    ${warns.length ? `<div class="sec"><span class="lbl w">Check before approving</span><div class="wrs">${warns.map(w => `<div class="wr"><span class="ic">⚑</span><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}
+    <div class="fine">AI explanation of code-computed results. Amounts come from the policy code. You make the final decision.</div></div>`;
 }
 const aiReasonFor = t => state.card?.reasons?.find(x => String(x.ticker).toUpperCase() === t)?.reason;
 function policyNow() {
@@ -858,7 +873,7 @@ function renderResults() {
     <div class="budget"><span>Budget <b>${money(p.budget)}</b></span><span>Suggested <b>${money(p.allocated)}</b></span><span>Unallocated <b>${money(p.unallocated)}</b></span>${p.held_back ? `<span>Held back <b>${p.held_back}</b></span>` : ''}</div>
     ${sh.issues.length ? `<div class="issues">⚑ Sheet checks<ul>${sh.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
     <div class="tablewrap"><table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th><th>Amount</th><th>Note</th></tr></thead><tbody>
-    ${lines.map((l, i) => `${i === 0 || lines[i - 1].band !== l.band ? `<tr class="grp" style="--gc:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[l.band] || 'none'})"><td colspan="5">${esc(l.band)}<span class="n">${(n => `${n} stock${n === 1 ? '' : 's'}`)(lines.filter(x => x.band === l.band).length)}</span></td></tr>` : ''}<tr data-t="${esc(l.ticker)}" tabindex="0">
+    ${lines.map((l, i) => `${i === 0 || lines[i - 1].band !== l.band ? `${i ? '<tr class="gap" aria-hidden="true"><td colspan="5"></td></tr>' : ''}<tr class="grp" style="--gc:var(--${{ Invest: 'invest', Watch: 'watch', Avoid: 'avoid' }[l.band] || 'none'})"><td colspan="5"><span class="dot"></span>${esc(l.band)}<span class="n">${(n => `${n} stock${n === 1 ? '' : 's'}`)(lines.filter(x => x.band === l.band).length)}</span></td></tr>` : ''}<tr data-t="${esc(l.ticker)}" tabindex="0">
       <td><b>${esc(l.ticker)}</b> ${esc(titleCase(l.company))}</td>
       <td>${l.total == null ? '–' : `<span class="bar"><i style="width:${Math.max(0, Math.min(100, l.total))}%"></i></span>${l.total.toFixed(1)}${weakHtml(state.results[l.ticker]?.scores)}`}</td>
       <td>${pill(l.band)}</td>
