@@ -196,6 +196,69 @@ tbody tr.gap{cursor:default}
 .c.lv-y .vd{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 50%,transparent)}
 .c.lv-r .vd{color:var(--avoid);border-color:color-mix(in srgb,var(--avoid) 50%,transparent)} .c .s{font:600 32px var(--serif);color:var(--brown-d);font-variant-numeric:lining-nums}
 .c .w{font-size:12.5px} .c .f{font-size:11px;color:var(--muted);margin-top:4px}
+.c[data-k]{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.c[data-k]:hover{border-color:var(--brown);box-shadow:var(--shadow);transform:translateY(-2px)}
+.c .more{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brown)}
+.c[data-k]:hover .more{text-decoration:underline}
+.cd-back{position:fixed;inset:0;z-index:90;background:rgba(30,22,15,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .28s ease}
+.cd-back.on{opacity:1}
+.cd{--cd-bg:#FAF8F5;--cd-card:#FFFFFF;--cd-logic:#F5F3EF;--cd-line:#E9E3D9;--g-bg:#ECFDF5;--g-fg:#065F46;--y-bg:#FFFBEB;--y-fg:#92400E;--r-bg:#FEF2F2;--r-fg:#991B1B;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  position:fixed;left:50%;top:50%;z-index:91;width:min(1000px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--cd-bg);color:var(--ink);border:1px solid var(--cd-line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.32);padding:18px 24px 12px;
+  opacity:0;transform:translate(-50%,-46%) scale(.96);transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .32s cubic-bezier(.2,.8,.2,1)}
+[data-theme=dark] .cd{--cd-bg:#2F2720;--cd-card:#382E26;--cd-logic:#3E342A;--cd-line:#4D4134;--g-bg:rgba(108,187,136,.13);--g-fg:#8FD3A8;--y-bg:rgba(224,170,82,.13);--y-fg:#EBC27A;--r-bg:rgba(232,134,126,.14);--r-fg:#F2A59E}
+.cd.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cd-body{transition:opacity .18s ease,transform .22s ease}
+.cd-body.swap-l{opacity:0;transform:translateX(-14px)} .cd-body.swap-r{opacity:0;transform:translateX(14px)}
+@media (prefers-reduced-motion:reduce){.cd,.cd-back,.cd-body{transition:none}.c[data-k]{transition:none}.c[data-k]:hover{transform:none}}
+.cd-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.cd-k{font:600 11px var(--sans);color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.cd h3{margin:3px 0 0;font:700 30px/1.1 var(--serif);color:var(--brown-d)}
+.cd-x{border:1px solid var(--cd-line);background:var(--cd-card);color:var(--ink);border-radius:50%;width:36px;height:36px;cursor:pointer;flex:none;font-size:15px}
+.cd-what{margin:5px 0 0;max-width:65ch;color:var(--muted);font-size:14px;line-height:1.5}
+.cd-score{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 28px;margin:12px 0 0;padding:12px 20px;border-radius:14px;border:1px solid var(--cd-line);background:var(--cd-card)}
+.cd-sc{display:flex;align-items:baseline;gap:12px}
+.cd-sc .big{font:700 44px/1 var(--serif);font-variant-numeric:lining-nums}
+.cd-badge{display:inline-block;padding:3px 11px;border-radius:999px;border:1px solid currentColor;font:700 11.5px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.cd .lv-g{--lv-bg:var(--g-bg);--lv-fg:var(--g-fg)} .cd .lv-y{--lv-bg:var(--y-bg);--lv-fg:var(--y-fg)} .cd .lv-r{--lv-bg:var(--r-bg);--lv-fg:var(--r-fg)}
+.cd-sc .big{color:var(--lv-fg,var(--ink))} .cd-badge{color:var(--lv-fg);background:var(--lv-bg)}
+.cd-bar{position:relative;height:30px}
+.cd-seg{position:absolute;top:6px;height:8px;border-radius:4px}
+.cd-seg.r{left:0;width:calc(60% - 2px);background:var(--r-fg);opacity:.85} .cd-seg.y{left:calc(60% + 2px);width:calc(20% - 4px);background:var(--y-fg);opacity:.85} .cd-seg.g{left:calc(80% + 2px);width:calc(20% - 2px);background:var(--g-fg);opacity:.85}
+.cd-bar i{position:absolute;top:0;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2.5px var(--cd-card);transition:left .45s cubic-bezier(.2,.8,.2,1)}
+.cd-bar span{position:absolute;top:18px;font:500 10.5px var(--sans);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.cd-bar span.th{font-weight:700;color:var(--ink)}
+.cd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:stretch;margin-top:12px}
+@media (max-width:820px){.cd-cols{grid-template-columns:1fr}.cd-score{grid-template-columns:1fr}}
+.cd-data,.cd-logic{border-radius:14px;padding:4px 18px 14px}
+.cd-data{background:var(--cd-card);border:1px solid var(--cd-line)}
+.cd-logic{background:var(--cd-logic);border:1px solid var(--cd-line);display:flex;flex-direction:column}
+.cd h4{margin:12px 0 6px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brown)}
+.cd-n div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6px 0;border-bottom:1px solid var(--cd-line);font-size:14px}
+.cd-n div:last-child{border-bottom:0}
+.cd-n b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.cd-n small{display:block;padding-left:10px;color:var(--muted);font-size:12px;white-space:normal;margin-top:1px}
+.cd-yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cd-yrs div{position:relative;border:1px solid var(--cd-line);border-radius:9px;padding:5px 8px 6px;background:var(--cd-card);line-height:1.25}
+.cd-yrs div b{display:block;font:500 11px var(--sans);color:var(--muted)}
+.cd-yrs div i{position:absolute;top:4px;right:7px;font:700 11px var(--sans);font-style:normal;color:var(--g-fg)}
+.cd-yrs span{display:block;font:600 12.5px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-yrs div.ok{border-color:color-mix(in srgb,var(--g-fg) 28%,var(--cd-line))}
+.cd-yrs.k-c4 div.ok{background:var(--g-bg)}
+.cd-yrs div.bad{background:var(--r-bg);border-color:var(--r-fg)} .cd-yrs div.bad i,.cd-yrs div.bad span{color:var(--r-fg)}
+.cd-foot{font-size:12px;color:var(--muted);margin-top:7px}
+.cd-steps{margin:0;padding:0;list-style:none;counter-reset:st;font-size:14px}
+.cd-steps li{position:relative;counter-increment:st;padding-left:28px;margin:0 0 10px;line-height:1.5}
+.cd-steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;background:var(--cd-card);border:1px solid var(--cd-line);font:700 11px/19px var(--sans);text-align:center;color:var(--brown)}
+.cd-m{display:block;margin-top:5px;padding:2px 0 2px 10px;border-left:2px solid var(--brown);font:500 13px/1.45 var(--mono);color:var(--brown-d);font-variant-numeric:tabular-nums}
+.cd-res{margin-top:auto;padding:9px 14px;border-radius:10px;border:1px solid var(--lv-fg);background:var(--lv-bg);color:var(--lv-fg);font:700 14.5px var(--sans)}
+.cd-res .mono{font-family:var(--mono)}
+.cd-src{font-size:11.5px;color:var(--muted);margin-top:8px}
+.cd-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px;position:sticky;bottom:-12px;background:var(--cd-bg);padding:8px 0 4px}
+.cd-nav button{border:1px solid var(--cd-line);background:var(--cd-card);border-radius:10px;padding:8px 14px;cursor:pointer;font:600 13.5px var(--sans);color:var(--brown-d)}
+.cd-nav button small{font:500 12px var(--sans);color:var(--muted)}
+.cd-nav button:hover:not([disabled]){border-color:var(--brown)} .cd-nav button[disabled]{opacity:.4;cursor:default}
 .c .s{display:inline-block;padding:2px 14px 4px;margin:6px 0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);line-height:1.1}
 .c.lv-g .s{color:var(--invest);background:color-mix(in srgb,var(--invest) 13%,transparent);border-color:color-mix(in srgb,var(--invest) 45%,transparent)}
 .c.lv-y .s{color:var(--watch);background:color-mix(in srgb,var(--watch) 13%,transparent);border-color:color-mix(in srgb,var(--watch) 45%,transparent)}
@@ -514,7 +577,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="card glide" style="animation-delay:.08s">
     <h2>How a stock is rated</h2>
     <div class="prose"><p>Each of the seven criteria below is scored from 0 to 100. <b>80 means the stock just meets our modernised version of Graham's bar.</b> Above 80 rewards doing better than the bar; below 80 falls in proportion to the shortfall. The overall score is the plain average of the seven (equal weights). Neither end comes easily: 100 is reserved for the very best, and a weak result shrinks gradually rather than dropping to 0. A 0 appears only when a test can't be measured at all (for example, no earnings to value), and the stock page says so.</p>
-      <p>Each criterion on a stock's page carries one word for its score, the same for every criterion: <b>Excellent</b> 90 and over, <b>Strong</b> 80 to 90 (both meet the bar), <b>A little short</b> 60 to 80, <b>Weak</b> under 60. The criterion names themselves are neutral; Graham's original titles, such as "strong financial condition", are shown below for reference only.</p>
+      <p>Each criterion on a stock's page carries one word for its score, the same for every criterion: <b>Excellent</b> 90 and over, <b>Strong</b> 80 to 90 (both meet the bar), <b>A little short</b> 60 to 80, <b>Weak</b> under 60. The criterion names themselves are neutral; Graham's original titles, such as "strong financial condition", are shown below for reference only. On a stock page, click any criterion card to see how its score was worked out, step by step, with that company's own numbers.</p>
       <p>The rating follows Graham's own logic: a defensive stock must pass <i>every</i> test, so one weak area can't be hidden by strength elsewhere.</p></div>
     <div class="bands" id="bands">
       <div class="band bi" role="button" tabindex="0" aria-expanded="false" data-b="Invest">
@@ -631,6 +694,7 @@ const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + '
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const weakHtml = sc => { const w = weakest(sc); if (!w) return ''; const v = Math.round(w.v);
   return `<div class="weak-note${w.v < 80 ? ' lo' : ''}">${w.v >= 80 ? `closest call: ${esc(CRIT_WORDS[w.k].name)} ${v}` : `${esc(cap1(critPhrase(w.k, w.v)))} (${v})`}</div>`; };
+import { criterionDetail } from './app/explain.mjs';
 import { buildActionRequest, readActionCard, buildChatSystem, buildChatRequest, readAnswer, trimHistory, detectFocus, storedBlock, unratedMentions, stockBlock } from './app/analyst.mjs';
 
 // ---------------------------------------------------------------- config
@@ -927,6 +991,68 @@ function codeReason(r, line) {
   return t;
 }
 const VERDICT_LINE = { Invest: 'Sound business at a sensible price.', Watch: 'Worth following; the full case is not there yet.', Avoid: 'Fails too many of the tests today.', 'Not rated': 'No price, so no rating.', 'Too new': 'Too young for Graham’s tests.' };
+// ---------------------------------------------------------------- criterion detail panel
+const cdState = { r: null, k: null, t: null };
+function detailHtml(r, k) {
+  const d = criterionDetail(r, k), i = CRITERIA.findIndex(([x]) => x === k);
+  const prev = CRITERIA[i - 1], next = CRITERIA[i + 1], lv = critLevel(d.score), pos = Math.max(0, Math.min(100, d.score ?? 0));
+  const navBtn = (c, dir) => c ? `<button data-go="${c[0]}" data-dir="${dir}"${r.derive?.[c[0]] ? '' : ' disabled'}>${dir === 'l' ? '‹ <small>Previous:</small> ' : '<small>Next:</small> '}${esc(c[1])}${dir === 'r' ? ' ›' : ''}</button>` : '<span></span>';
+  const yrs = d.years ? `<h4>Year by year</h4><div class="cd-yrs k-${k}">${d.years.map(x => `<div class="${x.bad ? 'bad' : x.m ? 'ok' : ''}"><b>${esc(x.y)}</b>${x.m ? `<i>${esc(x.m)}</i>` : ''}<span>${esc(x.v)}</span></div>`).join('')}</div>${d.footnote ? `<div class="cd-foot">${esc(d.footnote)}</div>` : ''}` : (d.footnote ? `<div class="cd-foot">${esc(d.footnote)}</div>` : '');
+  return `<div class="cd-h"><div><div class="cd-k">${i + 1} of 7 · ${esc(r.ticker)} · Graham: ${esc(d.graham)}</div><h3 id="cdTitle">${esc(d.name)}</h3></div><button class="cd-x" id="cdX" aria-label="Close">✕</button></div>
+    <p class="cd-what">${esc(d.what)}</p>
+    <div class="cd-score ${lv}"><div class="cd-sc"><span class="big">${d.score ?? '–'}</span><span class="cd-badge">${esc(d.verdict)}</span></div>
+      <div class="cd-bar" aria-hidden="true"><b class="cd-seg r"></b><b class="cd-seg y"></b><b class="cd-seg g"></b><i style="left:${pos}%"></i><span style="left:0;transform:none">0</span><span class="th" style="left:60%">60</span><span class="th" style="left:80%">80 pass</span><span style="left:100%;transform:translateX(-100%)">100</span></div></div>
+    <div class="cd-cols"><section class="cd-data">
+    ${d.numbers.length ? `<h4>Numbers</h4><div class="cd-n">${d.numbers.map(n => `<div><span>${esc(n.label)}${n.note ? `<small>${esc(n.note)}</small>` : ''}</span><b>${esc(n.value)}</b></div>`).join('')}</div>` : ''}
+    ${yrs}
+    </section><section class="cd-logic">
+    ${d.steps.length ? `<h4>How the score was worked out</h4><ol class="cd-steps">${d.steps.map(x => `<li>${esc(x.t)}${x.m ? `<span class="cd-m">${esc(x.m)}</span>` : ''}</li>`).join('')}</ol>${d.available ? `<div class="cd-res ${lv}">= ${esc(d.result)}</div>` : ''}` : ''}
+    <div class="cd-src">Source: ${esc(d.source)}</div>
+    </section></div>
+    <div class="cd-nav">${navBtn(prev, 'l')}${navBtn(next, 'r')}</div>`;
+}
+function wireDetail(r) {
+  $('cdX').onclick = closeDetail;
+  $('cd').querySelectorAll('[data-go]').forEach(b => b.onclick = () => openDetail(cdState.r, b.dataset.go, b.dataset.dir));
+}
+function openDetail(r, k, dir) {
+  const p = $('cd'), back = $('cdBack'), wasOpen = !p.hidden && p.classList.contains('on');
+  cdState.r = r; cdState.k = k; clearTimeout(cdState.t);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (wasOpen && dir && !reduce) {
+    const body = p.querySelector('.cd-body');
+    body.classList.add(dir === 'l' ? 'swap-r' : 'swap-l');
+    cdState.t = setTimeout(() => {
+      body.innerHTML = detailHtml(r, k); wireDetail(r); p.scrollTop = 0;
+      body.classList.remove('swap-r', 'swap-l'); body.classList.add(dir === 'l' ? 'swap-l' : 'swap-r');
+      requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('swap-l', 'swap-r')));
+      p.querySelector(`[data-go][data-dir="${dir}"]`)?.focus() || $('cdX').focus();
+    }, 170);
+    return;
+  }
+  p.innerHTML = `<div class="cd-body">${detailHtml(r, k)}</div>`; wireDetail(r); p.scrollTop = 0;
+  if (!wasOpen) {
+    p.hidden = false; back.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.classList.add('on'); back.classList.add('on'); }));
+    $('cdX').focus();
+  }
+}
+function closeDetail() {
+  const p = $('cd'), back = $('cdBack');
+  if (p.hidden) return;
+  p.classList.remove('on'); back.classList.remove('on'); clearTimeout(cdState.t);
+  const done = () => { p.hidden = true; back.hidden = true; document.body.style.overflow = ''; $('stock').querySelector(`.c[data-k="${cdState.k}"]`)?.focus(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else cdState.t = setTimeout(done, 280);
+}
+document.body.insertAdjacentHTML('beforeend', '<div class="cd-back" id="cdBack" hidden></div><div class="cd" id="cd" role="dialog" aria-modal="true" aria-labelledby="cdTitle" tabindex="-1" hidden></div>');
+$('cdBack').onclick = closeDetail;
+document.addEventListener('keydown', e => {
+  if ($('cd').hidden) return;
+  if (e.key === 'Escape') closeDetail();
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = $('cd').querySelector(`[data-go][data-dir="${e.key === 'ArrowLeft' ? 'l' : 'r'}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); } }
+  else if (e.key === 'Tab') { const f = [...$('cd').querySelectorAll('button:not([disabled])')]; if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
+
 function renderStock(r, kind, quiet) {
   if (!r.ok) {
     showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="sh"><div><div class="tick">${esc(r.ticker)}</div><div class="name">${esc(titleCase(r.name || r.ticker))}</div></div></div><div class="loading err">${esc(r.error)}</div>`);
@@ -950,7 +1076,7 @@ function renderStock(r, kind, quiet) {
       <div class="srcs" id="sSrc" style="padding-top:4px;padding-bottom:0"></div></div>
     <div id="sBiz" class="biz"></div>
     <div id="sFacts"></div>
-    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${critLevel(r.scores[k])}"><div class="l"><span>${label}</span><span class="vd${r.scores[k] >= 90 ? ' vx' : ''}">${critVerdict(r.scores[k])}</span></div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div></div>`).join('')}</div>
+    <div class="crit">${CRITERIA.map(([k, label]) => `<div class="c ${critLevel(r.scores[k])}"${r.derive?.[k] ? ` data-k="${k}" tabindex="0" role="button" aria-label="${esc(label)} ${r.scores[k] ?? ''}: show how this score was worked out"` : ''}><div class="l"><span>${label}</span><span class="vd${r.scores[k] >= 90 ? ' vx' : ''}">${critVerdict(r.scores[k])}</span></div><div class="s">${r.scores[k] ?? '–'}${r.na?.includes(k) ? ' <span class="small">not measurable</span>' : ''}</div><div class="w">${esc(r.working[k].what)}</div><div class="f">${esc(r.working[k].source)}</div>${r.derive?.[k] ? '<div class="more">How it was worked out ›</div>' : ''}</div>`).join('')}</div>
     ${r.flags.length ? `<div class="flags">⚑ ${r.flags.map(f => esc(flagWords(f))).join(' · ')}</div>` : ''}
     <div class="analyst"><div class="av">${AVATAR}</div><div><div class="who">The Analyst</div><span id="aiText">${esc(reason || codeReason(r, line))}</span>${!reason && kind === 'search' && r.aiReason === undefined ? '<div class="small">Writing a fuller explanation…</div>' : ''}</div></div>
     ${listed && !['nightly', 'stored'].includes(kind) ? `<div class="decide" role="group" aria-label="Your decision">
@@ -962,6 +1088,11 @@ function renderStock(r, kind, quiet) {
     <div class="srcs">Price: ${s.price ? esc(s.price.override ? 'Sheet price_override (rehearsal)' : `${s.price.source}, trading day ${s.price.date}${s.price.fetched_at ? `, as of ${s.price.fetched_at.slice(11, 16)} UTC ${s.price.fetched_at.slice(0, 10)} (cached for the day)` : ''}`) : 'n/a'} · SEC filings to ${esc(s.sec.earnings_through || 'n/a')}, balance sheet ${esc(s.sec.balance_sheet_date || 'n/a')}${s.sec.fetched_at ? `, fetched ${timeOf(s.sec.fetched_at)}` : ''} · Company details: Finnhub company profile</div>`;
   if (quiet && !$('stock').hidden) { $('stock').innerHTML = html; } else showStockShell(html);
   $('backBtn').onclick = showOverview;
+  $('stock').querySelectorAll('.c[data-k]').forEach(el => {
+    el.onclick = () => openDetail(r, el.dataset.k);
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r, el.dataset.k); } };
+  });
+  if (!$('cd').hidden && cdState.r?.ticker === r.ticker) cdState.r = r;
   $('wlToggle').onclick = () => onList(r.ticker) ? removeStock(r.ticker) : addStock(r.ticker);
   drawStockChart(r.ticker, state.sRange, !quiet);
   fillFacts(r.ticker, titleCase(r.name), r.sector);
@@ -1083,7 +1214,7 @@ async function explainSearch(r) {
 async function showNightly(ticker, msg, kind = 'nightly') {
   // Real plain-English working from the latest SEC filings. Top 10 stocks are scored live at today's price
   // (a cached quote, no live search used); otherwise criteria 1-5 come from the filings and 6-7 stay stored.
-  let facts = null; const hit = state.data.tickers[ticker];
+  let facts = null, fres = null; const hit = state.data.tickers[ticker];
   if (hit) try {
     const [cik, name, sector] = hit, sec = await getFacts(cik), spy = await getSpy();
     if (kind === 'stored') {
@@ -1092,13 +1223,14 @@ async function showNightly(ticker, msg, kind = 'nightly') {
       if (res.ok) { res.sources.sec.fetched_at = sec.fetchedAt; res.aiReason = null; return renderStock(res, 'toplive'); }
     }
     const res = scoreFromFacts(sec.facts, { cik, ticker, name, sector }, { close: 1, date: 'n/a', source: 'n/a' }, spy, state.data.bench);
-    if (res.ok) facts = res.working;
+    if (res.ok) { facts = res.working; fres = res; }
   } catch (e) { /* fall back to the stored lines */ }
   const s = await nightlyScore(ticker);
   if (!s) { showStockShell(`<button class="back" id="backBtn">← Overview</button><div class="loading">${esc(msg || 'Live searches are used up for today.')} No stored score for ${esc(ticker)}.</div>`); $('backBtn').onclick = showOverview; return; }
   const r = { ok: true, na: s.na || [], ticker, name: s.name, sector: s.sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.band === 'Too new' ? null : s.scores.total, years: s.years, scores: s.scores, flags: s.flags, ref_price_date: s.ref_price_date,
     working: Object.fromEntries(CRITERIA.map(([k]) => [k, facts && k !== 'c6' && k !== 'c7' ? facts[k] : { what: k === 'c6' || k === 'c7' ? 'Valued at last night’s reference price' : 'From last night’s scores', source: `SEC filings to ${s.asof?.earnings_to || 'n/a'}` }])),
     sources: { price: null, sec: { earnings_through: s.asof?.earnings_to, balance_sheet_date: s.asof?.balance_sheet } } };
+  if (fres) r.derive = Object.fromEntries(['c1', 'c2', 'c3', 'c4', 'c5'].filter(k => fres.derive?.[k] && fres.scores[k] === s.scores[k]).map(k => [k, fres.derive[k]]));
   r.aiReason = null;
   renderStock(r, kind);
 }

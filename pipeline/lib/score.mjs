@@ -82,6 +82,7 @@ export function measures(ctx, cik, E, price, opts = {}) {
     m.nca_adj = bs.assets_current - (bs.liabilities_current - dr);
     const ltd = bs.lt_debt_noncurrent ?? (bs.lt_debt_total != null ? bs.lt_debt_total - (bs.lt_debt_current || 0) : null);
     m.ltd = ltd ?? 0; m.ltd_missing = ltd == null;
+    m.c2_in = { ac: bs.assets_current, lc: bs.liabilities_current, dr };   // for the criterion detail view
   } else if (bs.equity != null && bs.assets > 0) {
     m.eq_assets = bs.equity / bs.assets; m.c2_method = fin ? 'financials' : 'equity/assets (no current split)';
   }
@@ -123,6 +124,7 @@ export function measures(ctx, cik, E, price, opts = {}) {
     const mx = mean(yrs), my = mean(ev);
     const slope = yrs.reduce((s, x, i) => s + (x - mx) * (ev[i] - my), 0) / yrs.reduce((s, x) => s + (x - mx) ** 2, 0);
     m.c5_base = base; m.c5_end = end; m.c5_g = base > 0 ? slope / base : null;
+    m.c5_slope = slope; m.c5_series = yrs.map((fy, i) => [fy, ev[i]]);   // for the criterion detail view
     const sh0 = mean(yrs.slice(0, 3).map(fy => rows.get(fy).shares_diluted_adj)), sh1 = mean(yrs.slice(-3).map(fy => rows.get(fy).shares_diluted_adj));
     if (base > 0 && end > base) m.buyback_driven = -Math.log(sh1 / sh0) > 0.5 * Math.log(end / base);
   }
@@ -138,6 +140,7 @@ export function measures(ctx, cik, E, price, opts = {}) {
   const sgaOf = x => x ? (x.sga ?? ((x.ga != null || x.selling_mkt != null) ? (x.ga || 0) + (x.selling_mkt || 0) : null)) : null;
   const capO = range(0, 4).reduce((s, k) => s + 0.3 * (sgaOf(rows.get(E - k)) || 0) * (1 - 0.2 * k), 0);
   m.book = bs.equity; m.book_adj = bs.equity != null ? bs.equity + (fin ? 0 : capR + capO) : null;
+  m.book_rnd = fin ? 0 : capR; m.book_sga = fin ? 0 : capO;   // for the criterion detail view
   // live price: market cap = price × latest share count (R10)
   if (price && !price.mcap && price.close > 0 && L?.shares_now > 0) price = { ...price, mcap: price.close * L.shares_now, shares: L.shares_now };
   if (price?.mcap) {
@@ -196,11 +199,12 @@ export const bandOf = (parts, total) => total == null ? 'Unpriced' : allPass(par
 
 // ---- scores ----
 export function score(ctx, m, b) {
-  const s = {}, flags = [], na = [];   // na: criteria that cannot be measured (scored 0, shown as 'not measurable')
+  const s = {}, flags = [], na = [], why = {};   // why: intermediate numbers for the criterion detail view   // na: criteria that cannot be measured (scored 0, shown as 'not measurable')
   const sb = b.sector[m.sector] || {};
   // C1 size (log scale, Entry 5)
   const S = m.revenue, T = b.size_bar;
   if (!(S > 0)) na.push('c1');
+  why.c1 = { S, T, smax: b.s_max };
   s.c1 = !(S > 0) ? 0 : S >= T ? 80 + 20 * Math.log(S / T) / Math.log(b.s_max / T) : clamp(80 * Math.log(S / 1e6) / Math.log(T / 1e6), 0, 80);
   // C2
   if (m.adj_cr != null) {
@@ -211,9 +215,11 @@ export function score(ctx, m, b) {
     else if (m.nca_adj <= 0) d = 0;
     else { const r = m.ltd / m.nca_adj; d = r <= 1 ? 80 + 20 * (1 - r) : 80 / r; }
     s.c2 = (a + d) / 2; s.c2_detail = { liquidity: a, debt: d };
+    why.c2 = { method: 'cr', x: m.adj_cr, med: sb.cr_med ?? 1, bar, top, a, d, ltd: m.ltd, nca: m.nca_adj, ltd_missing: !!m.ltd_missing, ...(m.c2_in || {}) };
     if (m.ltd_missing) flags.push('long-term debt not tagged (treated as 0)');
   } else if (m.eq_assets != null) {
     s.c2 = scoreHigher(m.eq_assets, sb.ea_med ?? 0.3, sb.ea_q3 ?? 0.4, sb.ea_q90 ?? 0.5); s.c2_method = m.c2_method;
+    why.c2 = { method: 'ea', x: m.eq_assets, med: sb.ea_med ?? 0.3, bar: sb.ea_q3 ?? 0.4, top: sb.ea_q90 ?? 0.5, fin: m.fin };
   } else { s.c2 = 0; na.push('c2'); flags.push('no balance sheet data'); }
   // C3
   const ok = m.c3_ok.map((v, i) => {
@@ -227,14 +233,16 @@ export function score(ctx, m, b) {
     return rel && rec ? 1 : 0;
   });
   const k3 = ok.filter(v => v === 1).length;
+  why.c3 = { years: m.Wy, ok, raw: m.c3_ok, adj: m.Wy.map(fy => m.adj_ni[fy] ?? null), k: k3, W: m.W, cv: m.c3_cv };
   if (k3 < m.W) s.c3 = 80 * k3 / m.W;
-  else { const n = b.cv_all.length, rank = m.c3_cv == null ? n : b.cv_all.filter(v => v < m.c3_cv).length; s.c3 = 80 + 20 * (1 - rank / Math.max(1, n)); }
+  else { const n = b.cv_all.length, rank = m.c3_cv == null ? n : b.cv_all.filter(v => v < m.c3_cv).length; s.c3 = 80 + 20 * (1 - rank / Math.max(1, n)); Object.assign(why.c3, { rank, n }); }
   s.c3_years = `${k3}/${m.W}`;
   // C4
   const k4 = m.c4.filter(Boolean).length;
   // pass = cash returned (or well retained) every year = 80; above that, rank of real per-share growth in cash returned among large passers (A2)
   if (k4 < m.W) s.c4 = 80 * k4 / m.W;
-  else { const a = b.c4_all || []; s.c4 = a.length && m.c4_g != null ? 80 + 20 * a.filter(v => v < m.c4_g).length / a.length : 80; }
+  else { const a = b.c4_all || []; s.c4 = a.length && m.c4_g != null ? 80 + 20 * a.filter(v => v < m.c4_g).length / a.length : 80; why.c4r = { below: m.c4_g != null ? a.filter(v => v < m.c4_g).length : null, n: a.length }; }
+  why.c4 = { years: m.Wy, kinds: m.c4, k: k4, W: m.W, g: m.c4_g ?? null, ...(why.c4r || {}) }; delete why.c4r;
   s.c4_detail = { dividend: m.c4.filter(v => v === 'div').length, buyback: m.c4.filter(v => v === 'bb').length, retained_well: m.c4.filter(v => v === 'ret').length, years: m.W, growth: m.c4_g ?? null };
   // C5
   if (m.c5_avail < 5) { s.c5 = 0; na.push('c5'); flags.push('earnings record too short for growth test'); }
@@ -244,12 +252,15 @@ export function score(ctx, m, b) {
     s.c5 = g >= bar ? 80 + 20 * clamp((g - bar) / Math.max(1e-9, (b.g90 ?? bar * 3) - bar), 0, 1) : g >= 0 ? 40 + 40 * g / bar : 40 * bar / (bar - g);   // A7: flat = 40, falling earnings shrink toward (never to) 0
     s.c5 *= m.c5_avail / m.c5_req;
   }
+  why.c5 = { avail: m.c5_avail, req: m.c5_req, base: m.c5_base ?? null, end: m.c5_end ?? null, g: m.c5_g ?? null, slope: m.c5_slope ?? null, series: m.c5_series || [], bar: (1 / 3) / 10, g90: b.g90 ?? (1 / 3) / 10 * 3, buyback_driven: !!m.buyback_driven };
   if (m.buyback_driven) flags.push('EPS growth mostly from buybacks');
   // C6 / C7
   if (m.mcap) {
     s.c6 = m.pe ? scoreMultiple(m.pe / sb.pe_med) : 0; if (!m.pe || !(sb.pe_med > 0)) na.push('c6');
     s.c7 = m.pb_adj ? scoreMultiple(m.pb_adj / sb.pb_med, true) : 0; if (!m.pb_adj || !(sb.pb_med > 0)) na.push('c7');
     if (!m.pe) flags.push('no positive 3-year earnings (P/E undefined)');
+    why.c6 = { mcap: m.mcap, price: m.price, ni3: m.avg_adj_ni3, ni_years: m.ni_years_for_pe, pe: m.pe ?? null, med: sb.pe_med ?? null, r: m.pe && sb.pe_med ? m.pe / sb.pe_med : null };
+    why.c7 = { mcap: m.mcap, book: m.book ?? null, rnd: m.book_rnd ?? 0, sga: m.book_sga ?? 0, book_adj: m.book_adj ?? null, pb: m.pb_adj ?? null, med: sb.pb_med ?? null, r: m.pb_adj && sb.pb_med ? m.pb_adj / sb.pb_med : null, fin: m.fin };
   } else { s.c6 = null; s.c7 = null; flags.push('no price'); }
   const parts = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(k => s[k]);
   s.total = parts.every(v => v != null) ? mean(parts) : null;
@@ -257,6 +268,6 @@ export function score(ctx, m, b) {
   s.years = m.years;
   if (m.years < MIN_HISTORY_YEARS) { s.band = 'Too new'; flags.push(`only ${m.years} year${m.years === 1 ? '' : 's'} of annual reports; rated once ${MIN_HISTORY_YEARS} are on record`); }   // A8
   for (const [k, lab] of [['c2', 'financial condition'], ['c3', 'earnings stability'], ['c4', 'shareholder returns'], ['c5', 'earnings growth'], ['c6', 'price vs earnings'], ['c7', 'price vs assets']]) if (s[k] != null && s[k] < 50) flags.push('weak: ' + lab);
-  s.flags = flags; s.na = na;
+  s.flags = flags; s.na = na; s.why = why;
   return s;
 }

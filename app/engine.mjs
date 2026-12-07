@@ -43,7 +43,7 @@ export function scoreFromFacts(facts, meta, price, spy, bench) {
   const result = {
     ok: true, ticker, cik, name, sector, band: s.band === 'Unpriced' ? 'Not rated' : s.band, total: s.band === 'Too new' ? null : r1(s.total), years: s.years,
     scores: Object.fromEntries(CRITERIA.map(([k]) => [k, r1(s[k])])),
-    flags: s.flags, na: s.na,
+    flags: s.flags, na: s.na, derive: s.why,   // intermediate numbers for the criterion detail view (app/explain.mjs)
     numbers: {
       revenue: m.revenue, size_bar: b.size_bar, adj_current_ratio: m.adj_cr, equity_to_assets: m.eq_assets,
       long_term_debt: m.ltd, adj_net_current_assets: m.nca_adj, profitable_years: s.c3_years, loss_years: lossYears,
