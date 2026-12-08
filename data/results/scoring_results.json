@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T14:27:01.961Z",
+ "generated": "2026-12-08T09:27:19.563Z",
  "A9_threshold_rows": {
   "pooled_firm_years_non_price": 101269,
   "fy2024_firms": 5683,
@@ -269,6 +269,151 @@
   "changed_level_pct": 18.1,
   "up": 155,
   "down": 119
+ },
+ "A10_fy2023_medians": {
+  "note": "FY2024 firms rescored with sector P/E and price-to-adjusted-book medians from FY2023 large firms; all other inputs unchanged.",
+  "sector_medians": {
+   "BusEq": {
+    "pe_fy2024": 34.5,
+    "pe_fy2023": 29.2,
+    "pb_fy2024": 2.945,
+    "pb_fy2023": 2.862
+   },
+   "Chems": {
+    "pe_fy2024": 23.2,
+    "pe_fy2023": 18.5,
+    "pb_fy2024": 1.702,
+    "pb_fy2023": 1.962
+   },
+   "Durbl": {
+    "pe_fy2024": 14.1,
+    "pe_fy2023": 15.1,
+    "pb_fy2024": 1.123,
+    "pb_fy2023": 1.293
+   },
+   "Enrgy": {
+    "pe_fy2024": 8.4,
+    "pe_fy2023": 9,
+    "pb_fy2024": 1.332,
+    "pb_fy2023": 1.512
+   },
+   "Fin-Banks": {
+    "pe_fy2024": 12.9,
+    "pe_fy2023": 10.5,
+    "pb_fy2024": 1.406,
+    "pb_fy2023": 1.173
+   },
+   "Fin-Brokers": {
+    "pe_fy2024": 27.5,
+    "pe_fy2023": 16.7,
+    "pb_fy2024": 4.238,
+    "pb_fy2023": 2.679
+   },
+   "Fin-Insurance": {
+    "pe_fy2024": 16.8,
+    "pe_fy2023": 14.2,
+    "pb_fy2024": 1.661,
+    "pb_fy2023": 1.574
+   },
+   "Fin-RealEstate": {
+    "pe_fy2024": 28.9,
+    "pe_fy2023": 27.3,
+    "pb_fy2024": 1.756,
+    "pb_fy2023": 1.873
+   },
+   "Hlth": {
+    "pe_fy2024": 30.1,
+    "pe_fy2023": 29.4,
+    "pb_fy2024": 2.121,
+    "pb_fy2023": 2.269
+   },
+   "Manuf": {
+    "pe_fy2024": 22.8,
+    "pe_fy2023": 22.4,
+    "pb_fy2024": 2.348,
+    "pb_fy2023": 2.095
+   },
+   "NoDur": {
+    "pe_fy2024": 19.5,
+    "pe_fy2023": 22.3,
+    "pb_fy2024": 1.56,
+    "pb_fy2023": 1.549
+   },
+   "Other": {
+    "pe_fy2024": 24.3,
+    "pe_fy2023": 20.8,
+    "pb_fy2024": 2.356,
+    "pb_fy2023": 2.207
+   },
+   "Shops": {
+    "pe_fy2024": 18.3,
+    "pe_fy2023": 16.1,
+    "pb_fy2024": 1.667,
+    "pb_fy2023": 1.605
+   },
+   "Telcm": {
+    "pe_fy2024": 12.1,
+    "pe_fy2023": 11.7,
+    "pb_fy2024": 1.139,
+    "pb_fy2023": 0.906
+   },
+   "Utils": {
+    "pe_fy2024": 21.8,
+    "pe_fy2023": 17.7,
+    "pb_fy2024": 1.804,
+    "pb_fy2023": 1.583
+   }
+  },
+  "large_nonfin_priced": {
+   "n": 1328,
+   "invest_moves": [
+    "UFP INDUSTRIES INC (UFPI) Invest -> Watch: P/E score 98.4 -> 91.4, P/B score 80.2 -> 74.7",
+    "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) Invest -> Watch: P/E score 100 -> 92.9, P/B score 80.1 -> 78"
+   ],
+   "band_changed": 40,
+   "band_changed_pct": 3,
+   "moves": {
+    "Watch -> Avoid": 31,
+    "Avoid -> Watch": 7,
+    "Invest -> Watch": 2
+   },
+   "c6_or_c7_level_changed": 221,
+   "bands_fy2024_medians": {
+    "Invest": 11,
+    "Watch": 642,
+    "Avoid": 646
+   },
+   "bands_fy2023_medians": {
+    "Invest": 9,
+    "Watch": 620,
+    "Avoid": 670
+   }
+  },
+  "all_nonfin_priced": {
+   "n": 2960,
+   "invest_moves": [
+    "UFP INDUSTRIES INC (UFPI) Invest -> Watch: P/E score 98.4 -> 91.4, P/B score 80.2 -> 74.7",
+    "COGNIZANT TECHNOLOGY SOLUTIONS CORP (CTSH) Invest -> Watch: P/E score 100 -> 92.9, P/B score 80.1 -> 78"
+   ],
+   "band_changed": 53,
+   "band_changed_pct": 1.8,
+   "moves": {
+    "Watch -> Avoid": 42,
+    "Avoid -> Watch": 9,
+    "Invest -> Watch": 2
+   },
+   "c6_or_c7_level_changed": 312,
+   "bands_fy2024_medians": {
+    "Invest": 11,
+    "Watch": 823,
+    "Avoid": 1948
+   },
+   "bands_fy2023_medians": {
+    "Invest": 9,
+    "Watch": 792,
+    "Avoid": 1981
+   }
+  }
  },
  "P38_validation_fy2014_c1to5": {
   "Invest": {

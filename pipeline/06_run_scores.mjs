@@ -112,6 +112,30 @@ const comp = L.filter(x => s15.has(x.m.cik));
 const changed = comp.filter(x => lvl(x.s.c5) !== lvl(s15.get(x.m.cik)));
 R.P21 = { n: comp.length, changed_level_pct: pct(changed.length, comp.length), up: changed.filter(x => s15.get(x.m.cik) > x.s.c5).length, down: changed.filter(x => s15.get(x.m.cik) < x.s.c5).length };
 
+// A10 change test (lecturer feedback): sector P/E and P/B medians from FY2023 large firms instead of FY2024.
+// Everything else (non-price thresholds, FY2024 firm measures and prices) is held fixed, so any rating move is due to the median year alone.
+{
+  const ms23 = yearMeasures(2023, true);
+  const b23 = benchmarks(ctx, ms23, 2023, ms23);
+  const bAlt = { ...Y24.b, sector: Object.fromEntries(Object.entries(Y24.b.sector).map(([k, v]) => [k, { ...v, pe_med: b23.sector[k]?.pe_med ?? null, pb_med: b23.sector[k]?.pb_med ?? null }])) };
+  const test = set => {
+    const moves = {}, invest_moves = []; let changed = 0, c6c7_level = 0;
+    for (const { m, s } of set) {
+      const s2 = score(ctx, m, bAlt);
+      if (lvl(s.c6) !== lvl(s2.c6) || lvl(s.c7) !== lvl(s2.c7)) c6c7_level++;
+      if (s2.band !== s.band) { changed++; const k = `${s.band} -> ${s2.band}`; moves[k] = (moves[k] || 0) + 1; if (s.band === "Invest" || s2.band === "Invest") invest_moves.push(`${ctx.companies.get(m.cik)?.name} (${m.ticker}) ${k}: P/E score ${r1(s.c6)} -> ${r1(s2.c6)}, P/B score ${r1(s.c7)} -> ${r1(s2.c7)}`); }
+    }
+    const bands = b => Object.fromEntries(['Invest', 'Watch', 'Avoid'].map(g => [g, set.filter(x => (b ? score(ctx, x.m, bAlt).band : x.s.band) === g).length]));
+    return { n: set.length, invest_moves, band_changed: changed, band_changed_pct: pct(changed, set.length), moves, c6_or_c7_level_changed: c6c7_level, bands_fy2024_medians: bands(false), bands_fy2023_medians: bands(true) };
+  };
+  R.A10_fy2023_medians = {
+    note: 'FY2024 firms rescored with sector P/E and price-to-adjusted-book medians from FY2023 large firms; all other inputs unchanged.',
+    sector_medians: Object.fromEntries(Object.keys(Y24.b.sector).sort().filter(k => Y24.b.sector[k].pe_med != null).map(k => [k, { pe_fy2024: r1(Y24.b.sector[k].pe_med), pe_fy2023: r1(b23.sector[k]?.pe_med), pb_fy2024: r3(Y24.b.sector[k].pb_med), pb_fy2023: r3(b23.sector[k]?.pb_med) }])),
+    large_nonfin_priced: test(LP),
+    all_nonfin_priced: test(NF),
+  };
+}
+
 // ================= validation =================
 function outcomes(cik, from, to) {
   const rows = ctx.P.get(cik);

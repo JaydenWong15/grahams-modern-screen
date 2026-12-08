@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T14:08:25.507Z",
+ "generated": "2026-12-08T09:27:19.567Z",
  "benchmark_year": 2024,
  "note": "A9: thresholds from ALL firms, not large firms only. Financial-condition, stability, dividend and growth scales pooled over every firm-year FY2010–FY2024 (SEC XBRL); sector P/E and P/B medians from FY2024 large firms with SimFin prices at fiscal year-end, because SimFin free covers FY2020–FY2024 only (all-firm price medians reported as a segment). P/E and P/B medians are scaled live by the S&P 500 (SPY) move since spy_ref_date.",
  "pool_rows": 101269,
