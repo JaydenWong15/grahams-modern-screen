@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Architecture Diagram — Graham's Modern Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F2EA; --panel:#FFFDF9; --beige:#EFE4D3; --line:#DFD1BC;
+  --brown:#6B4F35; --brown-d:#3F2E1F; --ink:#2B2118; --muted:#7D6B57;
+  --invest:#2F7A4A; --watch:#9A6416;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:Inter,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:1200px;height:720px;overflow:hidden;
+  background:var(--bg);color:var(--ink);font:12px/1.34 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+.canvas{
+  position:relative;width:1200px;height:720px;padding:18px 26px 14px;
+  background:radial-gradient(circle at 88% 12%, #EFE4D3 0%, transparent 45%), var(--bg);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1.5px solid var(--line);padding-bottom:8px;
+}
+header h1{font:700 28px/1.05 var(--serif);color:var(--brown-d);letter-spacing:.01em}
+header p{font:500 12px/1.3 var(--sans);color:var(--muted);margin-top:2px}
+.pill{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  background:var(--beige);border:1px solid var(--line);
+  color:var(--brown-d);font:600 10.8px var(--sans);
+}
+.pill.green{background:#E8F2EC;border-color:#B7D7C2;color:var(--invest)}
+
+svg.wires{position:absolute;inset:0;width:1200px;height:720px;pointer-events:none;z-index:1}
+
+.stage{
+  position:relative;z-index:2;
+  flex:1;
+  display:grid;
+  grid-template-columns:168px 228px 228px 236px 236px;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px 0 8px;
+}
+.col{display:flex;flex-direction:column;justify-content:center;gap:12px;height:100%}
+.col.spread{justify-content:space-between;gap:10px}
+
+.box{
+  background:var(--panel);
+  border:1.5px solid var(--line);
+  border-radius:13px;
+  padding:10px 12px;
+  box-shadow:0 2px 8px rgba(63,46,31,.06);
+}
+.box.hero-box{
+  border-color:var(--brown);border-width:2px;
+  background:linear-gradient(180deg,#FFFDF9 0%,#F9F3E8 100%);
+}
+.box.worker-box{
+  border-color:var(--brown-d);border-width:2px;
+  background:#F4EBDD;
+}
+.box.decide-box{
+  border-color:var(--invest);border-width:2px;
+  background:linear-gradient(180deg,#FFFDF9 0%,#EFF7F1 100%);
+}
+.box.brain-box{
+  border-color:var(--watch);border-width:1.75px;
+  background:linear-gradient(180deg,#FFFDF9 0%,#FBF5EA 100%);
+}
+
+.step{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;
+  color:var(--brown);margin-bottom:4px;
+}
+.step .num{
+  width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  background:var(--brown);color:#FFFDF9;font:700 10px var(--sans);
+}
+.decide-box .step{color:var(--invest)}
+.decide-box .step .num{background:var(--invest)}
+.brain-box .step{color:var(--watch)}
+.brain-box .step .num{background:var(--watch)}
+
+.box h2{font:700 17px/1.12 var(--serif);color:var(--brown-d);margin-bottom:3px}
+.box .sub{font:600 10.5px var(--sans);color:var(--muted);margin-bottom:5px}
+.box ul{list-style:none;display:flex;flex-direction:column;gap:3.5px}
+.box li{position:relative;padding-left:10px;font-size:11px;line-height:1.3;color:var(--ink)}
+.box li::before{content:"•";position:absolute;left:0;color:var(--brown);font-weight:700}
+
+code{font-family:Consolas,"Courier New",monospace;font-size:10.3px;background:rgba(107,79,53,.09);padding:0 3px;border-radius:3px}
+
+.key-badge{
+  margin-top:6px;padding:6px 8px;border-radius:8px;
+  background:var(--brown-d);color:#FFFDF9;
+  font:600 10.5px/1.3 var(--sans);
+}
+.key-badge span{display:block;font-weight:400;color:#E7DCCB;font-size:9.8px;margin-top:2px;line-height:1.35}
+
+.rule-note{
+  margin-top:6px;padding:5px 8px;border-radius:7px;
+  background:var(--beige);border-left:3px solid var(--brown);
+  font:500 10.4px/1.28 var(--sans);color:var(--brown-d);
+}
+.decide-box .rule-note{background:#E3F0E7;border-left-color:var(--invest);color:#1E4E30}
+
+.src-card{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:12px;
+  padding:8px 11px;box-shadow:0 2px 6px rgba(63,46,31,.05);
+}
+.src-card h3{font:700 15px/1.1 var(--serif);color:var(--brown-d);margin-bottom:2px}
+.src-card .tag{font:700 9.8px var(--sans);color:var(--brown);margin-bottom:2px;letter-spacing:.03em}
+.src-card p{font-size:10.8px;line-height:1.28;color:var(--ink)}
+
+footer{
+  position:relative;z-index:2;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding-top:7px;
+  font:500 11px var(--sans);color:var(--muted);
+}
+footer strong{color:var(--brown-d)}
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas">
+  <header>
+    <div>
+      <h1>How Graham's Modern Screen Fits Together</h1>
+      <p>Code fetches and computes every rule; the AI explains the result; a person makes the final decision.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill">No raw big-data rows sent to AI</span>
+      <span class="pill green">Zero API keys in browser or repo</span>
+    </div>
+  </header>
+
+  <svg class="wires" id="wires" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M1 1.5L8.5 5L1 8.5z" fill="#6B4F35"/>
+      </marker>
+      <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M1 1.5L8.5 5L1 8.5z" fill="#2F7A4A"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <div class="stage">
+    <!-- Column 1: Who asks -->
+    <div class="col">
+      <div class="box" id="b-who">
+        <div class="step"><span class="num">1</span>Who asks</div>
+        <h2>Finance Business Manager</h2>
+        <div class="sub">or Marker / Analyst</div>
+        <ul>
+          <li>Opens the public web page in any browser or phone.</li>
+          <li>Needs <strong>no API key</strong> or login to run Today's action or ask questions.</li>
+          <li>Presses <em>Today's action</em> or asks stock / big-data questions.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Column 2: GitHub Pages -->
+    <div class="col">
+      <div class="box hero-box" id="b-page">
+        <div class="step"><span class="num">2</span>The page (GitHub Pages)</div>
+        <h2>jaydenwong15.github.io/<br>grahams-modern-screen/</h2>
+        <div class="sub">index.html — Deterministic JS engine</div>
+        <ul>
+          <li>Reads the Google Sheet CSV and stored JSON summary on each run.</li>
+          <li>Fetches live quotes and SEC filings via the Worker.</li>
+          <li>Applies all 7 Graham rules, <code>hold:</code> notes, caps, and rehearsal overrides in code.</li>
+          <li>Shows every number with its source, date, and weakest criterion.</li>
+        </ul>
+        <div class="rule-note">Code computes; the AI never calculates or alters a score, rating, or dollar amount.</div>
+      </div>
+    </div>
+
+    <!-- Column 3: Sheet, Cloudflare Worker, Stored Summary -->
+    <div class="col spread">
+      <div class="box" id="b-sheet">
+        <div class="step"><span class="num">3A</span>Google Sheet (CSV)</div>
+        <h2>Watchlist &amp; Budget</h2>
+        <ul>
+          <li>10 watchlist rows, <code>held_usd</code>, 25% cap, <code>min_score</code>, <code>notes</code> (<code>hold:</code>).</li>
+          <li>$1,000,000 quarter budget.</li>
+          <li>Rehearsal overrides (blank in normal use).</li>
+        </ul>
+      </div>
+
+      <div class="box worker-box" id="b-worker">
+        <div class="step"><span class="num">4</span>Cloudflare Worker</div>
+        <h2>Key Vault &amp; Proxy</h2>
+        <div class="sub" style="font-size:10px">graham-screen.jaydenwong15.workers.dev</div>
+        <div class="key-badge">
+          Server-side Secrets Only
+          <span>ANTHROPIC_API_KEY · FINNHUB_KEY · TWELVE_DATA_KEY · ALPHA_VANTAGE_KEY · SEC_USER_AGENT</span>
+        </div>
+        <ul style="margin-top:6px">
+          <li>Accepts GitHub Pages origin only.</li>
+          <li>Caps: 60 AI Qs/hr; 300 Finnhub calls/day.</li>
+        </ul>
+      </div>
+
+      <div class="box" id="b-summary">
+        <div class="step"><span class="num">3B</span>Stored summary</div>
+        <h2>data/app/*.json</h2>
+        <ul>
+          <li>Built once from <strong>116,230</strong> SEC rows (<strong>101,269</strong> threshold rows).</li>
+          <li>Holds thresholds, scores, tickers &amp; 8 insights.</li>
+          <li>No raw rows sent to the AI.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Column 4: Live sources + Brain -->
+    <div class="col spread">
+      <div class="src-card" id="b-finnhub">
+        <div class="tag">5A · LIVE PRICES (DAILY)</div>
+        <h3>Finnhub Stock API</h3>
+        <p>Today's quote (<code>c</code>, <code>pc</code>, <code>d</code>, <code>dp</code>, <code>t</code>) &amp; company profile. Cached for the day; 50 of 300 daily calls kept for the watchlist.</p>
+      </div>
+      <div class="src-card" id="b-sec">
+        <div class="tag">5B · LIVE FILINGS (SAME-DAY)</div>
+        <h3>SEC EDGAR API</h3>
+        <p><code>data.sec.gov</code> companyfacts JSON. New 10-K / 10-Q updates scores the same day.</p>
+      </div>
+      <div class="src-card" id="b-twelve">
+        <div class="tag">5C · PRICE CHARTS ONLY</div>
+        <h3>Twelve Data API</h3>
+        <p><code>/time_series</code> for 1D–5Y stock charts. Cached 15 min intraday, 2 days daily.</p>
+      </div>
+      <div class="box brain-box" id="b-brain">
+        <div class="step"><span class="num">6</span>The brain</div>
+        <h2>Anthropic Claude Haiku 5.5</h2>
+        <div class="sub">claude-haiku-5-5 (~$0.0015–$0.0023 / answer)</div>
+        <ul>
+          <li>Receives computed results, Decision Policy &amp; summary.</li>
+          <li>Explains in plain words; refuses out-of-scope asks.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Column 5: A person decides -->
+    <div class="col">
+      <div class="box decide-box" id="b-decide">
+        <div class="step"><span class="num">7</span>A person decides</div>
+        <h2>Human Approval &amp; Log</h2>
+        <div class="sub">Finance Business Manager</div>
+        <ul>
+          <li>Reviews <strong>Today's action</strong>: Invest / Watch / Avoid, score, weakest criterion, and suggested budget split.</li>
+          <li>Checks analyst notes (e.g. JNJ <code>hold:</code>) and any rehearsal flags.</li>
+          <li>Clicks <strong>Approve</strong> or <strong>Avoid</strong> per Invest line; choice is logged with amount, score, price, and time.</li>
+          <li>Escalates ETFs, foreign 20-F, crypto, and market timing to the investment committee or licensed adviser.</li>
+        </ul>
+        <div class="rule-note">"AI can make mistakes; a person makes the final decision."</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><strong>Data Pipeline (Offline):</strong> SEC EDGAR bulk <code>companyfacts.zip</code> (123.9m facts) + <code>submissions.zip</code> + BLS CPI + SimFin prices &rarr; <code>data/app/*.json</code></span>
+    <span><strong>Governance:</strong> Decision Policy v1.2 · Quarterly budget commit</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const svg = document.getElementById('wires');
+  const ns = 'http://www.w3.org/2000/svg';
+  const rect = id => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return { l:r.left, r:r.right, t:r.top, b:r.bottom, cx:(r.left+r.right)/2, cy:(r.top+r.bottom)/2 };
+  };
+  const path = (d, color, dashed, marker) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke', color);
+    p.setAttribute('stroke-width', '2');
+    if (dashed) p.setAttribute('stroke-dasharray', '4 3');
+    if (marker) p.setAttribute('marker-end', marker);
+    svg.appendChild(p);
+  };
+
+  const who = rect('b-who');
+  const page = rect('b-page');
+  const sheet = rect('b-sheet');
+  const worker = rect('b-worker');
+  const summary = rect('b-summary');
+  const finn = rect('b-finnhub');
+  const sec = rect('b-sec');
+  const twelve = rect('b-twelve');
+  const brain = rect('b-brain');
+  const decide = rect('b-decide');
+
+  // 1 -> 2
+  path(`M ${who.r} ${who.cy} H ${page.l - 3}`, '#6B4F35', false, 'url(#arr)');
+
+  // 3A (Sheet) -> 2 (Page)
+  const xMid23 = (page.r + sheet.l) / 2;
+  path(`M ${sheet.l} ${sheet.cy} H ${xMid23} V ${page.cy - 48} H ${page.r + 3}`, '#6B4F35', true, 'url(#arr)');
+
+  // 3B (Summary) -> 2 (Page)
+  path(`M ${summary.l} ${summary.cy} H ${xMid23} V ${page.cy + 48} H ${page.r + 3}`, '#6B4F35', true, 'url(#arr)');
+
+  // 2 (Page) -> 4 (Worker)
+  path(`M ${page.r} ${worker.cy} H ${worker.l - 3}`, '#6B4F35', false, 'url(#arr)');
+
+  // 4 (Worker) -> 5A, 5B, 5C, 6
+  const xMid34 = (worker.r + finn.l) / 2;
+  path(`M ${worker.r} ${worker.cy - 36} H ${xMid34 - 5} V ${finn.cy} H ${finn.l - 3}`, '#6B4F35', false, 'url(#arr)');
+  path(`M ${worker.r} ${worker.cy - 12} H ${xMid34} V ${sec.cy} H ${sec.l - 3}`, '#6B4F35', false, 'url(#arr)');
+  path(`M ${worker.r} ${worker.cy + 12} H ${xMid34} V ${twelve.cy} H ${twelve.l - 3}`, '#6B4F35', false, 'url(#arr)');
+  path(`M ${worker.r} ${worker.cy + 36} H ${xMid34 - 5} V ${brain.cy} H ${brain.l - 3}`, '#6B4F35', false, 'url(#arr)');
+
+  // 2 (Page) -> 7 (Decide) along top corridor (clear of boxes)
+  const yTop = Math.min(sheet.t, page.t) - 12;
+  path(`M ${page.cx} ${page.t} V ${yTop} H ${decide.cx} V ${decide.t - 3}`, '#2F7A4A', false, 'url(#arr-g)');
+
+  // 6 (Brain) -> 7 (Decide)
+  const xMid45 = (brain.r + decide.l) / 2;
+  path(`M ${brain.r} ${brain.cy} H ${xMid45} V ${decide.cy + 40} H ${decide.l - 3}`, '#2F7A4A', false, 'url(#arr-g)');
+})();
+</script>
+</body>
+</html>

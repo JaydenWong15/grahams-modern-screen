@@ -1,0 +1,72 @@
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <!-- Original illustration: a young 1930s gentleman in a three-piece suit. Not traced from any photograph. -->
+  <defs>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#E9CFB4"/><stop offset=".7" stop-color="#D6B394"/><stop offset="1" stop-color="#B98F6E"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A3424"/><stop offset="1" stop-color="#22170F"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A2C21"/><stop offset="1" stop-color="#1E1610"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5A3B26" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <!-- shoulders and jacket -->
+  <path d="M20,500 C26,420 70,388 140,372 L200,360 L260,372 C330,388 374,420 380,500Z" fill="url(#coat)"/>
+  <!-- lapels -->
+  <path d="M150,372 L188,470 L170,500 L118,500 C122,440 132,400 150,372Z" fill="#2A1F17"/>
+  <path d="M250,372 L212,470 L230,500 L282,500 C278,440 268,400 250,372Z" fill="#2A1F17"/>
+  <path d="M150,372 L188,470 M250,372 L212,470" stroke="#4E3D2F" stroke-width="2" fill="none"/>
+  <!-- waistcoat -->
+  <path d="M170,388 L200,500 L230,388 L218,383 L200,430 L182,383Z" fill="#46362A"/>
+  <!-- shirt collar -->
+  <path d="M168,352 L200,404 L232,352 L222,346 L200,372 L178,346Z" fill="#F4EEE4"/>
+  <path d="M168,352 L186,392 L176,398 L160,362Z M232,352 L214,392 L224,398 L240,362Z" fill="#E6DED1"/>
+  <!-- tie -->
+  <path d="M193,378 L207,378 L211,392 L200,396 L189,392Z" fill="#6E2C2C"/>
+  <path d="M190,394 L210,394 L216,470 L200,488 L184,470Z" fill="#7C3434"/>
+  <path d="M196,410 L204,410 M194,440 L206,440" stroke="#5E2626" stroke-width="2"/>
+  <!-- neck -->
+  <path d="M172,318 C172,334 171,345 168,352 L200,372 L232,352 C229,345 228,334 228,318Z" fill="#C9A281"/>
+  <path d="M178,338 C190,348 212,348 222,338" stroke="#A7805F" stroke-width="2" fill="none" opacity=".6"/>
+  <g transform="translate(-16,10) scale(1.08)">
+  <!-- ears -->
+  <path d="M128,206 C116,200 110,222 116,240 C120,254 130,258 136,252Z" fill="#D3AE8E"/>
+  <path d="M272,206 C284,200 290,222 284,240 C280,254 270,258 264,252Z" fill="#C79F7E"/>
+  <!-- face -->
+  <path d="M132,170 C130,118 162,92 200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 186,322 172,310 C142,282 132,232 132,170Z" fill="url(#skin)"/>
+  <path d="M200,92 C238,92 270,118 268,170 C268,232 258,282 228,310 C214,322 200,322 200,322Z" fill="url(#shade)"/>
+  <!-- hair: neat side parting, combed back -->
+  <path d="M128,182 C118,118 150,70 204,68 C254,66 284,104 274,180 C268,150 262,134 250,124 C228,112 198,112 172,116 C160,120 150,130 144,146 C138,158 134,170 128,182Z" fill="url(#hair)"/>
+  <path d="M168,84 C196,78 230,80 256,98" stroke="#6A4D37" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="M160,96 C190,90 226,92 252,110" stroke="#6A4D37" stroke-width="1.5" fill="none" opacity=".5"/>
+  <path d="M166,82 C160,96 152,110 146,128" stroke="#1A120B" stroke-width="2" fill="none" opacity=".6"/>
+  <!-- brows -->
+  <path d="M152,170 C162,162 178,160 190,166" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M210,166 C222,160 238,162 248,170" stroke="#3A2819" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- eyes -->
+  <path d="M158,188 C166,181 180,181 188,188 C180,193 166,193 158,188Z" fill="#F6EFE6"/>
+  <path d="M212,188 C220,181 234,181 242,188 C234,193 220,193 212,188Z" fill="#F6EFE6"/>
+  <circle cx="173" cy="187.5" r="4.6" fill="#3B2A1C"/><circle cx="227" cy="187.5" r="4.6" fill="#3B2A1C"/>
+  <path d="M158,188 C166,181 180,181 188,188 M212,188 C220,181 234,181 242,188" stroke="#4A3424" stroke-width="1.8" fill="none"/>
+  <!-- round spectacles -->
+  <g fill="none" stroke="#2E2116" stroke-width="2.4">
+    <circle cx="173" cy="188" r="18"/><circle cx="227" cy="188" r="18"/>
+    <path d="M191,186 C195,182 205,182 209,186"/>
+    <path d="M155,184 L134,180 M245,184 L266,180"/>
+  </g>
+  <!-- nose -->
+  <path d="M202,196 C204,214 208,230 212,240 C206,246 196,246 190,242" stroke="#9C7456" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <!-- mouth: composed, faint smile -->
+  <path d="M180,268 C192,274 208,274 220,268" stroke="#8A5A44" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M186,278 C196,282 206,282 214,278" stroke="#B98F6E" stroke-width="1.6" fill="none" opacity=".7"/>
+  <!-- cheek and jaw shading -->
+  <path d="M146,236 C152,270 166,296 184,312" stroke="#B68C6B" stroke-width="3" fill="none" opacity=".35"/>
+  <path d="M254,236 C248,270 234,296 216,312" stroke="#9E7656" stroke-width="3" fill="none" opacity=".4"/>
+  </g>
+  <!-- pocket square -->
+  <path d="M276,430 L304,424 L300,436 L280,440Z" fill="#E8DFD0"/>
+</svg>

@@ -113,4 +113,23 @@ ok(h.length === 12 && h[0].role === 'user' && h[0].content === 'q3', 'history tr
 { const sys8 = buildChatSystem({ insights: {}, policy: null, results: {}, searched: null });
   ok(/An earlier answer that matched the data at the time was right; never correct it/.test(sys8), 'H31: Sheet changes mid-conversation never trigger a correction of earlier answers'); }
 
+// H35: the amount is explained by its limit, never by the score bar (CTSH: 20% row cap, 85 bar met)
+{ const { policyBlock: pb9 } = await import('../app/analyst.mjs');
+  const blk9 = pb9({ budget: 1e6, budget_source: 'budget_usd', allocated: 85e4, unallocated: 15e4, demand_exceeds_budget: false, hidden_by_manager: [],
+    lines: [{ ticker: 'CTSH', company: 'Cognizant', band: 'Invest', total: 89.9, alloc: 2e5, cap_usd: 2e5, held_usd: 0, eligible: true, cap_pct: 20, cap_source: 'max_weight_pct', min_score: 85 },
+            { ticker: 'TXT', company: 'Textron', band: 'Invest', total: 88, alloc: 15e4, cap_usd: 15e4, held_usd: 1e5, eligible: true, cap_pct: 25, cap_source: 'max_weight_pct', min_score: 80 }] });
+  const r0 = blk9.rows[0], r1 = blk9.rows[1];
+  const act9 = buildActionRequest({ budget: 1e6, budget_source: 'budget_usd', allocated: 0, unallocated: 1e6, demand_exceeds_budget: false, hidden_by_manager: [], lines: [] }, {});
+  const sysTxt = JSON.stringify(act9);
+  ok(r0.why_this_amount.includes('full limit: 20% of the budget = $200,000, a lower limit than the usual 25%, set in its Sheet row'), 'H35: CTSH amount explained by its 20% Sheet-row limit');
+  ok(/^met: needs 85, has 89.9; this decides only whether it gets any budget, never how much/.test(r0.score_bar), 'H35: score bar shown as met and kept apart from the amount');
+  ok(r1.why_this_amount.includes('25% of the budget less $100,000 already held = $150,000'), 'H35: holding taken off the limit is explained');
+  ok(/never link it to the amount/.test(sysTxt), 'H35: prompt forbids linking the score bar to the amount'); }
+
+{ const { detectFocus: dfh } = await import('../app/analyst.mjs');   // H39
+  const T = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/app/tickers.json', import.meta.url))).tickers;
+  ok(dfh('i m broke TT', [], T) === null, 'H39: "i m broke TT" (crying face) is not read as Trane (TT)');
+  ok(dfh('ngl NGL that was fun', [], T) === null, 'H39: "NGL" slang is not read as a ticker');
+  ok(dfh('how is $TT doing?', [], T) === 'TT' && dfh('what about Trane?', [], T) === 'TT', 'H39: Trane still found by $TT or by name'); }
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

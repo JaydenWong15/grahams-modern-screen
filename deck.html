@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graham's Modern Screen: DataStory deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F2EA; --panel:#FFFDF9; --beige:#EFE4D3; --line:#DFD1BC;
+  --brown:#6B4F35; --brown-d:#3F2E1F; --ink:#2B2118; --muted:#7D6B57;
+  --invest:#2F7A4A; --watch:#9A6416; --avoid:#B23A3A; --grey:#A89A88;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:Inter,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#E8DEC9;color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+.deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 16px 56px}
+.bar{font:600 13px var(--sans);color:var(--muted);display:flex;gap:14px;align-items:center}
+.bar button{font:600 13px var(--sans);background:var(--brown-d);color:#fff;border:0;border-radius:20px;padding:7px 16px;cursor:pointer}
+
+.slide{position:relative;width:297mm;height:210mm;background:var(--bg);border-radius:10px;
+  box-shadow:0 10px 32px rgba(43,33,24,.18);padding:14mm 18mm 11mm;display:flex;flex-direction:column;overflow:hidden;
+  break-after:page;page-break-after:always}
+.slide:last-child{break-after:auto;page-break-after:auto}
+.kicker{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--brown)}
+h1{font:700 64px/1.02 var(--serif);color:var(--brown-d)}
+h2{font:700 40px/1.08 var(--serif);color:var(--brown-d);margin-top:4px;max-width:92%}
+.lede{font-size:19px;color:var(--muted);margin-top:8px;max-width:85%}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.foot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px}
+
+/* numbers */
+.stats{display:grid;gap:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.stat b{display:block;font:700 54px/1 var(--serif);color:var(--brown-d)}
+.stat span{display:block;font-size:15px;color:var(--muted);margin-top:8px}
+.stat.g b{color:var(--invest)} .stat.r b{color:var(--avoid)}
+
+/* allocation strip */
+.alloc{display:flex;height:64px;border-radius:10px;overflow:hidden;gap:2px;background:var(--bg)}
+.alloc div{display:flex;flex-direction:column;justify-content:center;padding:0 14px;color:#fff;font:600 15px var(--sans)}
+.alloc div small{font-weight:500;font-size:12px;opacity:.9}
+.alloc .i{background:var(--invest)} .alloc .k{background:var(--grey)}
+.note{font-size:15px;color:var(--ink);background:var(--beige);border-left:4px solid var(--brown);border-radius:6px;padding:12px 16px}
+
+/* bars */
+.hbar{display:grid;grid-template-columns:170px 1fr 120px;align-items:center;gap:14px;font-size:17px}
+.hbar .t{height:30px;background:var(--beige);border-radius:6px;overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:0 4px 4px 0}
+.hbar .v{font-weight:700}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.pair h3{font:700 24px var(--serif);color:var(--brown-d)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.card h3{font:700 24px var(--serif);color:var(--brown-d);margin-bottom:8px}
+.card p,.card li{font-size:15.5px}
+.card ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+img.full{display:block;max-width:100%;max-height:100%;margin:0 auto;border-radius:8px;border:1px solid var(--line);object-fit:contain}
+.imgwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:none}
+  .deck{padding:0;gap:0}
+  .bar{display:none}
+  .slide{box-shadow:none;border-radius:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="bar">Graham's Modern Screen · 9 slides · A4 landscape <button onclick="print()">Print / Save as PDF</button></div>
+
+<!-- 0. Title -->
+<section class="slide">
+  <img src="graham.svg" alt="" aria-hidden="true" style="position:absolute;right:10mm;bottom:0;height:165mm;opacity:.5;filter:sepia(.55) saturate(.7) contrast(.95);clip-path:inset(0 0 12% 0);pointer-events:none">
+  <div class="kicker">NCI 9BDAIB Final Project · DataStory case study</div>
+  <div class="body" style="gap:26px">
+    <h1>Graham's Modern Screen</h1>
+    <p class="lede" style="font-size:22px;max-width:62%">A safety-first screen for our quarterly watchlist: 1970s rules, updated with 15 years of SEC filings, checked against today's prices.</p>
+    <div class="note" style="font-size:18px;max-width:62%"><b>Decision asked today:</b> approve the screen as our quarterly safety filter and the suggested $850,000 split across four Invest stocks, keeping $150,000 back.</div>
+  </div>
+  <div class="foot"><span>Live tool: jaydenwong15.github.io/grahams-modern-screen · Analyst: JL · For: Finance Business Manager</span><span>Prices: Finnhub closes, 2 Dec 2026</span></div>
+</section>
+
+<!-- 1. Decision -->
+<section class="slide">
+  <div class="kicker">1 · Purpose · The decision</div>
+  <h2>Four of our ten stocks pass every rule; they get $850,000</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.25fr 1fr;align-items:center;min-height:0">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="stats" style="grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="stat" style="padding:14px 16px"><b style="font-size:36px">$1,000,000</b><span>budget for the quarter</span></div>
+          <div class="stat g" style="padding:14px 16px"><b style="font-size:36px">$850,000</b><span>to 4 Invest stocks</span></div>
+          <div class="stat" style="padding:14px 16px"><b style="font-size:36px">$150,000</b><span>kept back by the caps</span></div>
+        </div>
+        <div class="alloc" aria-label="Suggested split of the $1,000,000 budget">
+          <div class="i" style="flex:25">DHI<small>$250,000</small></div>
+          <div class="i" style="flex:25">LEN<small>$250,000</small></div>
+          <div class="i" style="flex:20">CTSH<small>$200,000</small></div>
+          <div class="i" style="flex:15">TXT<small>$150,000</small></div>
+          <div class="k" style="flex:15">Kept<small>$150,000</small></div>
+        </div>
+        <div class="note">Invest needs all seven rules at 80 or more. The other six (four Watch, two Avoid) get nothing this quarter. You approve or avoid each line; the tool logs the choice.</div>
+      </div>
+      <figure style="height:128mm;display:flex;flex-direction:column;gap:6px">
+        <div class="imgwrap"><img class="full" src="screenshots/page-action-6dec.png" alt="The live page's Today's action table, grouped into Invest (four, with amounts), Watch (four) and Avoid (two)."></div>
+        <figcaption style="font-size:12px;color:var(--muted);text-align:center">The live page: Today's action, 6 Dec 2026 (live prices)</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="foot"><span>Source: TEST-LOG.md tests 1 and 3; screenshots/test3-before.png</span><span>1 / 8</span></div>
+</section>
+
+<!-- 2. How it works -->
+<section class="slide">
+  <div class="kicker">2 · Context · How it works</div>
+  <h2>Code does the maths; the AI only explains it; you decide</h2>
+  <div class="body" style="gap:10px">
+    <div class="imgwrap"><img class="full" src="diagram.png" alt="Diagram: the manager opens the page; the page reads the Google Sheet and the stored summary, fetches prices and filings through the Cloudflare Worker, scores in code, and the AI explains; a person approves."></div>
+  </div>
+  <div class="foot"><span>All five keys stay in the Cloudflare Worker; none in the page or the repository · Source: APPENDIX-EXTRAS.md §1</span><span>2 / 8</span></div>
+</section>
+
+<!-- 3. Big data -->
+<section class="slide">
+  <div class="kicker">3 · Insights · What the big data showed</div>
+  <h2>Graham's original rules pass almost no one; ours stay strict but usable</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.15fr;align-items:center">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="stat r" style="padding:14px 18px"><b style="font-size:40px">4 firms</b><span>pass all seven original rules in FY2024 (0.3% of large firms)</span></div>
+        <div class="pair">
+          <h3 style="font-size:21px">Our version, FY2024 large firms (1,328)</h3>
+          <div class="hbar" style="grid-template-columns:80px 1fr 100px;font-size:15px"><span>Invest</span><div class="t"><i style="width:0.8%;min-width:5px;background:var(--invest)"></i></div><span class="v">0.8% (11)</span></div>
+          <div class="hbar" style="grid-template-columns:80px 1fr 100px;font-size:15px"><span>Watch</span><div class="t"><i style="width:48.3%;background:var(--watch)"></i></div><span class="v">48.3% (642)</span></div>
+          <div class="hbar" style="grid-template-columns:80px 1fr 100px;font-size:15px"><span>Avoid</span><div class="t"><i style="width:48.6%;background:var(--avoid)"></i></div><span class="v">48.6% (646)</span></div>
+          <p style="font-size:12.5px;color:var(--muted)">0–100% scale · from 116,230 company-years of SEC filings · recounted in PowerShell</p>
+        </div>
+      </div>
+      <figure style="display:flex;flex-direction:column;gap:6px">
+        <img class="full" src="screenshots/page-top10.png" alt="The live page's Top 10 tab: 11 US-listed companies pass all seven criteria; the ten highest are listed, all Invest.">
+        <figcaption style="font-size:12px;color:var(--muted);text-align:center">The live page's Top 10 tab: 11 US-listed firms pass all seven (nightly stored scores, 5 Dec 2026; price criteria at reference prices)</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="foot"><span>Source: APPENDIX-DATA.md insights I4, I5; DATA-WORK.md (A9)</span><span>3 / 8</span></div>
+</section>
+
+<!-- 3b. Rules -->
+<section class="slide">
+  <div class="kicker">4 · Insights · What we changed</div>
+  <h2>Same seven rules, updated where today's companies would otherwise fail unfairly</h2>
+  <div class="body" style="gap:10px">
+    <div style="display:grid;grid-template-columns:1fr 2.6fr;gap:14px;align-items:center">
+      <p style="font-size:15px"><b>Size</b> rises with inflation: $100m in 1971 is about $775m today.</p>
+      <img class="full" src="screenshots/page-crit-1-size.png" alt="Criterion 1, adequate size: Graham's rule, ours, and how it is scored.">
+      <p style="font-size:15px"><b>Buybacks</b> count like dividends: they were larger than dividends in all 15 years.</p>
+      <img class="full" src="screenshots/page-crit-4-returns.png" alt="Criterion 4, shareholder returns: buybacks count alongside dividends.">
+      <p style="font-size:15px"><b>Price</b> is judged against the firm's own sector: median P/E runs from 8.4× (Energy) to 34.5× (Business equipment).</p>
+      <img class="full" src="screenshots/page-crit-6-pe.png" alt="Criterion 6, moderate price to earnings: compared with the sector median.">
+    </div>
+  </div>
+  <div class="foot"><span>Screenshots: the live page's Data source tab (all seven rules are listed there) · Source: APPENDIX-DATA.md I1, I8</span><span>4 / 8</span></div>
+</section>
+
+<!-- 4. Back-test -->
+<section class="slide">
+  <div class="kicker">5 · Insights · Does it work?</div>
+  <h2>It predicts safety, not growth</h2>
+  <p class="lede">Firms scored on FY2014 filings, then followed for ten years (FY2015–2024).</p>
+  <div class="body">
+    <div class="cols3">
+      <div class="pair">
+        <h3>Years with a loss</h3>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Invest</span><div class="t"><i style="width:10.6%;background:var(--invest)"></i></div><span class="v">10.6%</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Avoid</span><div class="t"><i style="width:70%;background:var(--avoid)"></i></div><span class="v">70.0%</span></div>
+      </div>
+      <div class="pair">
+        <h3>Firms that failed</h3>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Invest</span><div class="t"><i style="width:1.1%;min-width:4px;background:var(--invest)"></i></div><span class="v">1.1%</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Avoid</span><div class="t"><i style="width:37.4%;background:var(--avoid)"></i></div><span class="v">37.4%</span></div>
+      </div>
+      <div class="pair">
+        <h3>Real EPS growth a year</h3>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Invest</span><div class="t"><i style="width:48%;background:var(--invest)"></i></div><span class="v">4.8%</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 64px"><span>Avoid</span><div class="t"><i style="width:81%;background:var(--avoid)"></i></div><span class="v">8.1%</span></div>
+        <p style="font-size:12.5px;color:var(--muted)">Median; bars on a 0–10% scale</p>
+      </div>
+    </div>
+    <div class="note">Invest firms lost money far less often and rarely failed, but grew more slowly than Avoid firms. So we use it as a safety filter for the watchlist and compare it with the S&amp;P 500, not as a way to beat the market. Takeovers are not counted as failures.</div>
+  </div>
+  <div class="foot"><span>Source: APPENDIX-DATA.md insight I6 (FY2014 scores, criteria 1–5; PowerShell recount); loss and failure bars on a 0–100% scale</span><span>5 / 8</span></div>
+</section>
+
+<!-- 5. Case study -->
+<section class="slide">
+  <div class="kicker">6 · Context · A published case</div>
+  <h2>An AI stock-picking fund trailed the market by about 5 points a year</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1.2fr 1fr;align-items:center">
+      <div class="pair">
+        <h3>Amplify AI Powered Equity ETF (AIEQ), yearly return since Oct 2017</h3>
+        <div class="hbar"><span>AIEQ</span><div class="t"><i style="width:48%;background:var(--watch)"></i></div><span class="v">9.60%</span></div>
+        <div class="hbar"><span>S&amp;P 500</span><div class="t"><i style="width:73.65%;background:var(--brown)"></i></div><span class="v">14.73%</span></div>
+        <p style="font-size:12.5px;color:var(--muted)">Bars on a 0–20% scale</p>
+      </div>
+      <div class="card">
+        <h3>What we take from it</h3>
+        <ul>
+          <li>Its model picked "30 to 200" stocks it could not explain (Form 497K).</li>
+          <li>In January 2026 it stopped picking actively and moved to an index.</li>
+          <li>So our AI never picks or scores; the rules sit in code anyone can check.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: AIEQ Form N-CSR (period to 30 Sep 2025), page 2; Form 497K; CASE-STUDY.md</span><span>6 / 8</span></div>
+</section>
+
+<!-- 6. Live tool -->
+<section class="slide">
+  <div class="kicker">7 · Visuals · The live tool</div>
+  <h2>Change the Sheet, and the decision updates in seconds</h2>
+  <div class="body" style="gap:10px;margin-top:12px">
+    <div class="imgwrap"><img class="full" style="max-height:112mm" src="screenshots/test4-after.png" alt="Screenshot: the Google Sheet with Nucor's rehearsal price set to 200 beside the live page, where Nucor moves to Invest with $100,000."></div>
+    <div class="note" style="font-size:14.5px">Test 4: a rehearsal price of $200 for Nucor (live $258.73) and a 10% cap move it from Watch to <b>Invest, 89.0, $100,000</b>; the suggested total rises to $950,000. Other rows did not change. Both cells are cleared after testing.</div>
+  </div>
+  <div class="foot"><span>Source: TEST-LOG.md tests 3–4; screenshots/test4-after.png (3 Dec 2026)</span><span>7 / 8</span></div>
+</section>
+
+<!-- 7. Safeguards and next steps -->
+<section class="slide">
+  <div class="kicker">8 · Call to action · Safeguards and next steps</div>
+  <h2>Cheap to run, and a person makes every call</h2>
+  <div class="body">
+    <div class="cols3">
+      <div class="stat"><b>$1.50–$2.30</b><span>AI cost per 1,000 questions (Claude Haiku 5.5, measured in testing: about $0.002 an answer)</span></div>
+      <div class="stat g"><b>8 of 8</b><span>live tests matched the answers worked out beforehand</span></div>
+      <div class="stat"><b>60 an hour</b><span>AI questions per visitor; the Worker only accepts requests from our page</span></div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3>Approve today</h3>
+        <ul>
+          <li>Approve or avoid each of the four Invest lines in Today's action.</li>
+          <li>Keep the screen as our quarterly safety filter, judged against the S&amp;P 500.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Still open</h3>
+        <ul>
+          <li>Finnhub has not yet confirmed we may show results derived from its prices (asked by email).</li>
+          <li>Out of scope: foreign filers, funds, crypto, options and timing the market.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>AI can make mistakes; a person makes the final decision · Source: TEST-LOG.md, APPENDIX-EXTRAS.md §2, DECISION-POLICY.md v1.2</span><span>8 / 8</span></div>
+</section>
+
+</div>
+</body>
+</html>
